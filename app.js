@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const THEME_VARIANTS=[
+window.ENGINES=window.ENGINES||[{id:'snake',name:'الثعبان',icon:'🐍',cat:'أكشن',how:'حرّك الثعبان بالأسهم أو أزرار اللمس أو السحب، وكُل الطعام لتكبر. لا تصطدم بالحائط أو بنفسك!'},{id:'g2048',name:'2048',icon:'🔢',cat:'ألغاز',how:'حرّك البلاطات بالأسهم أو الأزرار. البلاطات المتشابهة تندمج وتتضاعف. هل تصل إلى 2048؟'},{id:'memory',name:'الذاكرة',icon:'🧠',cat:'ذكاء',how:'اقلب بطاقتين في كل مرة وابحث عن الأزواج المتطابقة بأقل عدد من المحاولات.'},{id:'ttt',name:'إكس أو',icon:'❌',cat:'ذكاء',how:'العب ضد الذكاء الاصطناعي. اصنع صفًا من ثلاثة رموز X قبل خصمك!'},{id:'reaction',name:'سرعة رد الفعل',icon:'⚡',cat:'سرعة',how:'انتظر حتى يصبح اللون أخضر ثم اضغط بأسرع ما يمكن. 5 جولات.'},{id:'breakout',name:'كسر الطوب',icon:'🧱',cat:'أكشن',how:'حرّك المضرب بالماوس أو اللمس أو الأسهم، واكسر كل الطوب بالكرة.'},{id:'math',name:'تحدي الحساب',icon:'➗',cat:'رياضيات',how:'أجب عن 10 مسائل حسابية واختر الإجابة الصحيحة.'},{id:'word',name:'لعبة الحروف',icon:'🔤',cat:'كلمات',how:'أكمل الكلمة العربية باختيار الحرف الناقص الصحيح.'},{id:'color',name:'مطابقة الألوان',icon:'🎨',cat:'سرعة',how:'اختر لون الحبر الذي كُتبت به الكلمة، وليس معنى الكلمة!'},{id:'sliding',name:'البازل المنزلق',icon:'🧩',cat:'ألغاز',how:'اضغط على بلاطة بجانب الفراغ لتحريكها، ورتّب الأرقام.'},{id:'mines',name:'كاسحة الألغام',icon:'💣',cat:'ألغاز',how:'اكشف الخانات الآمنة واستخدم وضع العلم لوضع 🚩 على الألغام.'},{id:'whack',name:'اضرب الخلد',icon:'🔨',cat:'سرعة',how:'اضرب الخلد 🐹 كلما ظهر من الحفرة قبل أن يختفي!'},{id:'simon',name:'سايمون يقول',icon:'🎵',cat:'ذكاء',how:'شاهد تسلسل الألوان والأصوات ثم كرّره بنفس الترتيب.'},{id:'typing',name:'سرعة الكتابة',icon:'⌨️',cat:'كلمات',how:'اكتب الكلمة الظاهرة بسرعة. كم كلمة تكتب في 30 ثانية؟'},{id:'aim',name:'تدريب التصويب',icon:'🎯',cat:'سرعة',how:'اضغط على الهدف كلما ظهر. أصِب 20 هدفًا بأسرع وقت!'}]; const THEME_VARIANTS=[
 ['النيون',['#7C3AED','#C8FF00']],['الفضاء',['#1e3a8a','#06b6d4']],['الغابة',['#14532d','#4ade80']],['الغروب',['#9d174d','#fb923c']],['المحيط',['#0c4a6e','#22d3ee']],['الحلوى',['#db2777','#f9a8d4']],['الذهب',['#92400e','#facc15']],['الثلج',['#155e75','#a5f3fc']],['النار',['#7f1d1d','#f97316']],['الملكي',['#4c1d95','#e879f9']]];
 const DIFFS=['سهل','متوسط','صعب','خبير'];
 const FOODS=['🍎','🍓','🍕','⭐','🍇','🍩','🥕','🍒','🧀','🍉'];
@@ -114,7 +114,7 @@ function updateGameFavBtn(){
  if(!currentGame)return;
  $('gameFavBtn').textContent=favs.has(currentGame.id)?'❤️ في المفضلة':'🤍 المفضلة';
 }
-function openGame(g){
+let progress=store.get('stoper-progress',{}); let starsMap=store.get('stoper-stars',{}); function starsFor(n){return n>=120?3:n>=80?2:n>=35?1:0} function nextLevelGame(g){return catalog.find(x=>x.engine===g.engine&&(x.level||1)===(g.level||1)+1)} function showComplete(g,n){  const stars=starsFor(n);  if(stars>(starsMap[g.id]||0)){starsMap[g.id]=stars;store.set('stoper-stars',starsMap)}  const unlocked=Math.max(progress[g.engine]||1,(g.level||1)+1);  progress[g.engine]=unlocked;store.set('stoper-progress',progress);  const old=document.getElementById('completeOverlay');if(old)old.remove();  const ov=document.createElement('div');ov.id='completeOverlay';  ov.style.cssText='position:absolute;inset:0;background:rgba(5,5,12,.78);display:grid;place-items:center;z-index:20;padding:16px';  const next=nextLevelGame(g);  ov.innerHTML='<div style="background:var(--surface);border:2px solid var(--accent);border-radius:24px;padding:26px;text-align:center;max-width:400px;width:100%;box-shadow:var(--shadow)">'+  '<div style="font-size:46px">'+(stars?'🏆':'💪')+'</div><h2 style="margin:6px 0">'+(stars?'أكملت المستوى '+(g.level||1)+'!':'انتهت الجولة')+'</h2>'+  '<div style="font-size:38px;letter-spacing:6px">'+'⭐'.repeat(stars)+'☆'.repeat(3-stars)+'</div>'+  '<p style="color:var(--muted);font-weight:800">النقاط: '+n+' • أفضل نتيجة: '+(best[g.id]||n)+'<br>🔓 المستوى المفتوح لك: '+unlocked+'</p>'+  '<div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">'+  (next?'<button type="button" class="gbtn" id="nextLevelBtn">المستوى التالي ⏭️</button>':'')+  '<button type="button" class="tool" id="replayBtn">🔄 العب مجددًا</button>'+  '<button type="button" class="tool" id="closeCompleteBtn">إغلاق</button></div></div>';  $('stage').append(ov);beep(stars?990:220);if(stars&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<42;i++){const c=document.createElement('i');c.textContent=['🎉','⭐','🟢','🟣','🟡'][i%5];c.style.cssText='position:absolute;top:-30px;left:'+(Math.random()*96)+'%;font-size:'+(14+Math.random()*16)+'px;font-style:normal;pointer-events:none;transition:transform '+(1.4+Math.random())+'s ease-in,opacity 1.8s;z-index:21';$('stage').append(c);requestAnimationFrame(()=>{c.style.transform='translateY(520px) rotate('+(Math.random()*540-270)+'deg)';c.style.opacity='0'});setTimeout(()=>c.remove(),2600)}}  const nb=ov.querySelector('#nextLevelBtn');if(nb)nb.onclick=()=>{location.hash='#/game/'+next.id};  ov.querySelector('#replayBtn').onclick=()=>openGame(g);  ov.querySelector('#closeCompleteBtn').onclick=()=>ov.remove(); } function renderLevelHud(g){  let hud=document.getElementById('levelHud');  if(!hud){hud=document.createElement('div');hud.id='levelHud';   hud.style.cssText='display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-weight:900';   const wrap=document.querySelector('.stagewrap');wrap.insertBefore(hud,$('stage'))}  const stars=starsMap[g.id]||0;  hud.innerHTML='<span class="chip" aria-pressed="true">🎚️ المستوى '+(g.level||1)+'</span>'+  '<span class="chip">'+esc(g.diffName||'')+'</span>'+  '<span class="chip">'+('⭐'.repeat(stars)||'☆☆☆')+'</span>'+  '<span class="chip">🔓 مفتوح حتى المستوى '+(progress[g.engine]||1)+'</span>'; } function openGame(g){
  if(cleanupGame){try{cleanupGame()}catch(e){}cleanupGame=null}
  currentGame=g;currentScore=0;window.STOPER_PAUSED=false;$('pauseBtn').textContent='⏸️ إيقاف مؤقت';
  $('homeView').hidden=true;$('gameView').hidden=false;window.scrollTo({top:0});
@@ -123,14 +123,14 @@ function openGame(g){
  const eng=ENGINES.find(e=>e.id===g.engine);
  $('gameHow').textContent=g.how||(eng?eng.how:'العب واستمتع!');
  $('bestLine').textContent=best[g.id]?'🏆 أفضل نتيجة لك: '+best[g.id]:'🏆 لا توجد نتيجة بعد — كن أول من يسجل رقمًا!';
- $('scoreBox').textContent='النقاط: 0';
+ $('scoreBox').textContent='النقاط: 0';renderLevelHud(g);
  document.title=g.title+' | STOPER Games';
  updateGameFavBtn();
  recent=[g.id,...recent.filter(id=>id!==g.id)].slice(0,30);store.set('stoper-recent',recent);
  const api={
   score(n){currentScore=n;$('scoreBox').textContent='النقاط: '+n;
    if(n>(best[g.id]||0)){best[g.id]=n;store.set('stoper-best',best);$('bestLine').textContent='🏆 أفضل نتيجة لك: '+n}},
-  done(n){api.score(n);toast('🏁 انتهت الجولة! نقاطك '+n)},beep};
+  done(n){api.score(n);showComplete(g,n);renderLevelHud(g)},beep};
  const stage=$('stage');stage.innerHTML='';
  if(g.embed){
   const f=document.createElement('iframe');f.src=g.embed;f.title=g.title;
@@ -138,7 +138,7 @@ function openGame(g){
   f.setAttribute('allowfullscreen','');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');
   stage.append(f);
  }else{
-  cleanupGame=startEngine(g.engine,stage,{seed:g.seed||1,diff:g.diff||0,level:g.level||1,grad:g.grad||['#7C3AED','#C8FF00'],food:g.food},api);
+  const startEng=()=>{if(currentGame===g&&window.startEngine)cleanupGame=startEngine(g.engine,stage,{seed:g.seed||1,diff:g.diff||0,level:g.level||1,grad:g.grad||['#7C3AED','#C8FF00'],food:g.food},api)};if(window.startEngine)startEng();else{stage.innerHTML='<div class="gmsg">⏳ جارٍ تحميل اللعبة…</div>';const sc=document.createElement('script');sc.src='games.js';sc.onload=startEng;sc.onerror=()=>{stage.innerHTML='<div class="gmsg">تعذّر تحميل اللعبة، تحقق من الاتصال وحاول مجددًا</div>'};document.head.append(sc)}
  }
  const related=catalog.filter(x=>x.id!==g.id&&(x.engine===g.engine||x.cat===g.cat)).slice(0,14);
  renderRail('relatedRail',related);
@@ -238,7 +238,7 @@ function renderAnnouncements(){
   m.addEventListener('click',e=>{if(e.target===m)dismissAnn(popup.id)});
  }
 }
-function initFirebase(){
+function initFirebase(){if(!window.firebase){const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>load('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')).then(()=>initFirebase()).catch(()=>{});return}if(!db){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){return}}
  if(!db)return;
  db.collection('settings').doc('site').onSnapshot(doc=>{settings=doc.exists?doc.data():{};applySettings();rebuildCatalog()},()=>{});
  db.collection('customGames').onSnapshot(snap=>{customGames=snap.docs.map(d=>Object.assign({id:d.id},d.data()));rebuildCatalog()},()=>{});
@@ -293,7 +293,7 @@ function initEvents(){
  const grid=$('grid');grid.innerHTML=Array.from({length:12},()=>'<div class="skel"></div>').join('');
  renderThemes();initEvents();
  setTimeout(()=>{renderAll();router()},260);
- initFirebase();
+ setTimeout(initFirebase,500);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
  }
