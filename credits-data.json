@@ -397,5 +397,82 @@
   "license": "MIT",
   "source": "https://github.com/js13kGames/whiskers-witch-adventure",
   "cat": "أركيد"
+ },
+ {
+  "title": "基于HTML5的吃豆人游戏 - 经典游戏开发样例_Pacman based on HTML5",
+  "author": "@mumuy",
+  "license": "MIT",
+  "source": "https://github.com/mumuy/pacman",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Pure Javascript Asteroids",
+  "author": "@dmcinnes",
+  "license": "MIT",
+  "source": "https://github.com/dmcinnes/HTML5-Asteroids",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Bunny Hopping Mod: Shared Physics for Every Hopper",
+  "author": "@jaankdd6-rgb",
+  "license": "MIT",
+  "source": "https://github.com/jaankdd6-rgb/bunny-hopping-mod",
+  "cat": "أركيد"
+ },
+ {
+  "title": "JavaScript Chess",
+  "author": "@kbjorklu",
+  "license": "MIT",
+  "source": "https://github.com/kbjorklu/chess",
+  "cat": "ذكاء"
+ },
+ {
+  "title": "HTML5 Pac-Man game with gesture recognition",
+  "author": "@vmikhav",
+  "license": "MIT",
+  "source": "https://github.com/vmikhav/AntiPacMan",
+  "cat": "أركيد"
+ },
+ {
+  "title": "A bullet hell game programmed using HTML5 and JS.",
+  "author": "@selenebun",
+  "license": "MIT",
+  "source": "https://github.com/selenebun/bullethell",
+  "cat": "أركيد"
+ },
+ {
+  "title": "High-octane, dependency-free HTML5 arcade racing game (Canvas/WebGL) - keyboard, gamepad, and touch controls.",
+  "author": "@md-abu-kayser",
+  "license": "MIT",
+  "source": "https://github.com/md-abu-kayser/drive-mad",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Factorio-style base building game with HTML5+JavaScript",
+  "author": "@msakuta",
+  "license": "MIT",
+  "source": "https://github.com/msakuta/FactorishJS",
+  "cat": "أركيد"
+ },
+ {
+  "title": "A HTML5 2-D Gardening Simulator Game project",
+  "author": "@msakuta",
+  "license": "MIT",
+  "source": "https://github.com/msakuta/farmsim",
+  "cat": "أركيد"
+ },
+ {
+  "title": "网页版战术射击游戏：拟真射击手感 + 爆发式滑铲。纯静态 three.js，双击 index.html 即玩。",
+  "author": "@Kwusv55",
+  "license": "MIT",
+  "source": "https://github.com/Kwusv55/Cla-Go",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Osori Web Game Engine Project",
+  "author": "@HyOsori",
+  "license": "MIT",
+  "source": "https://github.com/HyOsori/Osori-WebGame",
+  "cat": "أركيد"
  }
 ]
