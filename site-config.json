@@ -1,0 +1,11 @@
+{
+  "siteName": "Stoper Games",
+  "tagline": "ألعاب مجانية تلعبها فورًا في المتصفح",
+  "announcement": "",
+  "featured": "tetris",
+  "hidden": [],
+  "custom": [],
+  "order": [],
+  "sections": { "trending": true, "fresh": true, "favs": true },
+  "accent": ""
+}

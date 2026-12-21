@@ -1,15 +1,16 @@
 {
-  "name": "STOPER Games",
-  "short_name": "STOPER",
-  "description": "1000 لعبة مجانية قابلة للعب من المتصفح",
+  "name": "Stoper Games",
+  "short_name": "Stoper",
+  "description": "ألعاب مجانية تعمل فورًا في المتصفح — بدون تحميل أو تسجيل.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0B10",
-  "theme_color": "#0B0B10",
+  "orientation": "portrait",
+  "background_color": "#08080C",
+  "theme_color": "#08080C",
   "icons": [
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
