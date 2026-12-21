@@ -13,7 +13,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('stoper-theme')||'dark'}catch(e){}</script>
+<script>window.addEventListener('error',function(e){document.title='ERR: '+e.message+' @'+e.lineno});try{document.documentElement.dataset.theme=localStorage.getItem('stoper-theme')||'dark'}catch(e){}</script>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 :root{--bg:#0B0B10;--bg2:#13131c;--surface:#17171f;--card:#1e1e2a;--text:#f7f8ff;--muted:#a8abc0;--accent:#C8FF00;--accent2:#7C3AED;--border:#2a2a3a;--shadow:0 12px 32px rgba(0,0,0,.45);--radius:18px}
