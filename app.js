@@ -291,7 +291,7 @@ let roomUnsub=null,mySymbol=null,roomCode=null,localBoard=null,localTurn='X'; fu
 
 (function boot(){
  const grid=$('grid');grid.innerHTML=Array.from({length:12},()=>'<div class="skel"></div>').join('');
- renderThemes();initEvents();
+ const safe=fn=>{try{fn()}catch(e){console.warn(e)}};safe(renderThemes);safe(initEvents);safe(()=>renderAll(true));safe(router);
  setTimeout(()=>{renderAll();router()},260);
  setTimeout(initFirebase,500);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
