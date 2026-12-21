@@ -78,7 +78,7 @@ function renderGrid(){
 }
 function renderRail(id,games){const r=$(id);r.innerHTML='';games.forEach(g=>r.append(cardEl(g)))}
 function renderRails(){
- const flagships=['runner','racer','platformer','fruit','bubble','hill'].map(id=>catalog.find(g=>g.engine===id&&(g.level||1)===1)).filter(Boolean);const trending=[...flagships,...[0,17,34,51,68,85].map(i=>catalog[i%catalog.length]).filter(Boolean)];
+ const flagships=['chess','domino','basra','runner','racer','platformer','fruit','bubble','hill'].map(id=>catalog.find(g=>g.engine===id&&(g.level||1)===1)).filter(Boolean);const trending=[...flagships,...[0,17,34,51,68,85].map(i=>catalog[i%catalog.length]).filter(Boolean)];
  renderRail('trendRail',trending);
  const favGames=catalog.filter(g=>favs.has(g.id));
  $('favSec').hidden=!favGames.length;renderRail('favRail',favGames.slice(0,20));
@@ -97,7 +97,7 @@ function renderCounts(){
  $('heroCount').textContent=catalog.length;
  $('statGames').textContent=' '+catalog.length+' لعبة';
 }
-function renderAll(resetShown=true){if(resetShown)shown=60;renderCounts();renderChips();renderRails();renderGrid()}
+function renderAll(resetShown=true){if(resetShown)shown=60;[renderCounts,renderChips,renderRails,renderGrid].forEach(f=>{try{f()}catch(e){console.warn(e)}})}
 
 const UI_THEMES=[['dark','داكن ليموني','linear-gradient(135deg,#0B0B10,#C8FF00)'],['light','فاتح','linear-gradient(135deg,#fff,#ffb703)'],['purple','بنفسجي','linear-gradient(135deg,#2a1152,#c77dff)'],['ocean','محيط','linear-gradient(135deg,#06384a,#00d4ff)'],['sunset','غروب','linear-gradient(135deg,#47162e,#ff9e00)'],['forest','غابة','linear-gradient(135deg,#0f3823,#7be382)'],['candy','حلوى','linear-gradient(135deg,#ffe0ef,#ff4d9d)'],['gold','ذهبي','linear-gradient(135deg,#221c10,#f5c542)']];
 function renderThemes(){
