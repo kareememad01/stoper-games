@@ -474,5 +474,124 @@
   "license": "MIT",
   "source": "https://github.com/HyOsori/Osori-WebGame",
   "cat": "أركيد"
+ },
+ {
+  "title": "Gravity Golf",
+  "author": "@eschatonic",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/gravity-golf",
+  "cat": "أركيد"
+ },
+ {
+  "title": "404 Snake Monochrome",
+  "author": "@swashvirus",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/404-snake-monochrome",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Lost in obstacles",
+  "author": "@krishnan57474",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/lost-in-obstacles",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Lost in Font",
+  "author": "@jamesmeister14",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/lost-in-font",
+  "cat": "أركيد"
+ },
+ {
+  "title": "404 F1-race Monochrome",
+  "author": "@swashvirus",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/404-f1-race-monochrome",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Lost Square",
+  "author": "js13kGames",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/lost-square",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Buoing: Black Hole",
+  "author": "@primedcore",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/buoing-black-hole",
+  "cat": "أركيد"
+ },
+ {
+  "title": "watchmyback",
+  "author": "@swashvirus",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/watchmyback",
+  "cat": "أركيد"
+ },
+ {
+  "title": "404 soccer",
+  "author": "@Low-Fat-Lard",
+  "license": "MPL-2.0",
+  "source": "https://github.com/js13kGames/404-soccer",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Forgotten Island",
+  "author": "@DiogoCostaCunha",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/forgotten-island",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Starlink 13kb Game",
+  "author": "@willgittens",
+  "license": "GPL-3.0",
+  "source": "https://github.com/js13kGames/starlink-13kb-game",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Bike",
+  "author": "@bacionejs",
+  "license": "GPL-3.0",
+  "source": "https://github.com/js13kGames/bike",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Furball",
+  "author": "@bacionejs",
+  "license": "GPL-3.0",
+  "source": "https://github.com/js13kGames/furball",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Can't Get Back",
+  "author": "@imscary",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/cant-get-back",
+  "cat": "أركيد"
+ },
+ {
+  "title": "JAZZ",
+  "author": "@bacionejs",
+  "license": "GPL-3.0",
+  "source": "https://github.com/js13kGames/jazz",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Back to Game",
+  "author": "@ighour",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/back-to-game",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Tide of the templars",
+  "author": "@veronika324",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/tide-of-the-templars",
+  "cat": "أركيد"
  }
 ]

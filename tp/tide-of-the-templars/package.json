@@ -1,0 +1,31 @@
+{
+  "name": "tide-of-the-templars",
+  "version": "2.0.0",
+  "license": "MIT",
+    "scripts": {
+    "start": "webpack serve --config webpack.dev.js",
+    "build": "webpack --config webpack.prod.js",
+    "check-file-size": "yarn node ./scripts/check-file-size.js",
+    "build-zipped": "yarn run build && yarn node ./scripts/zip-file.js",
+    "party": "yarn run build-zipped && yarn run check-file-size"
+  },
+  "devDependencies": {
+    "archiver": "^6.0.1",
+    "clean-webpack-plugin": "^4.0.0",
+    "html-minimizer-webpack-plugin": "^4.3.0",
+    "html-webpack-plugin": "^5.0.0",
+    "raw-loader": "^4.0.0",
+    "ts-loader": "^9.0.0",
+    "typescript": "^5.2.2",
+    "url-loader": "^4.1.0",
+    "webpack": "^5.0.0",
+    "webpack-bundle-analyzer": "^4.4.2",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^4.13.1",
+    "webpack-merge": "^5.1.1"
+  },
+  "dependencies": {
+    "kontra": "^9.0.0",
+    "svg-url-loader": "^8.0.0"
+  }
+}
