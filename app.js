@@ -182,7 +182,7 @@ function applyAd(slot){
 }
 function applySettings(){
  if(settings.siteName)$('siteName').textContent=settings.siteName;
- if(settings.logo)$('logoMark').textContent=settings.logo;
+ if(settings.logo&&$('logoMark'))$('logoMark').textContent=settings.logo;
  document.querySelectorAll('.ad-slot[data-ad]').forEach(applyAd);
 }
 function rebuildCatalog(){
