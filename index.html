@@ -120,7 +120,7 @@ footer a{font-weight:800;color:var(--text)}
 [hidden]{display:none!important}
 @media(max-width:900px){.gamelayout{grid-template-columns:1fr}.logo small{display:none}.hero:before{width:130px;height:130px;opacity:.5}}
 @media(max-width:640px){.hbar{gap:8px;padding:9px 10px}.logo{font-size:18px}.logo img{width:38px;height:38px}.iconbtn{width:43px;height:43px}.searchwrap input{height:46px;font-size:15px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.rail{grid-auto-columns:128px}.card .emo{font-size:52px}.hero{padding:24px 20px;min-height:230px}#stage{min-height:400px;padding:12px}.cell{width:50px;height:50px}main{padding:12px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}@keyframes popIn{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:none}}@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}@keyframes shine{from{transform:translateX(160%) skewX(-18deg)}to{transform:translateX(-220%) skewX(-18deg)}}@keyframes pulseGlow{0%,100%{box-shadow:0 10px 28px rgba(200,255,0,.35)}50%{box-shadow:0 10px 44px rgba(200,255,0,.65)}}.hero h1,.hero p,.hero .playbig,.hero .stats{animation:fadeUp .7s cubic-bezier(.2,.9,.3,1.2) both}.hero p{animation-delay:.12s}.hero .playbig{animation:fadeUp .7s .22s both,pulseGlow 2.2s 1s infinite;overflow:hidden}.hero .stats{animation-delay:.34s}.hero:before{animation:floaty 5s ease-in-out infinite}.playbig:after{content:'';position:absolute;top:0;bottom:0;width:46%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 2.6s ease-in-out infinite}.card{animation:popIn .45s cubic-bezier(.2,.9,.3,1.25) both}.card .emo{transition:transform .25s}.card:hover .emo{transform:scale(1.18) rotate(-4deg)}.chip,.tool,.iconbtn,.btn,.gbtn{transition:transform .16s,border-color .16s}.chip:hover,.tool:hover,.btn:hover,.gbtn:hover{transform:translateY(-2px)}.chip:active,.tool:active,.btn:active,.gbtn:active,.playbig:active{transform:scale(.96)}section{animation:fadeUp .55s both}.announce{animation:popIn .5s cubic-bezier(.2,.9,.3,1.3) both}#stage{animation:popIn .4s both}.modal .box{animation:popIn .35s cubic-bezier(.2,.9,.3,1.3) both} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -189,14 +189,14 @@ footer a{font-weight:800;color:var(--text)}
 <footer>
  <div style="font-weight:900;font-size:20px;color:var(--text)"><img src="icon.svg" alt="" style="width:34px;height:34px;border-radius:9px;vertical-align:middle"> STOPER Games</div>
  <div>منصة ألعاب عربية مجانية — 1000 مستوى ونسخة قابلة للعب من 15 محرك لعب.</div>
- <div><a href="privacy.html">سياسة الخصوصية</a> • <a href="#/">الرئيسية</a></div>
- <div>© 2026 STOPER Games — صُنع بواسطة Kareem Emad</div>
+ <div><a href="privacy.html">سياسة الخصوصية</a> • <a href="terms.html">شروط الاستخدام</a> • <a href="#/">الرئيسية</a></div>
+ <div>© 2026 STOPER Games — by Kareem Emad • صُنعت هذه المنصة بواسطة Kareem Emad</div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
 <div id="popupArea"></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="games.js"></script>
+<!-- Firebase + game engines load lazily: fast on weak internet -->
+<!-- loaded on demand -->
+<!-- engines load when a game opens -->
 <script src="app.js"></script>
 </body>
 </html>
