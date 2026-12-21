@@ -1,0 +1,300 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const THEME_VARIANTS=[
+['النيون',['#7C3AED','#C8FF00']],['الفضاء',['#1e3a8a','#06b6d4']],['الغابة',['#14532d','#4ade80']],['الغروب',['#9d174d','#fb923c']],['المحيط',['#0c4a6e','#22d3ee']],['الحلوى',['#db2777','#f9a8d4']],['الذهب',['#92400e','#facc15']],['الثلج',['#155e75','#a5f3fc']],['النار',['#7f1d1d','#f97316']],['الملكي',['#4c1d95','#e879f9']]];
+const DIFFS=['سهل','متوسط','صعب','خبير'];
+const FOODS=['🍎','🍓','🍕','⭐','🍇','🍩','🥕','🍒','🧀','🍉'];
+const BASE_CATALOG=[];
+for(let i=0;i<1000;i++){
+ const eng=ENGINES[i%ENGINES.length];
+ const v=Math.floor(i/ENGINES.length);
+ const theme=THEME_VARIANTS[v%THEME_VARIANTS.length];
+ const diff=Math.floor(v/THEME_VARIANTS.length)%4;
+ const level=v+1;
+ BASE_CATALOG.push({id:'g'+(i+1),engine:eng.id,icon:eng.icon,cat:eng.cat,
+  title:eng.name+' '+theme[0],theme:theme[0],grad:theme[1],diff:diff,diffName:DIFFS[diff],level:level,
+  seed:i+1,food:FOODS[v%FOODS.length],
+  sub:'المستوى '+level+' • '+DIFFS[diff],
+  search:(eng.name+' '+theme[0]+' '+eng.cat+' '+DIFFS[diff]+' مستوى '+level+' '+eng.id).toLowerCase()});
+}
+let catalog=BASE_CATALOG.slice();
+let settings={},customGames=[],announcements=[];
+let activeCat='الكل',query='',shown=60,currentGame=null,cleanupGame=null,currentScore=0;
+let favs=new Set(store.get('stoper-favs',[]));
+let recent=store.get('stoper-recent',[]);
+let best=store.get('stoper-best',{});
+let dismissed=new Set(store.get('stoper-dismissed',[]));
+let readNotifs=new Set(store.get('stoper-read',[]));
+let soundOn=store.get('stoper-sound',true);
+window.STOPER_PAUSED=false;
+let audioCtx=null;
+function beep(freq){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq||600;o.type='sine';
+ g.gain.setValueAtTime(0.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.15);
+ o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.16)}catch(e){}}
+let toastTimer=null;
+function toast(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function cardEl(g){
+ const card=document.createElement('div');card.className='card';card.tabIndex=0;card.setAttribute('role','button');
+ card.setAttribute('aria-label','العب '+g.title+' '+g.sub);
+ card.style.background='linear-gradient(145deg,'+g.grad[0]+','+g.grad[1]+')';
+ card.innerHTML='<span class="emo">'+esc(g.icon)+'</span><span class="playov">▶️</span>'+
+  '<button type="button" class="fav'+(favs.has(g.id)?' on':'')+'" aria-label="المفضلة">'+(favs.has(g.id)?'❤️':'🤍')+'</button>'+
+  '<span class="meta"><b>'+esc(g.title)+'</b><small>'+esc(g.sub)+' • '+esc(g.cat)+'</small></span>';
+ const open=()=>{location.hash='#/game/'+g.id};
+ card.addEventListener('click',open);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ card.querySelector('.fav').addEventListener('click',e=>{e.stopPropagation();toggleFav(g.id)});
+ return card;
+}
+function toggleFav(id){
+ if(favs.has(id)){favs.delete(id);toast('💔 أُزيلت من المفضلة')}
+ else{favs.add(id);toast('❤️ أُضيفت إلى المفضلة');bumpStat('favs')}
+ store.set('stoper-favs',[...favs]);renderAll(false);updateGameFavBtn();
+}
+function filtered(){
+ let list=catalog;
+ if(activeCat==='❤️ المفضلة')list=list.filter(g=>favs.has(g.id));
+ else if(activeCat!=='الكل')list=list.filter(g=>g.cat===activeCat);
+ if(query){const q=query.trim().toLowerCase();list=list.filter(g=>g.search.includes(q)||g.title.toLowerCase().includes(q))}
+ return list;
+}
+function renderGrid(){
+ const list=filtered(),grid=$('grid');grid.innerHTML='';
+ const slice=list.slice(0,shown);
+ slice.forEach((g,i)=>{
+  if(i===24){const ad=document.createElement('div');ad.className='ad-slot';ad.dataset.ad='grid';ad.style.margin='0';ad.style.minHeight='100%';
+   ad.innerHTML='<div><b>📢 مساحة إعلانية</b>مكان مخصص للإعلانات</div>';grid.append(ad);applyAd(ad)}
+  grid.append(cardEl(g));
+ });
+ $('emptyState').hidden=list.length>0;
+ $('gridCount').textContent='('+list.length+' لعبة)';
+ $('countLine').textContent=list.length?'عرض '+Math.min(shown,list.length)+' من '+list.length+' لعبة قابلة للعب':'';
+ $('loadMore').hidden=shown>=list.length;
+ $('gridTitle').firstChild.textContent=query?'🔍 نتائج البحث ':activeCat==='الكل'?'🎮 كل الألعاب ':'🎮 '+activeCat+' ';
+}
+function renderRail(id,games){const r=$(id);r.innerHTML='';games.forEach(g=>r.append(cardEl(g)))}
+function renderRails(){
+ const trending=[0,17,34,51,68,85,102,119,136,153,170,187].map(i=>catalog[i%catalog.length]).filter(Boolean);
+ renderRail('trendRail',trending);
+ const favGames=catalog.filter(g=>favs.has(g.id));
+ $('favSec').hidden=!favGames.length;renderRail('favRail',favGames.slice(0,20));
+ const recGames=recent.map(id=>catalog.find(g=>g.id===id)).filter(Boolean);
+ $('recentSec').hidden=!recGames.length;renderRail('recentRail',recGames.slice(0,20));
+}
+function renderChips(){
+ const cats=['الكل',...new Set(catalog.map(g=>g.cat)),'❤️ المفضلة'];
+ const box=$('chips');box.innerHTML='';
+ cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;
+  b.setAttribute('aria-pressed',String(c===activeCat));
+  b.onclick=()=>{activeCat=c;shown=60;renderChips();renderGrid();$('gridSec').scrollIntoView({behavior:'smooth',block:'start'})};
+  box.append(b)});
+}
+function renderCounts(){
+ $('heroCount').textContent=catalog.length;
+ $('statGames').textContent='🎮 '+catalog.length+' لعبة';
+}
+function renderAll(resetShown=true){if(resetShown)shown=60;renderCounts();renderChips();renderRails();renderGrid()}
+
+const UI_THEMES=[['dark','داكن ليموني','linear-gradient(135deg,#0B0B10,#C8FF00)'],['light','فاتح','linear-gradient(135deg,#fff,#ffb703)'],['purple','بنفسجي','linear-gradient(135deg,#2a1152,#c77dff)'],['ocean','محيط','linear-gradient(135deg,#06384a,#00d4ff)'],['sunset','غروب','linear-gradient(135deg,#47162e,#ff9e00)'],['forest','غابة','linear-gradient(135deg,#0f3823,#7be382)'],['candy','حلوى','linear-gradient(135deg,#ffe0ef,#ff4d9d)'],['gold','ذهبي','linear-gradient(135deg,#221c10,#f5c542)']];
+function renderThemes(){
+ const box=$('swatches');box.innerHTML='';const cur=document.documentElement.dataset.theme;
+ UI_THEMES.forEach(([id,name,bg])=>{const b=document.createElement('button');b.type='button';b.className='swatch';
+  b.setAttribute('aria-pressed',String(id===cur));b.innerHTML='<i style="background:'+bg+'"></i>'+name;
+  b.onclick=()=>{document.documentElement.dataset.theme=id;try{localStorage.setItem('stoper-theme',id)}catch(e){}
+   renderThemes();toast('🎨 تم تطبيق سمة '+name);beep(700)};
+  box.append(b)});
+}
+function togglePanel(id){['themePanel','bellPanel'].forEach(p=>{if(p!==id)$(p).hidden=true});$(id).hidden=!$(id).hidden}
+
+function updateGameFavBtn(){
+ if(!currentGame)return;
+ $('gameFavBtn').textContent=favs.has(currentGame.id)?'❤️ في المفضلة':'🤍 المفضلة';
+}
+function openGame(g){
+ if(cleanupGame){try{cleanupGame()}catch(e){}cleanupGame=null}
+ currentGame=g;currentScore=0;window.STOPER_PAUSED=false;$('pauseBtn').textContent='⏸️ إيقاف مؤقت';
+ $('homeView').hidden=true;$('gameView').hidden=false;window.scrollTo({top:0});
+ $('gameTitle').textContent=g.icon+' '+g.title;
+ $('gameCat').textContent=g.cat+' • '+g.sub;
+ const eng=ENGINES.find(e=>e.id===g.engine);
+ $('gameHow').textContent=g.how||(eng?eng.how:'العب واستمتع!');
+ $('bestLine').textContent=best[g.id]?'🏆 أفضل نتيجة لك: '+best[g.id]:'🏆 لا توجد نتيجة بعد — كن أول من يسجل رقمًا!';
+ $('scoreBox').textContent='النقاط: 0';
+ document.title=g.title+' | STOPER Games';
+ updateGameFavBtn();
+ recent=[g.id,...recent.filter(id=>id!==g.id)].slice(0,30);store.set('stoper-recent',recent);
+ const api={
+  score(n){currentScore=n;$('scoreBox').textContent='النقاط: '+n;
+   if(n>(best[g.id]||0)){best[g.id]=n;store.set('stoper-best',best);$('bestLine').textContent='🏆 أفضل نتيجة لك: '+n}},
+  done(n){api.score(n);toast('🏁 انتهت الجولة! نقاطك '+n)},beep};
+ const stage=$('stage');stage.innerHTML='';
+ if(g.embed){
+  const f=document.createElement('iframe');f.src=g.embed;f.title=g.title;
+  f.style.cssText='width:100%;height:520px;border:0;border-radius:16px;background:#000';
+  f.setAttribute('allowfullscreen','');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups');
+  stage.append(f);
+ }else{
+  cleanupGame=startEngine(g.engine,stage,{seed:g.seed||1,diff:g.diff||0,level:g.level||1,grad:g.grad||['#7C3AED','#C8FF00'],food:g.food},api);
+ }
+ const related=catalog.filter(x=>x.id!==g.id&&(x.engine===g.engine||x.cat===g.cat)).slice(0,14);
+ renderRail('relatedRail',related);
+ bumpPlay(g);
+}
+function closeGame(){
+ if(cleanupGame){try{cleanupGame()}catch(e){}cleanupGame=null}
+ currentGame=null;$('gameView').hidden=true;$('homeView').hidden=false;
+ document.title='STOPER Games | العب 1000 لعبة مجانية';renderRails();renderGrid();
+}
+function router(){
+ const m=location.hash.match(/^#\/game\/(.+)$/);
+ if(m){const g=catalog.find(x=>x.id===decodeURIComponent(m[1]));if(g){openGame(g);return}}
+ closeGame();
+}
+
+const FIREBASE_CONFIG={apiKey:'AIzaSyCu8pPamtRvcWsY4kyZqbbfjAfHoNJTUrI',authDomain:'stoper-games.firebaseapp.com',projectId:'stoper-games',storageBucket:'stoper-games.firebasestorage.app',messagingSenderId:'395902917199',appId:'1:395902917199:web:65fc8e2acbfa15d050a83a'};
+let db=null;
+try{if(window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}}catch(e){db=null}
+function cairoDate(offsetDays=0){const d=new Date(Date.now()+offsetDays*864e5);return d.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}
+function incDoc(ref,field,extra={}){
+ if(!db)return;const inc=firebase.firestore.FieldValue.increment(1);
+ ref.set(Object.assign({},extra,{[field]:inc}),{merge:true}).catch(()=>{});
+}
+function bumpStat(field){
+ if(!db)return;
+ incDoc(db.collection('stats').doc('total'),field);
+ incDoc(db.collection('stats').doc('day-'+cairoDate()),field,{date:cairoDate()});
+}
+function bumpPlay(g){
+ bumpStat('plays');
+ if(db)incDoc(db.collection('gamePlays').doc(g.engine),'plays',{title:(ENGINES.find(e=>e.id===g.engine)||{}).name||g.title});
+}
+function countVisit(){
+ try{if(sessionStorage.getItem('stoper-visited'))return;sessionStorage.setItem('stoper-visited','1')}catch(e){}
+ bumpStat('visits');
+}
+function applyAd(slot){
+ const key=slot.dataset.ad;const code=settings['ad_'+key];
+ if(code&&String(code).trim()){slot.innerHTML=code;slot.style.borderStyle='solid'}
+}
+function applySettings(){
+ if(settings.siteName)$('siteName').textContent=settings.siteName;
+ if(settings.logo)$('logoMark').textContent=settings.logo;
+ document.querySelectorAll('.ad-slot[data-ad]').forEach(applyAd);
+}
+function rebuildCatalog(){
+ const map=new Map(BASE_CATALOG.map(g=>[g.id,Object.assign({},g)]));
+ customGames.forEach(c=>{
+  if(map.has(c.id)){Object.assign(map.get(c.id),c)}
+  else if(c.title&&(c.engine||c.embed)){
+   const eng=ENGINES.find(e=>e.id===c.engine);
+   map.set(c.id,{id:c.id,engine:c.engine||'',embed:c.embed||'',icon:c.icon||(eng?eng.icon:'🎮'),
+    cat:c.cat||(eng?eng.cat:'ألعاب'),title:c.title,theme:'مخصص',grad:c.grad||['#7C3AED','#C8FF00'],
+    diff:c.diff||0,diffName:DIFFS[c.diff||0],level:c.level||1,seed:c.seed||999,sub:c.sub||'لعبة مضافة من الإدارة',
+    how:c.how||'',search:(c.title+' '+(c.cat||'')+' '+(c.engine||'')).toLowerCase(),hidden:!!c.hidden});
+  }
+ });
+ const hiddenIds=new Set(String(settings.hiddenIds||'').split(/[\s,]+/).filter(Boolean));
+ catalog=[...map.values()].filter(g=>!g.hidden&&!hiddenIds.has(g.id));
+ catalog.forEach(g=>{if(!g.search)g.search=(g.title+' '+g.cat+' '+g.engine).toLowerCase()});
+ renderAll(false);
+}
+function activeAnnouncements(){
+ const now=Date.now();
+ return announcements.filter(a=>a.active!==false&&(!a.expiry||new Date(a.expiry).getTime()>now))
+  .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+}
+function dismissAnn(id){dismissed.add(id);store.set('stoper-dismissed',[...dismissed]);renderAnnouncements()}
+function renderAnnouncements(){
+ const list=activeAnnouncements();
+ const area=$('announceArea');area.innerHTML='';
+ list.filter(a=>a.type==='banner'&&!dismissed.has(a.id)).slice(0,2).forEach(a=>{
+  const d=document.createElement('div');d.className='announce';
+  d.innerHTML='<span>📣 <b>'+esc(a.title)+'</b> '+esc(a.text)+(a.link?' <a href="'+esc(a.link)+'" target="_blank" rel="noopener" style="text-decoration:underline">افتح الرابط</a>':'')+'</span>';
+  const x=document.createElement('button');x.type='button';x.textContent='✖';x.setAttribute('aria-label','إغلاق الإعلان');
+  x.onclick=()=>dismissAnn(a.id);d.append(x);area.append(d);
+ });
+ const unread=list.filter(a=>!readNotifs.has(a.id)&&!dismissed.has(a.id));
+ const badge=$('bellBadge');badge.hidden=!unread.length;badge.textContent=unread.length;
+ const nl=$('notifList');nl.innerHTML=list.length?'':'<p style="color:var(--muted)">لا توجد إشعارات حاليًا 🔕</p>';
+ list.slice(0,20).forEach(a=>{
+  const d=document.createElement('div');d.className='notif';
+  d.innerHTML='<b>'+(readNotifs.has(a.id)?'':'🔵 ')+esc(a.title)+'</b><p>'+esc(a.text)+'</p>'+
+   (a.link?'<p><a href="'+esc(a.link)+'" target="_blank" rel="noopener" style="font-weight:800">فتح الرابط 🔗</a></p>':'');
+  nl.append(d);
+ });
+ const popup=list.find(a=>a.type==='popup'&&!dismissed.has(a.id));
+ const pa=$('popupArea');pa.innerHTML='';
+ if(popup){
+  const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML='<div class="box"><div style="font-size:52px">📣</div><h2>'+esc(popup.title)+'</h2><p>'+esc(popup.text)+'</p>'+
+   (popup.link?'<p><a class="btn" style="display:inline-block" href="'+esc(popup.link)+'" target="_blank" rel="noopener">افتح الرابط</a></p>':'')+
+   '<button type="button" class="btn ghost" id="popupClose">حسنًا، فهمت ✅</button></div>';
+  pa.append(m);
+  m.querySelector('#popupClose').onclick=()=>dismissAnn(popup.id);
+  m.addEventListener('click',e=>{if(e.target===m)dismissAnn(popup.id)});
+ }
+}
+function initFirebase(){
+ if(!db)return;
+ db.collection('settings').doc('site').onSnapshot(doc=>{settings=doc.exists?doc.data():{};applySettings();rebuildCatalog()},()=>{});
+ db.collection('customGames').onSnapshot(snap=>{customGames=snap.docs.map(d=>Object.assign({id:d.id},d.data()));rebuildCatalog()},()=>{});
+ db.collection('announcements').onSnapshot(snap=>{announcements=snap.docs.map(d=>Object.assign({id:d.id},d.data()));renderAnnouncements()},()=>{});
+ countVisit();
+}
+
+function initEvents(){
+ const search=$('search'),suggest=$('suggest');
+ search.addEventListener('input',()=>{
+  query=search.value;shown=60;renderGrid();
+  const q=query.trim().toLowerCase();
+  if(!q){suggest.hidden=true;return}
+  const hits=catalog.filter(g=>g.search.includes(q)).slice(0,8);
+  suggest.innerHTML='';
+  hits.forEach(g=>{const b=document.createElement('button');b.type='button';
+   b.innerHTML='<span style="font-size:24px">'+esc(g.icon)+'</span><span><b>'+esc(g.title)+'</b><br><small style="color:var(--muted)">'+esc(g.sub)+' • '+esc(g.cat)+'</small></span>';
+   b.onclick=()=>{suggest.hidden=true;location.hash='#/game/'+g.id};suggest.append(b)});
+  if(!hits.length)suggest.innerHTML='<button type="button">🕵️ لا نتائج — جرّب كلمة أخرى</button>';
+  suggest.hidden=false;
+ });
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'){$('gridSec').scrollIntoView({behavior:'smooth'});suggest.hidden=true}});
+ document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))suggest.hidden=true;
+  if(!e.target.closest('header')){$('themePanel').hidden=true;$('bellPanel').hidden=true}});
+ $('clearSearch').onclick=()=>{search.value='';query='';activeCat='الكل';renderAll()};
+ $('loadMore').onclick=()=>{shown+=60;renderGrid()};
+ $('heroPlay').onclick=()=>{const g=catalog.find(x=>x.id===settings.featuredId)||catalog[0];if(g)location.hash='#/game/'+g.id};
+ $('favBtn').onclick=()=>{activeCat='❤️ المفضلة';location.hash='#/';renderAll();$('gridSec').scrollIntoView({behavior:'smooth'});
+  if(!favs.size)toast('🤍 لا مفضلة بعد — اضغط القلب على أي لعبة')};
+ $('themeBtn').onclick=()=>{renderThemes();togglePanel('themePanel')};
+ $('bellBtn').onclick=()=>{togglePanel('bellPanel');
+  if(!$('bellPanel').hidden){activeAnnouncements().forEach(a=>readNotifs.add(a.id));
+   store.set('stoper-read',[...readNotifs]);setTimeout(renderAnnouncements,400)}};
+ const updSound=()=>$('soundBtn').textContent=soundOn?'🔊':'🔇';updSound();
+ $('soundBtn').onclick=()=>{soundOn=!soundOn;store.set('stoper-sound',soundOn);updSound();toast(soundOn?'🔊 الصوت يعمل':'🔇 تم كتم الصوت');beep(700)};
+ $('backBtn').onclick=()=>{location.hash='#/'};
+ $('restartBtn').onclick=()=>{if(currentGame)openGame(currentGame);toast('🔄 بدأت جولة جديدة')};
+ $('pauseBtn').onclick=e=>{window.STOPER_PAUSED=!window.STOPER_PAUSED;
+  e.currentTarget.textContent=window.STOPER_PAUSED?'▶️ استئناف':'⏸️ إيقاف مؤقت';
+  toast(window.STOPER_PAUSED?'⏸️ توقفت اللعبة مؤقتًا':'▶️ استؤنفت اللعبة')};
+ $('fullBtn').onclick=()=>{const w=document.querySelector('.stagewrap');
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(w.requestFullscreen)w.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))};
+ $('gameFavBtn').onclick=()=>{if(currentGame)toggleFav(currentGame.id)};
+ $('shareBtn').onclick=async()=>{const url=location.href,title=currentGame?currentGame.title+' على STOPER Games':'STOPER Games';
+  try{if(navigator.share)await navigator.share({title,url});else{await navigator.clipboard.writeText(url);toast('🔗 تم نسخ رابط اللعبة!')}}
+  catch(e){}};
+ window.addEventListener('hashchange',router);
+}
+
+(function boot(){
+ const grid=$('grid');grid.innerHTML=Array.from({length:12},()=>'<div class="skel"></div>').join('');
+ renderThemes();initEvents();
+ setTimeout(()=>{renderAll();router()},260);
+ initFirebase();
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+ }
+})();
