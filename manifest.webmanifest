@@ -1,0 +1,15 @@
+{
+  "name": "STOPER Games",
+  "short_name": "STOPER",
+  "description": "1000 لعبة مجانية قابلة للعب من المتصفح",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0B0B10",
+  "theme_color": "#0B0B10",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
