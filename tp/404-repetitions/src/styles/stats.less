@@ -1,0 +1,33 @@
+.stats {
+  position: absolute;
+  background: white;
+  height: 15px;
+  overflow: hidden;
+  border: 3px solid black;
+  border-radius: 3px;
+  left: 3px;
+  top: 3px;
+  right: 3px;
+  padding: 3px;
+
+  &.stats-bottom {
+    top: initial;
+    bottom: 3px;
+  }
+
+  canvas {
+    position: absolute;
+
+    &.stat-container__stamina {
+      left: 130px;
+    }
+
+    &.stat-container__money {
+      left: 270px;
+    }
+
+    &.stat-container__level {
+      left: 320px;
+    }
+  }
+}

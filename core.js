@@ -717,8 +717,13 @@
     ArrowLeft: ['ArrowLeft', 'ArrowLeft', 37], ArrowRight: ['ArrowRight', 'ArrowRight', 39],
     Space: [' ', 'Space', 32], Enter: ['Enter', 'Enter', 13]
   };
+  var PADS = {
+    snake: 'dpad', tetris: 'dpad+a', breakout: 'dpad', pong: 'dpad', dodge: 'dpad',
+    maze: 'dpad', g2048: 'dpad', sliding: 'dpad', mines: 'dpad+a', connect4: 'dpad+a',
+    ttt: 'dpad+a', hanoi: 'dpad+a', flappy: 'a', stack: 'a'
+  };
   function buildGamepad(g, target) {
-    var spec = g.pad || (g.src ? 'dpad+a' : 'tap');
+    var spec = g.pad || PADS[g.id] || (g.src ? 'dpad+a' : 'tap');
     if (spec === 'tap') return;
     Array.prototype.forEach.call(document.querySelectorAll('.padwrap'), function (n) { n.remove(); });
     var wrap = SG.el('div', 'padwrap');

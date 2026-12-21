@@ -1,0 +1,45 @@
+{
+    "name": "competition",
+    "requirements": {
+        "level": 4
+    },
+    "items": [
+      {
+        "title": "Local competition",
+        "requirements": {
+          "level": 4,
+          "time": 120
+        },
+        "effects": {
+          "experience": 808,
+          "rank": -404
+        },
+        "miniGame": true
+      },
+      {
+        "title": "State competition",
+        "requirements": {
+          "level": 8,
+          "time": 720
+        },
+        "effects": {
+          "experience": 1212,
+          "rank": -808
+        },
+        "miniGame": true
+      },
+      {
+        "title": "World championship",
+        "requirements": {
+          "level": 12,
+          "time": 1200
+        },
+        "effects": {
+          "experience": 4040,
+          "rank": -1212
+        },
+        "miniGame": true
+      }
+    ]
+  }
+  

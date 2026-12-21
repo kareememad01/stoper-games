@@ -1,0 +1,43 @@
+{
+  "name": "office",
+  "items": [
+    {
+      "title": "Paperboy",
+      "requirements": {
+        "time": 60,
+        "stamina": 5
+      },
+      "effects": {
+        "stamina": -5,
+        "money": 20,
+        "experience": 202
+      }
+    },
+    {
+      "title": "Chop wood",
+      "requirements": {
+        "strength": 2,
+        "time": 120,
+        "stamina": 30
+      },
+      "effects": {
+        "stamina": -30,
+        "experience": 25,
+        "money": 101
+      }
+    },
+    {
+      "title": "Construction work",
+      "requirements": {
+        "strength": 4,
+        "time": 240,
+        "stamina": 50
+      },
+      "effects": {
+        "stamina": -50,
+        "experience": 404,
+        "money": 404
+      }
+    }
+  ]
+}

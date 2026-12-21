@@ -1,0 +1,28 @@
+{
+  "name": "gym",
+  "items": [
+    {
+      "title": "Yoga",
+      "requirements": {
+        "time": 45,
+        "stamina": 10
+      },
+      "effects": {
+        "stamina": -10,
+        "experience": 101
+      }
+    },
+    {
+      "title": "HIIT",
+      "requirements": {
+        "strength": 2,
+        "time": 60,
+        "stamina": 50
+      },
+      "effects": {
+        "stamina": -50,
+        "experience": 404
+      }
+    }
+  ]
+}

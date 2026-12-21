@@ -1,0 +1,27 @@
+{
+  "name": "store",
+  "items": [
+    {
+      "title": "Burger",
+      "requirements": {
+        "money": 5,
+        "time": 10
+      },
+      "effects": {
+        "money": -5,
+        "stamina": 20
+      }
+    },
+    {
+      "title": "Veggie Bowl",
+      "requirements": {
+        "money": 20,
+        "time": 60
+      },
+      "effects": {
+        "money": -20,
+        "stamina": 60
+      }
+    }
+  ]
+}
