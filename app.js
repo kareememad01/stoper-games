@@ -263,7 +263,7 @@ let roomUnsub=null,mySymbol=null,roomCode=null,localBoard=null,localTurn='X'; fu
  search.addEventListener('keydown',e=>{if(e.key==='Enter'){$('gridSec').scrollIntoView({behavior:'smooth'});suggest.hidden=true}});
  document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))suggest.hidden=true;
   if(!e.target.closest('header')){$('themePanel').hidden=true;$('bellPanel').hidden=true}});
- $('clearSearch').onclick=()=>{search.value='';query='';activeCat='الكل';renderAll()};
+ const csBtn=$('clearSearch');if(csBtn)csBtn.onclick=()=>{search.value='';query='';activeCat='الكل';renderAll()};
  $('loadMore').onclick=()=>{shown+=60;renderGrid()};
  $('heroPlay').onclick=()=>{const g=catalog.find(x=>x.id===settings.featuredId)||catalog[0];if(g)location.hash='#/game/'+g.id};
  $('favBtn').onclick=()=>{activeCat='المفضلة';location.hash='#/';renderAll();$('gridSec').scrollIntoView({behavior:'smooth'});
