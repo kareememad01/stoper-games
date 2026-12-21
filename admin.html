@@ -42,36 +42,36 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 <header><div class="hbar">
  <a class="logo" href="./" style="color:inherit;text-decoration:none"><img src="icon.svg" alt="STOPER"><span>STOPER Games<small>لوحة الإدارة 👑</small></span></a>
  <span style="margin-inline-start:auto" class="muted" id="whoami"></span>
- <a class="btn ghost small" href="./" style="text-decoration:none">🌐 عرض الموقع</a>
+ <a class="btn ghost small" href="./" style="text-decoration:none">عرض الموقع</a>
  <button class="btn ghost small" id="signOutBtn" hidden>تسجيل الخروج</button>
 </div></header>
 <main>
  <section class="card" id="gate">
   <img src="icon.svg" alt="STOPER Games">
-  <h1>👑 لوحة إدارة STOPER Games</h1>
+  <h1>لوحة إدارة STOPER Games</h1>
   <p class="muted">هذه الصفحة مخصصة لمالك الموقع فقط.<br>سجّل الدخول بحساب Google الخاص بالإدارة للمتابعة.</p>
-  <button class="btn" id="signInBtn">🔐 تسجيل الدخول بحساب Google</button>
+  <button class="btn" id="signInBtn">تسجيل الدخول بحساب Google</button>
   <p class="muted" id="gateMsg"></p>
  </section>
  <div id="dashboard" hidden>
   <section class="card">
-   <div class="toprow"><h2>📊 إحصائيات الزوار <span class="pill lime">للإدارة فقط</span></h2>
-   <button class="btn ghost small" id="refreshStats">🔄 تحديث</button></div>
+   <div class="toprow"><h2>إحصائيات الزوار <span class="pill lime">للإدارة فقط</span></h2>
+   <button class="btn ghost small" id="refreshStats">تحديث</button></div>
    <div class="stats">
-    <div class="stat"><b id="stTotal">…</b><span>👥 إجمالي الزوار</span></div>
-    <div class="stat"><b id="stToday">…</b><span>📅 زوار اليوم</span></div>
-    <div class="stat"><b id="stPlays">…</b><span>🎮 مرات اللعب</span></div>
-    <div class="stat"><b id="stFavs">…</b><span>❤️ إضافات المفضلة</span></div>
+    <div class="stat"><b id="stTotal">…</b><span>إجمالي الزوار</span></div>
+    <div class="stat"><b id="stToday">…</b><span>زوار اليوم</span></div>
+    <div class="stat"><b id="stPlays">…</b><span>مرات اللعب</span></div>
+    <div class="stat"><b id="stFavs">…</b><span>إضافات المفضلة</span></div>
    </div>
-   <h3 style="margin:22px 0 4px">📈 زوار آخر 7 أيام</h3>
+   <h3 style="margin:22px 0 4px">زوار آخر 7 أيام</h3>
    <div class="chart" id="chart"></div>
    <p class="muted">أعداد إجمالية مجهولة فقط — لا يتم تخزين عناوين IP أو أي بيانات شخصية للزوار.</p>
-   <h3>🏆 أكثر محركات اللعب استخدامًا</h3>
+   <h3>أكثر محركات اللعب استخدامًا</h3>
    <div id="topGames"><p class="muted">جارٍ التحميل…</p></div>
   </section>
 
   <section class="card">
-   <h2>📣 الإشعارات والإعلانات للزوار</h2>
+   <h2>الإشعارات والإعلانات للزوار</h2>
    <p class="muted">أنشئ إعلانًا وسيظهر فورًا في الموقع: شريط علوي، أو إشعار في الجرس 🔔، أو نافذة منبثقة.</p>
    <form id="annForm">
     <input type="hidden" id="annId">
@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
     </div>
     <label style="display:flex;gap:9px;align-items:center"><input type="checkbox" id="annActive" checked style="width:22px;height:22px;min-height:0"> مفعّل ويظهر للزوار</label>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-     <button class="btn" type="submit" id="annSubmit">📣 نشر الإعلان</button>
+     <button class="btn" type="submit" id="annSubmit">نشر الإعلان</button>
      <button class="btn ghost" type="button" id="annReset">إلغاء التعديل</button>
     </div>
    </form>
@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
   </section>
 
   <section class="card">
-   <h2>🎮 إدارة الألعاب</h2>
+   <h2>إدارة الألعاب</h2>
    <p class="muted">أضف لعبة جديدة بأي محرك لعب، أو لعبة خارجية مرخّصة عبر رابط التضمين (Embed URL). لتعديل أو إخفاء لعبة مدمجة، استخدم نفس معرّفها مثل <b>g1</b> أو <b>g250</b> مع تفعيل «إخفاء» عند الحاجة.</p>
    <form id="gameForm">
     <div class="grid2">
@@ -125,7 +125,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
   </section>
 
   <section class="card">
-   <h2>⚙️ إعدادات الموقع والإعلانات</h2>
+   <h2>إعدادات الموقع والإعلانات</h2>
    <form id="settingsForm">
     <div class="grid2">
      <div><label>اسم الموقع</label><input id="setSiteName" placeholder="STOPER"></div>
@@ -174,7 +174,7 @@ auth.onAuthStateChanged(user=>{
  if(user.email!==ADMIN_EMAIL){
   $('dashboard').hidden=true;$('gate').hidden=false;
   $('gateMsg').innerHTML='⛔ <b>غير مصرّح بالدخول.</b> هذا الحساب ('+esc(user.email)+') ليس حساب الإدارة. سجّل الخروج ثم ادخل بحساب الإدارة.';
-  $('signInBtn').textContent='🔐 الدخول بحساب آخر';return;
+  $('signInBtn').textContent='الدخول بحساب آخر';return;
  }
  $('gate').hidden=true;$('dashboard').hidden=false;
  loadStats();loadAnnouncements();loadGames();loadSettings();
@@ -199,7 +199,7 @@ async function loadStats(){
    '<table><tr><th>المحرك</th><th>مرات اللعب</th></tr>'+top.docs.map(d=>'<tr><td>'+esc(d.data().title||d.id)+'</td><td><b style="color:#C8FF00">'+(d.data().plays||0)+'</b></td></tr>').join('')+'</table>';
  }catch(e){toast('تعذّر تحميل الإحصائيات: '+e.message)}
 }
-$('refreshStats').onclick=()=>{loadStats();toast('🔄 تم تحديث الإحصائيات')};
+$('refreshStats').onclick=()=>{loadStats();toast('تم تحديث الإحصائيات')};
 
 let annCache=[];
 function loadAnnouncements(){
@@ -230,10 +230,10 @@ $('annForm').onsubmit=async e=>{
  try{
   if($('annId').value)await db.collection('announcements').doc($('annId').value).update(data);
   else await db.collection('announcements').add(Object.assign({createdAt:Date.now()},data));
-  toast('📣 تم نشر الإعلان وسيظهر للزوار فورًا!');resetAnn();
+  toast('تم نشر الإعلان وسيظهر للزوار فورًا!');resetAnn();
  }catch(err){toast('تعذّر الحفظ: '+err.message)}
 };
-function resetAnn(){$('annForm').reset();$('annId').value='';$('annActive').checked=true;$('annSubmit').textContent='📣 نشر الإعلان'}
+function resetAnn(){$('annForm').reset();$('annId').value='';$('annActive').checked=true;$('annSubmit').textContent='نشر الإعلان'}
 $('annReset').onclick=resetAnn;
 
 function loadGames(){
@@ -266,7 +266,7 @@ $('gameForm').onsubmit=async e=>{
   const id=$('gameId').value.trim();
   if(id)await db.collection('customGames').doc(id).set(data,{merge:true});
   else await db.collection('customGames').add(data);
-  toast('🎮 تم حفظ اللعبة وستظهر في الموقع فورًا!');$('gameForm').reset();
+  toast('تم حفظ اللعبة وستظهر في الموقع فورًا!');$('gameForm').reset();
  }catch(err){toast('تعذّر الحفظ: '+err.message)}
 };
 $('gameReset').onclick=()=>$('gameForm').reset();
@@ -285,7 +285,7 @@ $('settingsForm').onsubmit=async e=>{
  const data={siteName:$('setSiteName').value.trim(),logo:$('setLogo').value.trim(),
   featuredId:$('setFeatured').value.trim(),hiddenIds:$('setHidden').value.trim(),
   ad_header:$('ad_header').value,ad_grid:$('ad_grid').value,ad_game:$('ad_game').value,ad_gameBottom:$('ad_gameBottom').value};
- try{await db.collection('settings').doc('site').set(data,{merge:true});toast('⚙️ تم حفظ الإعدادات بنجاح!')}
+ try{await db.collection('settings').doc('site').set(data,{merge:true});toast('تم حفظ الإعدادات بنجاح!')}
  catch(err){toast('تعذّر الحفظ: '+err.message)}
 };
 </script>
