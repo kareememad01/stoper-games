@@ -16,7 +16,7 @@ for(let i=0;i<2400;i++){
   title:eng.name+' '+theme[0],theme:theme[0],grad:theme[1],diff:diff,diffName:DIFFS[diff],level:level,
   seed:i+1,food:FOODS[v%FOODS.length],
   sub:'المستوى '+level+' • '+DIFFS[diff],
-  search:(eng.name+' '+theme[0]+' '+eng.cat+' '+DIFFS[diff]+' مستوى '+level+' '+eng.id).toLowerCase()}; 
+  search:(eng.name+' '+theme[0]+' '+eng.cat+' '+DIFFS[diff]+' مستوى '+level+' '+eng.id).toLowerCase()}); 
 }
 let catalog=BASE_CATALOG.slice();
 let settings={},customGames=[],announcements=[];
