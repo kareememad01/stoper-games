@@ -1,5 +1,5 @@
-const CACHE='stoper-games-v1';
-const ASSETS=['./','index.html','app.js','games.js','icon.svg','manifest.webmanifest','privacy.html','admin.html'];
+const CACHE='stoper-games-v2';
+const ASSETS=['./','index.html','app.js','games.js','board.js','icon.svg','manifest.webmanifest','privacy.html','admin.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
