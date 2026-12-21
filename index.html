@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STOPER Games | العب 1000 لعبة مجانية</title>
+<meta name="description" content="منصة STOPER للألعاب: 1000 مستوى ونسخة قابلة للعب من 15 محرك لعب، بحث، مفضلة، تصنيفات وسمات متعددة. العب مجانًا من المتصفح بدون تحميل.">
+<meta property="og:title" content="STOPER Games | العب 1000 لعبة مجانية">
+<meta property="og:description" content="ألعاب مجانية فورية: ثعبان، 2048، ذاكرة، ألغاز، سرعة وذكاء. بدون تحميل.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kareememad01.github.io/stoper-games/">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('stoper-theme')||'dark'}catch(e){}</script>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+:root{--bg:#0b1026;--bg2:#121a3d;--surface:#171f45;--card:#1c2652;--text:#f4f6ff;--muted:#aab3d6;--accent:#ffb703;--accent2:#ff4d8d;--border:#2b376b;--shadow:0 12px 32px rgba(0,0,0,.35);--radius:18px}
+[data-theme=light]{--bg:#f2f5ff;--bg2:#e6ecff;--surface:#fff;--card:#fff;--text:#17204a;--muted:#5b6690;--accent:#ff8a00;--accent2:#e91e7f;--border:#d7def5;--shadow:0 12px 28px rgba(40,60,140,.15)}
+[data-theme=purple]{--bg:#1b0b33;--bg2:#2a1152;--surface:#2e1760;--card:#38206e;--text:#f7f0ff;--muted:#c9b8ef;--accent:#c77dff;--accent2:#ff70a6;--border:#4c2f8a}
+[data-theme=ocean]{--bg:#03222e;--bg2:#06384a;--surface:#07465c;--card:#08556e;--text:#eafcff;--muted:#a8d8e6;--accent:#00d4ff;--accent2:#00e6a8;--border:#0d6a86}
+[data-theme=sunset]{--bg:#2b0f1e;--bg2:#47162e;--surface:#571c39;--card:#672243;--text:#fff3ec;--muted:#f0c2b4;--accent:#ff9e00;--accent2:#ff4d6d;--border:#7d2e52}
+[data-theme=forest]{--bg:#0a2417;--bg2:#0f3823;--surface:#12452b;--card:#165434;--text:#effff3;--muted:#b2ddc0;--accent:#7be382;--accent2:#ffd166;--border:#1f6a42}
+[data-theme=candy]{--bg:#fff0f7;--bg2:#ffe0ef;--surface:#fff;--card:#fff;--text:#5c1740;--muted:#9c5a7e;--accent:#ff4d9d;--accent2:#7b61ff;--border:#f6c6de;--shadow:0 12px 28px rgba(200,60,140,.16)}
+[data-theme=gold]{--bg:#14110a;--bg2:#221c10;--surface:#2b2314;--card:#352b18;--text:#fff8e6;--muted:#d8c9a3;--accent:#f5c542;--accent2:#ff8c42;--border:#4a3d20}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.hbar{max-width:1320px;margin:auto;display:flex;gap:12px;align-items:center;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:.5px;white-space:nowrap}
+.logo .mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:2px}
+.searchwrap{flex:1;position:relative;max-width:560px;margin:auto}
+.searchwrap input{width:100%;height:50px;border-radius:999px;border:2px solid var(--border);background:var(--surface);color:var(--text);padding:0 48px 0 18px;font-size:16px}
+.searchwrap .ic{position:absolute;inset-inline-start:16px;top:13px;font-size:20px;pointer-events:none}
+.suggest{position:absolute;top:56px;inset-inline:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;z-index:70}
+.suggest button{display:flex;width:100%;gap:10px;align-items:center;padding:12px 14px;background:none;border:0;text-align:start;min-height:48px}
+.suggest button:hover{background:var(--card)}
+.iconbtn{position:relative;width:48px;height:48px;border-radius:14px;border:1px solid var(--border);background:var(--surface);font-size:21px;display:grid;place-items:center;flex:none}
+.iconbtn:hover{transform:translateY(-1px)}
+.badge{position:absolute;top:-6px;inset-inline-end:-6px;background:var(--accent2);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.panel{position:absolute;top:70px;inset-inline-end:16px;width:min(360px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);z-index:80;padding:16px}
+.panel h3{margin:0 0 12px}.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.swatch{border:2px solid var(--border);border-radius:14px;padding:8px 4px;background:var(--card);font-size:12px;font-weight:700;min-height:64px}
+.swatch i{display:block;height:26px;border-radius:9px;margin-bottom:6px}
+.swatch[aria-pressed=true]{border-color:var(--accent)}
+.notif{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+.notif b{display:block;margin-bottom:4px}.notif p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:1320px;margin:auto;padding:16px}
+.announce{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-radius:16px;padding:13px 16px;margin-bottom:14px;font-weight:700;box-shadow:var(--shadow)}
+.announce button{margin-inline-start:auto;background:rgba(255,255,255,.25);border:0;border-radius:10px;width:38px;height:38px;color:#fff;font-size:16px;flex:none}
+.ad-slot{border:2px dashed var(--border);border-radius:16px;min-height:90px;display:grid;place-items:center;color:var(--muted);background:color-mix(in srgb,var(--surface) 60%,transparent);margin:14px 0;text-align:center;padding:14px;font-size:14px}
+.ad-slot b{display:block;color:var(--text);font-size:15px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:34px;min-height:270px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(120deg,#3a1c71,#d76d77 55%,#ffaf7b);color:#fff;box-shadow:var(--shadow)}
+.hero:before{content:'🎮';position:absolute;inset-inline-end:26px;top:6px;font-size:190px;opacity:.28;transform:rotate(-10deg)}
+.hero h1{margin:0 0 8px;font-size:clamp(30px,5vw,54px);line-height:1.15;max-width:640px;position:relative}
+.hero p{margin:0 0 18px;font-size:17px;max-width:600px;opacity:.95;position:relative}
+.playbig{position:relative;align-self:flex-start;background:#fff;color:#c2185b;border:0;border-radius:999px;padding:15px 34px;font-size:19px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.3);min-height:56px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;position:relative}
+.stats span{background:rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:16px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:11px 18px;font-weight:800;min-height:46px}
+.chip[aria-pressed=true]{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+section{margin-top:26px}h2.sec{font-size:24px;margin:0 0 14px;display:flex;align-items:center;gap:9px}
+h2.sec small{font-size:13px;color:var(--muted);font-weight:700}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.card{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1/1.08;border:0;padding:0;text-align:start;box-shadow:var(--shadow);scroll-snap-align:start;transition:transform .18s}
+.card:hover{transform:translateY(-4px) scale(1.02)}
+.card .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:74px;padding-bottom:44px;text-shadow:0 8px 20px rgba(0,0,0,.3)}
+.card .meta{position:absolute;inset-inline:0;bottom:0;padding:26px 12px 11px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff}
+.card .meta b{display:block;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta small{opacity:.88;font-size:12px;font-weight:700}
+.card .fav{position:absolute;top:9px;inset-inline-end:9px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:19px;z-index:2}
+.card .fav.on{color:#ffd166}
+.card .playov{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;color:#fff;opacity:0;background:rgba(0,0,0,.28);transition:opacity .18s;padding-bottom:40px}
+.card:hover .playov,.card:focus-visible .playov{opacity:1}
+.skel{border-radius:20px;aspect-ratio:1/1.08;background:linear-gradient(100deg,var(--surface) 40%,var(--card) 50%,var(--surface) 60%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{border:2px dashed var(--border);border-radius:20px;padding:34px;text-align:center;color:var(--muted)}
+.empty .big{font-size:46px;display:block;margin-bottom:8px}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:999px;padding:14px 30px;font-weight:900;font-size:16px;min-height:52px}
+.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.loadwrap{text-align:center;margin:24px 0}.countline{color:var(--muted);font-weight:700;margin-bottom:12px}
+.gamehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gamehead h1{font-size:clamp(22px,4vw,34px);margin:0}
+.backbtn{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:12px 20px;font-weight:900;min-height:48px}
+.gamelayout{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+.stagewrap{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+#stage{position:relative;background:var(--bg);border-radius:18px;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;overflow:hidden;touch-action:manipulation}
+#stage canvas{max-width:100%;height:auto;border-radius:12px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.tool{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px 16px;font-weight:800;min-height:48px}
+.scorebox{margin-inline-start:auto;font-weight:900;font-size:18px;background:var(--bg);border:1px solid var(--border);padding:10px 16px;border-radius:13px}
+.sidecard{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px}
+.sidecard h3{margin:0 0 9px}.sidecard p{color:var(--muted);line-height:1.8;margin:0}
+.gbtn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:14px;padding:13px 22px;font-weight:900;min-height:50px;font-size:16px}
+.optgrid{display:grid;grid-template-columns:repeat(2,minmax(120px,200px));gap:12px;justify-content:center}
+.opt{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:18px;font-size:20px;font-weight:900;min-height:64px}
+.opt:hover{border-color:var(--accent)}
+.qtext{font-size:clamp(26px,5vw,42px);font-weight:900;text-align:center}
+.gmsg{font-size:19px;font-weight:800;text-align:center;min-height:28px}
+.cells{display:grid;gap:8px;justify-content:center}
+.cell{width:58px;height:58px;border-radius:14px;border:2px solid var(--border);background:var(--card);font-size:26px;font-weight:900;display:grid;place-items:center}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:7px;justify-content:center}
+.dpad button{height:54px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-size:22px}
+.typinginput{width:min(460px,90%);height:58px;border-radius:16px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:22px;text-align:center;padding:0 14px}
+footer{border-top:1px solid var(--border);margin-top:44px;padding:28px 16px;color:var(--muted);text-align:center;line-height:2}
+footer a{font-weight:800;color:var(--text)}
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:fit-content;max-width:92vw;background:var(--text);color:var(--bg);font-weight:800;padding:14px 22px;border-radius:999px;box-shadow:var(--shadow);z-index:120;opacity:0;transform:translateY(14px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:110;padding:18px}
+.modal .box{background:var(--surface);border-radius:24px;padding:28px;max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 10px}.modal p{color:var(--muted);line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:900px){.gamelayout{grid-template-columns:1fr}.logo small{display:none}}
+@media(max-width:640px){.hbar{gap:8px;padding:9px 10px}.logo{font-size:19px}.logo .mark{width:38px;height:38px}.iconbtn{width:43px;height:43px}.searchwrap input{height:46px;font-size:15px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.rail{grid-auto-columns:128px}.card .emo{font-size:52px}.hero{padding:24px 20px;min-height:230px}#stage{min-height:400px;padding:12px}.cell{width:50px;height:50px}main{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hbar">
+  <a class="logo" href="#/" aria-label="STOPER Games"><span class="mark" id="logoMark">🎮</span><span><span id="siteName">STOPER</span><small>GAMES • ألعاب</small></span></a>
+  <div class="searchwrap">
+   <span class="ic">🔍</span>
+   <input id="search" type="search" placeholder="ابحث عن لعبة… ثعبان، ذاكرة، حساب" autocomplete="off" aria-label="ابحث عن لعبة">
+   <div class="suggest" id="suggest" hidden></div>
+  </div>
+  <button class="iconbtn" id="bellBtn" aria-label="الإشعارات">🔔<span class="badge" id="bellBadge" hidden>0</span></button>
+  <button class="iconbtn" id="favBtn" aria-label="المفضلة">❤️</button>
+  <button class="iconbtn" id="themeBtn" aria-label="السمات">🎨</button>
+  <button class="iconbtn" id="soundBtn" aria-label="الصوت">🔊</button>
+ </div>
+ <div class="panel" id="themePanel" hidden><h3>🎨 اختر سمة</h3><div class="swatches" id="swatches"></div></div>
+ <div class="panel" id="bellPanel" hidden><h3>🔔 الإشعارات</h3><div id="notifList"></div></div>
+</header>
+<main id="homeView">
+ <div id="announceArea"></div>
+ <div class="ad-slot" data-ad="header"><div><b>📢 مساحة إعلانية</b>مكان مخصص للإعلانات — سيتم تفعيله لاحقًا</div></div>
+ <div class="hero">
+  <h1>العب <span id="heroCount">1000</span> لعبة مجانية فورًا 🎉</h1>
+  <p>15 محرك لعب حقيقي بمستويات ونسخ متعددة: ثعبان، 2048، ذاكرة، ألغاز، رياضيات وسرعة. بدون تحميل، ومن موبايلك مباشرة.</p>
+  <button class="playbig" id="heroPlay">▶ العب الآن</button>
+  <div class="stats"><span id="statGames">🎮 1000 لعبة</span><span>🕹️ 15 محرك لعب</span><span>⭐ مجاني بالكامل</span><span>📱 يعمل على الموبايل</span></div>
+ </div>
+ <nav class="chips" id="chips" aria-label="التصنيفات"></nav>
+ <section id="trendSec"><h2 class="sec">🔥 الأكثر لعبًا <small>اختيارات رائجة اليوم</small></h2><div class="rail" id="trendRail"></div></section>
+ <section id="recentSec" hidden><h2 class="sec">🕘 لعبتها مؤخرًا</h2><div class="rail" id="recentRail"></div></section>
+ <section id="favSec" hidden><h2 class="sec">❤️ المفضلة</h2><div class="rail" id="favRail"></div></section>
+ <section id="gridSec">
+  <h2 class="sec" id="gridTitle">🎮 كل الألعاب <small id="gridCount"></small></h2>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" hidden><span class="big">🕵️</span><b>لا توجد ألعاب مطابقة</b><p>جرّب كلمة أخرى مثل «ثعبان» أو «ذاكرة»، أو اختر تصنيفًا مختلفًا.</p><button class="btn ghost" id="clearSearch">مسح البحث</button></div>
+  <div class="loadwrap"><div class="countline" id="countLine"></div><button class="btn" id="loadMore">عرض المزيد من الألعاب ⬇️</button></div>
+ </section>
+</main>
+<main id="gameView" hidden>
+ <div class="gamehead">
+  <button class="backbtn" id="backBtn">➡️ عودة للألعاب</button>
+  <h1 id="gameTitle"></h1>
+  <span class="chip" id="gameCat" aria-pressed="true"></span>
+ </div>
+ <div class="gamelayout">
+  <div class="stagewrap">
+   <div id="stage" aria-live="polite"></div>
+   <div class="toolbar">
+    <button class="tool" id="restartBtn">🔄 إعادة</button>
+    <button class="tool" id="pauseBtn">⏸️ إيقاف مؤقت</button>
+    <button class="tool" id="fullBtn">⛶ ملء الشاشة</button>
+    <button class="tool" id="gameFavBtn">🤍 المفضلة</button>
+    <button class="tool" id="shareBtn">🔗 مشاركة</button>
+    <span class="scorebox" id="scoreBox">النقاط: 0</span>
+   </div>
+  </div>
+  <aside>
+   <div class="sidecard"><h3>📖 طريقة اللعب</h3><p id="gameHow"></p><p id="bestLine" style="margin-top:10px;font-weight:800;color:var(--text)"></p></div>
+   <div class="ad-slot" data-ad="game" style="min-height:250px"><div><b>📢 مساحة إعلانية</b>مكان مخصص للإعلانات — سيتم تفعيله لاحقًا</div></div>
+  </aside>
+ </div>
+ <section><h2 class="sec">🎲 ألعاب مشابهة</h2><div class="rail" id="relatedRail"></div></section>
+ <div class="ad-slot" data-ad="gameBottom"><div><b>📢 مساحة إعلانية</b>مكان مخصص للإعلانات — سيتم تفعيله لاحقًا</div></div>
+</main>
+<footer>
+ <div style="font-weight:900;font-size:20px;color:var(--text)">🎮 STOPER Games</div>
+ <div>منصة ألعاب عربية مجانية — 1000 مستوى ونسخة قابلة للعب من 15 محرك لعب.</div>
+ <div><a href="privacy.html">سياسة الخصوصية</a> • <a href="admin.html">لوحة الإدارة</a> • <a href="#/">الرئيسية</a></div>
+ <div>© 2026 STOPER — صُنع بواسطة Kareem Emad</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="popupArea"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
