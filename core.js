@@ -66,6 +66,12 @@
 
   function allGames() {
     var base = DATA.games.slice();
+    if (window.SG_TP && window.SG_TP.length) {
+      window.SG_TP.forEach(function (g) {
+        if (!g.search) g.search = (g.title + ' ' + (g.en || '') + ' ' + g.cat + ' ' + (g.desc || '')).toLowerCase();
+        base.push(g);
+      });
+    }
     (config.custom || []).forEach(function (g) {
       base.push({
         id: g.id, title: g.title, en: g.en || 'Custom', cat: g.cat || 'أركيد',
@@ -303,21 +309,7 @@
       fn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
     });
   };
-  SG.pad = function (stage, buttons) {
-    var wrap = SG.el('div', 'touchpad');
-    buttons.forEach(function (b) {
-      var btn = SG.el('button', 'tbtn' + (b.wide ? ' wide' : ''), b.label);
-      btn.type = 'button';
-      btn.setAttribute('aria-label', b.label);
-      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); btn.classList.add('down'); b.down(); });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
-        btn.addEventListener(ev, function () { btn.classList.remove('down'); if (b.up) b.up(); });
-      });
-      wrap.appendChild(btn);
-    });
-    stage.appendChild(wrap);
-    return wrap;
-  };
+  SG.pad = function (stage) { var d = SG.el('div'); d.hidden = true; stage.appendChild(d); return d; };
 
   /* ---------------- confetti ---------------- */
   SG.confetti = function (n) {
@@ -475,7 +467,7 @@
         state.cat = b.dataset.cat;
         chips.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); });
         SND.click();
-        renderGrid();
+        renderGrid(true);
         var all = $('#all');
         if (all && all.getBoundingClientRect().top < 0) all.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
@@ -491,19 +483,37 @@
     return true;
   }
 
-  function renderGrid() {
+  var PAGE = 60, shownCount = PAGE, lazyObs = null;
+  function renderGrid(reset) {
     var grid = $('#grid');
     var list = allGames().filter(matches);
-    var html = '';
+    if (reset !== false) shownCount = PAGE;
     if (!list.length) {
       grid.innerHTML = '';
       $('#empty').hidden = false;
+      var m0 = $('#loadMore'); if (m0) m0.hidden = true;
       return;
     }
     $('#empty').hidden = true;
     grid.className = 'grid stagger view-enter';
     grid.innerHTML = '';
-    list.forEach(function (g, i) { grid.appendChild(card(g, i)); });
+    list.slice(0, shownCount).forEach(function (g, i) { grid.appendChild(card(g, i)); });
+    var old = $('#loadMore'); if (old) old.remove();
+    if (list.length > shownCount) {
+      var btn = SG.el('button', 'btn btn-ghost', 'عرض المزيد (' + (list.length - shownCount) + ')');
+      btn.id = 'loadMore';
+      btn.type = 'button';
+      btn.style.cssText = 'margin:22px auto 0;display:block';
+      btn.onclick = function () { shownCount += PAGE; renderGrid(false); };
+      grid.parentNode.insertBefore(btn, grid.nextSibling);
+      if (lazyObs) lazyObs.disconnect();
+      if ('IntersectionObserver' in window) {
+        lazyObs = new IntersectionObserver(function (ents) {
+          if (ents[0].isIntersecting && shownCount < list.length) { shownCount += PAGE; renderGrid(false); }
+        }, { rootMargin: '600px' });
+        lazyObs.observe(btn);
+      }
+    }
   }
 
   /* ---------------- search ---------------- */
@@ -515,7 +525,7 @@
     function draw() {
       var q = input.value.trim().toLowerCase();
       state.q = q;
-      renderGrid();
+      renderGrid(true);
       if (!q) return close();
       results = allGames().filter(function (g) { return (g.search || '').indexOf(q) > -1; }).slice(0, 6);
       if (!results.length) { box.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px">مفيش نتائج لـ «' + input.value + '»</div>'; box.hidden = false; return; }
@@ -654,18 +664,24 @@
 
     if (!isRestart && location.hash !== '#/g/' + id) history.pushState(null, '', '#/g/' + id);
 
+    var padTarget = null;
     if (eng && eng.mount) {
-      try { eng.mount($('#stage'), api); }
+      try { eng.mount($('#stage'), api); padTarget = document; }
       catch (e) { console.error(e); $('#stage').innerHTML = '<div class="empty"><b>تعذّر تشغيل اللعبة</b>حاول تحدّث الصفحة.</div>'; }
-    } else if (g.embed) {
+    } else if (g.src || g.embed) {
       var f = SG.el('iframe');
-      f.src = g.embed; f.style.cssText = 'width:100%;aspect-ratio:16/10;border:1px solid var(--line2);border-radius:16px;background:#000';
+      f.src = g.src || g.embed;
+      f.style.cssText = 'width:100%;height:min(72vh,640px);border:0;border-radius:14px;background:#000;display:block';
       f.setAttribute('allowfullscreen', 'true');
+      f.setAttribute('allow', 'autoplay; fullscreen');
       $('#stage').appendChild(f);
+      $('#stage').classList.add('tp');
+      padTarget = f;
     } else {
       $('#stage').innerHTML = '<div class="empty"><b>اللعبة مش متاحة دلوقتي</b>جرّب لعبة تانية.</div>';
     }
-    // related rail under stage for wide screens
+    buildGamepad(g, padTarget);
+    renderCredit(g);
     api.hud({});
   }
 
@@ -680,6 +696,89 @@
     document.title = config.siteName + ' | ألعاب مجانية في المتصفح';
     renderHome();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------------- on-screen gamepad ---------------- */
+  function emitKey(target, type, key, code, keyCode) {
+    var doc, win;
+    try { doc = target && target.contentDocument ? target.contentDocument : document; win = target && target.contentWindow ? target.contentWindow : window; }
+    catch (e) { doc = document; win = window; }
+    if (!doc) return;
+    var ev;
+    try {
+      ev = new win.KeyboardEvent(type, { key: key, code: code, keyCode: keyCode, which: keyCode, bubbles: true, cancelable: true });
+      try { Object.defineProperty(ev, 'keyCode', { get: function () { return keyCode; } }); } catch (e2) {}
+      try { Object.defineProperty(ev, 'which', { get: function () { return keyCode; } }); } catch (e2) {}
+    } catch (e) { ev = doc.createEvent('Event'); ev.initEvent(type, true, true); }
+    (doc.body || doc).dispatchEvent(ev);
+  }
+  var KEYMAP = {
+    ArrowUp: ['ArrowUp', 'ArrowUp', 38], ArrowDown: ['ArrowDown', 'ArrowDown', 40],
+    ArrowLeft: ['ArrowLeft', 'ArrowLeft', 37], ArrowRight: ['ArrowRight', 'ArrowRight', 39],
+    Space: [' ', 'Space', 32], Enter: ['Enter', 'Enter', 13]
+  };
+  function buildGamepad(g, target) {
+    var spec = g.pad || (g.src ? 'dpad+a' : 'tap');
+    if (spec === 'tap') return;
+    Array.prototype.forEach.call(document.querySelectorAll('.padwrap'), function (n) { n.remove(); });
+    var wrap = SG.el('div', 'padwrap');
+    var dpad = spec.indexOf('dpad') === 0;
+    var hasA = spec.indexOf('a') > -1;
+    var html = dpad
+      ? '<div class="pad-cluster dpad">' +
+        '<button class="pk up" data-k="ArrowUp" aria-label="فوق">▲</button>' +
+        '<button class="pk left" data-k="ArrowLeft" aria-label="شمال">◀</button>' +
+        '<button class="pk right" data-k="ArrowRight" aria-label="يمين">▶</button>' +
+        '<button class="pk down" data-k="ArrowDown" aria-label="تحت">▼</button>' +
+        '</div>'
+      : '<div></div>';
+    html += hasA
+      ? '<div class="pad-cluster acts"><button class="ab" data-k="Space" aria-label="زر الإجراء">A</button></div>'
+      : '<div></div>';
+    wrap.innerHTML = html;
+    $('#gvBody').appendChild(wrap);
+    var held = {};
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-k]'), function (btn) {
+      var k = btn.dataset.k, timer = null;
+      function down(e) {
+        e.preventDefault();
+        if (held[k]) return;
+        held[k] = 1; btn.classList.add('down');
+        var m = KEYMAP[k];
+        emitKey(target, 'keydown', m[0], m[1], m[2]);
+        if (k.indexOf('Arrow') === 0) {
+          timer = setInterval(function () { emitKey(target, 'keydown', m[0], m[1], m[2]); }, 110);
+        }
+      }
+      function up(e) {
+        if (!held[k]) return;
+        if (e) e.preventDefault();
+        held[k] = 0; btn.classList.remove('down');
+        clearInterval(timer);
+        var m = KEYMAP[k];
+        emitKey(target, 'keyup', m[0], m[1], m[2]);
+      }
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('pointerleave', up);
+    });
+    SG.on(document, 'visibilitychange', function () {
+      Object.keys(held).forEach(function (k) {
+        if (held[k]) { var m = KEYMAP[k]; emitKey(target, 'keyup', m[0], m[1], m[2]); held[k] = 0; }
+      });
+    });
+  }
+
+  function renderCredit(g) {
+    var host = $('#gvCredit');
+    if (!host) return;
+    if (g.license || g.author) {
+      host.innerHTML = 'لعبة ' + (g.author ? '<b>' + g.author + '</b>' : '') + ' • رخصة <b>' + (g.license || '') + '</b>' +
+        (g.source ? ' • <a href="' + g.source + '" target="_blank" rel="noopener">المصدر</a>' : '') +
+        ' • <a href="credits.html" target="_blank" rel="noopener">كل الحقوق</a>';
+      host.hidden = false;
+    } else { host.hidden = true; host.innerHTML = ''; }
   }
 
   /* ---------------- router ---------------- */

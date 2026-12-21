@@ -1,0 +1,15 @@
+{ "columns":11,
+ "image":"public\/i.png",
+ "imageheight":44,
+ "imagewidth":94,
+ "margin":0,
+ "name":"tileset",
+ "spacing":0,
+ "tilecount":55,
+ "tiledversion":"1.10.2",
+ "tileheight":8,
+ "tilewidth":8,
+ "transparentcolor":"#ff00ff",
+ "type":"tileset",
+ "version":"1.10"
+}

@@ -80,6 +80,9 @@
       <div class="stat acc" id="statScore"><span>النقاط</span><b>0</b></div>
       <div class="stat" id="statBest"><span>الأفضل</span><b>0</b></div>
       <div class="stat" id="statExtra" hidden><span>المستوى</span><b>1</b></div>
+      <button class="icon-btn" id="gameMuteBtn" type="button" aria-label="الصوت">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+      </button>
       <button class="icon-btn" id="pauseBtn" type="button" aria-label="وقفة">
         <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
       </button>
@@ -94,15 +97,17 @@
       </button>
     </div>
   </div>
-  <div class="gv-body">
+  <div class="gv-body" id="gvBody">
     <div class="stage" id="stage"></div>
     <div class="gv-overlay" id="overlay" hidden></div>
     <div class="gv-overlay" id="pauseOverlay" hidden></div>
   </div>
+  <div class="gv-credit" id="gvCredit" hidden></div>
   <div class="gv-hint" id="gvHint"></div>
 </div>
 
 <script src="data.js"></script>
+<script src="tp-games.js"></script>
 <script src="core.js"></script>
 <script src="games-arcade.js"></script>
 <script src="games-puzzle.js"></script>

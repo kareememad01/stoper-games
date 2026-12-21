@@ -1,0 +1,55 @@
+{
+    "constants": {
+        "s_totalStateSize": "¯\\_(ツ)_/¯",
+        "s_totalStateSizeX4": "¯\\_(ツ)_/¯",
+
+        "s_wheelBaseWidth": 1.6,
+        "s_wheelBaseLength": 2,
+        "s_wheelRadius": 0.4,
+        "s_gravity": 20,
+
+        "s_ticksPerSecond": 30,
+        "s_sqrTicksPerSecond": 900,
+        "s_millisPerTick": 33.3,
+
+        "s_fullWidth": 1024,
+        "s_fullHeight": 768,
+        "s_renderWidth": 512,
+        "s_renderHeight": 384,
+
+        "s_audioBufferSize": 1024,
+        "s_audioSampleRate": 22050,
+        "s_tempo": 0.45,
+
+        "s_wheelStructSize": 4
+    },
+    "/*": [
+        "s_carState.x => current steering angle",
+        "s_carState.y => current car speed",
+        "s_carState.z => 1 -> car is not flipped, -1 -> car is flipped",
+        "s_goalStateA/B.xyz => checkpoint state, -1/1 -> not cleared, holds which side we're on. 2 -> cleared",
+        "s_goalStateB.y => 1 -> touching the purple grid",
+        "s_wheelRotationX => x rotation, y angular velocity, z 0/1 is wheel touching ground"
+    ],
+    "stateFields": [
+        "s_carState",
+        "s_goalStateA",
+        "s_goalStateB",
+        "s_wheelPos0",
+        "s_wheelLastPos0",
+        "s_wheelForceCache0",
+        "s_wheelRotation0",
+        "s_wheelPos1",
+        "s_wheelLastPos1",
+        "s_wheelForceCache1",
+        "s_wheelRotation1",
+        "s_wheelPos2",
+        "s_wheelLastPos2",
+        "s_wheelForceCache2",
+        "s_wheelRotation2",
+        "s_wheelPos3",
+        "s_wheelLastPos3",
+        "s_wheelForceCache3",
+        "s_wheelRotation3"
+    ]
+}

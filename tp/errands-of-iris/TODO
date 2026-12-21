@@ -1,0 +1,78 @@
+bugs:
+- mobile browsers disagree on devicePixelRatio for the identical physical
+  screen (measured on a Pixel 10: Chrome reports dpr=2.625 -> innerWidth 411,
+  Firefox reports dpr=4 -> innerWidth 270 - both ~1080 physical px wide,
+  since innerWidth*dpr is just the device's physical pixel width and is
+  therefore consistent across browsers even when innerWidth alone isn't), so
+  a viewport size derived from raw innerWidth/innerHeight alone shows
+  meaningfully less content in Firefox than Chrome on the same device
+  (clips anything sized to fit the Chrome-tuned viewport, e.g. a title
+  headline). Fix: derive the viewport from physical pixels
+  (innerWidth*devicePixelRatio, innerHeight*devicePixelRatio) instead of raw
+  innerWidth/innerHeight, dividing by one project-chosen "physical px per
+  world/CSS unit" density constant - this cancels the cross-browser dpr
+  disagreement on any device, unlike unidrill's actual fix (game.js
+  `resizeViewport()`/`MOBILE_REF_DPR`), which instead scales innerWidth by
+  `devicePixelRatio / MOBILE_REF_DPR` with MOBILE_REF_DPR hardcoded to
+  whatever Chrome happened to report on the one test phone - works for that
+  device pairing but isn't the general form.
+
+- inputs/pointer.js `isPointerUp()`: `pointerDownTime = 0 || true` parses as
+  `pointerDownTime = (0 || true)` (`=` binds looser than `||`), so it assigns
+  `true` instead of resetting to `0` - pointerDownTime never actually clears,
+  so isPointerUp() (and isPointerDown()) keeps reading truthy on every frame
+  after the first press/release. Harmless for a one-shot gate (bootGatePassed
+  et al - the screen moves on before it's polled again), but re-triggers every
+  frame on anything that stays on the same screen and reacts to a tap (e.g. a
+  title-screen menu item toggled infinitely on a single click). Fix: add
+  parens - `(pointerDownTime = 0) || true`.
+
+credits:
+- README's "Special Thanks & Credits" credits Ryan Malm for the Twitter
+  message code, but not for the pixel/bitmap font (from Glitch Hunter) also
+  used in the boilerplate - add his name to that credit line too.
+
+scratchpad:
+- lots of x,y also have a corresponding w,h. That could be captured in a rect(x,y,w,h) structure
+  - ala https://developer.mozilla.org/en-US/docs/Web/API/DOMRect
+  - with some convenience methods for x1,y1 in rect? and rect1 intersect with rect?
+
+
+- add CCapture.js for recording in-progress movies during development
+
+game engine
+===========
+- text rendering shouldn't go on an overlay by default  
+- improved inputs
+  - keyboard: double key press
+  - pointer: double click
+    - classic D-PAD behaviour (need a name for my current implementation)
+    - classic D-PAD rendering (ala Remi overlay circle/range with smaller overlay circle/pad)
+  - gamepad
+- lerp-smoothing?
+- tinyfont.js? https://github.com/darkwebdev/tinyfont.js
+- support multiple voices for speech synthesis?
+- ECS
+  - rectangle class for bounding box and quick AABB collision logic
+    - useful for camera window & player, camera window & off screen entities
+  - System base class
+  - Component base class
+    - inputs
+    - velocity
+    - position
+    - shape
+      - display list/nested shape/skeleton animation
+  - Entity base class
+  - UI widgets for game menus
+
+build chain
+===========
+custom:
+- replace all const by var before JS gets inlined in HTML
+- replace all the global variables by arguments with default value of the IIFE (e.g. const foo = 'bar' => (foo = 'bar') => { ... })
+libs:
+- ECT (https://github.com/fhanau/Efficient-Compression-Tool) in place of AdvZip?
+  - Mac build https://github.com/fhanau/Efficient-Compression-Tool/releases/download/v0.8.3/ect-0.8.3-macOS.zip (need manual install & permission shenanigans)
+  - npm package https://www.npmjs.com/package/ect-bin (but didn't seem to be available in command line afterwards... postinstall failed?)
+- avif in place of png/webp (not enough browser support yet)
+

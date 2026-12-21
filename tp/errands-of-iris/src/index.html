@@ -1,0 +1,23 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1">
+<meta name="monetization" content="$ilp.uphold.com/2kD7NjJBDjBb">
+<style>
+  body {
+    margin: 0;
+    text-align: center;
+    background: #000;
+  }
+  canvas, body {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  canvas {
+    image-rendering: pixelated;   /* canvas has no CSS size, so a hi-DPR screen upscales the bitmap - keep that upscale hard-edged, not the browser's default blur */
+  }
+</style>
+<body>
+  <canvas id=c></canvas>
+  <script src=game.js></script>
+</body>

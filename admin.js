@@ -154,10 +154,16 @@
   }
 
   /* ---------------- games ---------------- */
-  function renderGames() {
+  var admShown = 80;
+  function renderGames(reset) {
     var games = allGames();
+    var q = (document.getElementById('admSearch') || {}).value || '';
+    q = q.trim().toLowerCase();
+    if (q) games = games.filter(function (g) { return (g.title + ' ' + g.id).toLowerCase().indexOf(q) > -1; });
+    if (reset !== false) admShown = 80;
     var hidden = config.hidden || [];
-    document.getElementById('gamesList').innerHTML = games.map(function (g, i) {
+    var slice = games.slice(0, admShown);
+    document.getElementById('gamesList').innerHTML = slice.map(function (g, i) {
       var isHidden = hidden.indexOf(g.id) > -1;
       var isFeat = config.featured === g.id;
       return '<div class="row" data-id="' + g.id + '">' +
@@ -172,6 +178,14 @@
         '</span></div>';
     }).join('');
 
+    if (games.length > admShown) {
+      var more = document.createElement('button');
+      more.className = 'mini';
+      more.style.cssText = 'margin-top:12px;width:100%;height:38px';
+      more.textContent = 'عرض المزيد (' + (games.length - admShown) + ')';
+      more.onclick = function () { admShown += 80; renderGames(false); };
+      document.getElementById('gamesList').appendChild(more);
+    }
     document.querySelectorAll('#gamesList .row').forEach(function (row) {
       row.querySelectorAll('[data-act]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -195,7 +209,7 @@
           if (act === 'del') {
             save({ custom: (config.custom || []).filter(function (g) { return g.id !== id; }) });
           }
-          renderGames(); renderFeatOptions();
+          renderGames(false); renderFeatOptions();
         });
       });
     });
@@ -213,7 +227,7 @@
     save({ custom: custom });
     $('#cgTitle').value = ''; $('#cgUrl').value = ''; $('#cgDesc').value = '';
     msg('addMsg', 'اتضافت. هتلاقيها في قسم الألعاب.', true);
-    renderGames(); renderFeatOptions();
+    renderGames(false); renderFeatOptions();
   });
 
   /* ---------------- settings ---------------- */
@@ -303,6 +317,8 @@
   });
 
   function renderAll() {
-    renderOverview(); renderGames(); renderSettings();
+    renderOverview(); renderGames(true); renderSettings();
   }
+  var srch = document.getElementById('admSearch');
+  if (srch) srch.addEventListener('input', function () { renderGames(true); });
 })();

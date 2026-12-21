@@ -1,0 +1,17 @@
+/*
+ * Desktop only, so there is no touch-action or mobile viewport handling here.
+ *
+ * This file is the one part of the entry Roadroller never sees - it is inlined
+ * raw and only deflated - so a character here costs several times what a
+ * character of JavaScript does, and it is written accordingly.
+ *
+ * The canvas keeps a fixed 16:9 aspect ratio and is letterboxed into the window,
+ * but the rule that does that lives in `core/canvas.js`, because a character of
+ * JavaScript goes through Roadroller and a character here does not. Only what
+ * has to be painted before the decoder finishes is left in this file.
+ */
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #07060f;
+}
