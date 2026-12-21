@@ -304,3 +304,5 @@ let roomUnsub=null,mySymbol=null,roomCode=null,localBoard=null,localTurn='X'; fu
 cardEl(catalog[0]);
 
 ;['bellBtn','bellBadge','favBtn'].forEach(function(id){document.querySelectorAll('#'+id).forEach(function(el,i){if(i>0)el.remove()})});
+
+;setInterval(function(){['bellBtn','bellBadge','favBtn'].forEach(function(id){document.querySelectorAll('#'+id).forEach(function(el,i){if(i>0)el.remove()})})},800);
