@@ -367,3 +367,6 @@ footer .by{margin-inline-start:auto;font-weight:800}
   .pk{width:46px;height:46px;border-radius:14px;font-size:15px}
   .ab{width:54px;height:54px;font-size:17px}
 }
+
+/* perf: skip layout/paint for off-screen cards */
+.card{content-visibility:auto;contain-intrinsic-size:auto 210px}

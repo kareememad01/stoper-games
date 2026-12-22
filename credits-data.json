@@ -476,6 +476,97 @@
   "cat": "أركيد"
  },
  {
+  "title": "保卫萝卜网页版：15 波塔防，5 种防御塔，纯前端零依赖，画面全部 canvas 现画。",
+  "author": "@ALGSN1386",
+  "license": "MIT",
+  "source": "https://github.com/ALGSN1386/carrot-defense",
+  "cat": "أركيد"
+ },
+ {
+  "title": "A simple room escape game, with functionality made purely by CSS",
+  "author": "@takaneichinose",
+  "license": "MIT",
+  "source": "https://github.com/takaneichinose/css-room-escape",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Surds game is a 2D HTML5 Canvas web based game. The user have to dodge and survive the red balls (enemies) and collect p",
+  "author": "@ashiishme",
+  "license": "MIT",
+  "source": "https://github.com/ashiishme/surds-game-off",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Simple 15 puzzle game using OpenStreetMap tiles",
+  "author": "@seav",
+  "license": "MIT",
+  "source": "https://github.com/seav/osm-15-puzzle",
+  "cat": "ألغاز"
+ },
+ {
+  "title": "✨ Stardust Tycoon A cozy idle game where the only goal is to make the numbers go up",
+  "author": "@Noah-Simons",
+  "license": "MIT",
+  "source": "https://github.com/Noah-Simons/Stardust-Tycoon",
+  "cat": "أركيد"
+ },
+ {
+  "title": "像素跳跳乐 Pixel Leap：零安装、无广告、无登录的像素跳跃小游戏。单文件 78KB，打开即玩。",
+  "author": "@chenjunquan798",
+  "license": "MIT",
+  "source": "https://github.com/chenjunquan798/pixel-leap",
+  "cat": "أركيد"
+ },
+ {
+  "title": "三轨无限跑酷：确定性关卡、可解释死亡、3 秒重开（纯 Web，零依赖）",
+  "author": "@Gubao-tian",
+  "license": "MIT",
+  "source": "https://github.com/Gubao-tian/rail-runner",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Plank is a puzzle game, has very simple rules and are very challenging for your brain.",
+  "author": "@cuixiping",
+  "license": "MIT",
+  "source": "https://github.com/cuixiping/plank-puzzle-game",
+  "cat": "ألغاز"
+ },
+ {
+  "title": "114 self-contained HTML5 Canvas games. Zero dependencies. Single-file. Plays in any modern browser.",
+  "author": "@prateek121",
+  "license": "MIT",
+  "source": "https://github.com/prateek121/90s-games",
+  "cat": "أركيد"
+ },
+ {
+  "title": "My first 2D breakout web-browser game base on Canvas, HTML5 and plain JavaScript.",
+  "author": "@wlodpawlowski",
+  "license": "MIT",
+  "source": "https://github.com/wlodpawlowski/2d-breakout-web-browser-game",
+  "cat": "أركيد"
+ },
+ {
+  "title": "A simple puzzle game like the Tower of Hanoi in mobile and desktop browser",
+  "author": "@stackshub",
+  "license": "MIT",
+  "source": "https://github.com/stackshub/stacks",
+  "cat": "ألغاز"
+ },
+ {
+  "title": "💣 Shoot em down!",
+  "author": "@liyasthomas",
+  "license": "MIT",
+  "source": "https://github.com/liyasthomas/shooter",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Welcome to the Nostalgic Snake Game – a journey back to the simplicity and joy of childhood gaming!",
+  "author": "@zby-zy",
+  "license": "MIT",
+  "source": "https://github.com/zby-zy/nostalgic-snake-game",
+  "cat": "أركيد"
+ },
+ {
   "title": "Gravity Golf",
   "author": "@eschatonic",
   "license": "MIT",
@@ -593,5 +684,19 @@
   "license": "MIT",
   "source": "https://github.com/js13kGames/tide-of-the-templars",
   "cat": "أركيد"
+ },
+ {
+  "title": "We fight back!",
+  "author": "@jaller94",
+  "license": "AGPL-3.0",
+  "source": "https://github.com/js13kGames/we-fight-back",
+  "cat": "أركيد"
+ },
+ {
+  "title": "back to exploration",
+  "author": "@diegocardoso93",
+  "license": "MIT",
+  "source": "https://github.com/js13kGames/back-to-exploration",
+  "cat": "ذكاء"
  }
 ]

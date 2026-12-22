@@ -64,11 +64,30 @@
   SG.register = function (def) { engines[def.id] = def; };
   SG.engines = engines;
 
+  /* thumbs for imported games are built on demand, which keeps tp-games.js small */
+  var TP_ICON = {
+    '\u0623\u0631\u0643\u064a\u062f': '<path d="M6 12h4M8 10v4M15 11h.01M17.5 13h.01"/><rect x="2.5" y="7" width="19" height="10" rx="4"/>',
+    '\u0623\u0644\u063a\u0627\u0632': '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    '\u0630\u0643\u0627\u0621': '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    '\u0643\u0644\u0645\u0627\u062a': '<path d="M4 19 11 5l7 14M6.5 14h9"/>',
+    '\u0633\u0631\u0639\u0629': '<path d="M13 2 4 13.5h6L10 22l9-11.5h-6L13 2Z"/>'
+  };
+  function tpThumb(g) {
+    var c0 = g.c0 || '#4F8BFF', c1 = g.c1 || '#0A1F4D', id = 't-' + g.id;
+    return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c0 + '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient></defs>' +
+      '<rect width="320" height="200" fill="url(#' + id + ')"/>' +
+      '<g opacity=".14" stroke="#fff" stroke-width="1.5"><path d="M-40 60h400M-40 120h400M-40 180h400"/></g>' +
+      '<g transform="translate(104 52) scale(4.6)" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".95">' +
+      (TP_ICON[g.cat] || TP_ICON['\u0623\u0631\u0643\u064a\u062f']) + '</g></svg>';
+  }
+
   function allGames() {
     var base = DATA.games.slice();
     if (window.SG_TP && window.SG_TP.length) {
       window.SG_TP.forEach(function (g) {
         if (!g.search) g.search = (g.title + ' ' + (g.en || '') + ' ' + g.cat + ' ' + (g.desc || '')).toLowerCase();
+        if (!g.thumb) g.thumb = tpThumb(g);
         base.push(g);
       });
     }
@@ -538,7 +557,13 @@
         b.onclick = function () { openGame(results[+b.dataset.i].id); input.blur(); close(); };
       });
     }
-    input.addEventListener('input', draw);
+    var dTimer = null;
+    input.addEventListener('input', function () {
+      clearTimeout(dTimer);
+      var q0 = input.value.trim();
+      if (!q0) { draw(); return; }
+      dTimer = setTimeout(draw, 90);
+    });
     input.addEventListener('focus', function () { if (input.value.trim()) draw(); });
     input.addEventListener('keydown', function (e) {
       if (box.hidden) return;
@@ -842,15 +867,16 @@
     SG.keys({ '/': function () { var q = $('#q'); if (q && SG.view !== 'game') { q.focus(); q.select(); } } });
     function start() { renderHome(); route(); }
     // published config (owner exports it from the admin dashboard) then local overrides
-    var done = false;
-    function go() { if (done) return; done = true; start(); }
-    setTimeout(go, 700);
+    // paint the catalogue first, then apply published config when it arrives
+    start();
     try {
       fetch('site-config.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
-          if (j && typeof j === 'object') { config = Object.assign({}, DEFAULT_CONFIG, j, get('config', {})); SG.config = config; applyConfig(); }
-        }).catch(function () {}).then(go);
-    } catch (e) { go(); }
+          if (j && typeof j === 'object') {
+            config = Object.assign({}, DEFAULT_CONFIG, j, get('config', {})); SG.config = config; applyConfig();
+          }
+        }).catch(function () {});
+    } catch (e) {}
     window.addEventListener('hashchange', route);
     window.addEventListener('popstate', route);
 

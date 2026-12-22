@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Plank - a puzzle game, solver and level editor</title>
+	<style>
+		body { min-height: 100vh;  margin: 0; display: flex; flex-direction: column; }
+		.app { width: max-content; margin: auto; padding: 10px; }
+		.top-buttons, .bottom-buttons { margin: 10px 0; }
+		button:not(:disabled) { cursor: pointer; }
+		.msg { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 100vh; display: flex; place-items: center; background-color: #00000099; }
+		.msg:not(.visible) { display: none; }
+		.msg .msg-body { margin: auto; width: max-content; max-width: 80%; text-align: center; background-color: #eee; padding: 40px; border-radius: 5px; }
+		.msg .msg-content { padding: 20px; white-space: pre-wrap; word-break: break-all; }
+		.msg .msg-btn-ok { padding: 0 16px; }
+		#editor-bar { margin: 10px 0; }
+		#editor-bar[hidden] { display: none; }
+		#editor-bar label { display: inline-flex; align-items: center; gap: 4px; }
+		#edit-name { width: 110px; }
+		#edit-w,#edit-h { width: 2.5em; }
+	</style>
+</head>
+<body>
+	<div class="app">
+		<div class="top-buttons">
+			<button type="button" id="btn-solve">Solve</button>
+			<button type="button" id="btn-reset">Reset</button>
+			<button type="button" id="btn-undo">Undo</button>
+			<button type="button" id="btn-redo">Redo</button>
+			<button type="button" id="btn-edit">Edit</button>
+		</div>
+		<div id="editor-bar" hidden>
+			<input type="text" id="edit-name" placeholder="level name">
+			<button type="button" id="btn-edit-save">Save</button>
+			<select id="edit-saved" title="Saved levels"><option value="">-- saved levels --</option></select>
+			<button type="button" id="btn-edit-load">Load</button>
+			<button type="button" id="btn-edit-del">Del</button>
+			<hr style="margin: 2px; border: none;">
+			<select id="edit-tool" title="Editing tool">
+				<option value="node">Node</option>
+				<option value="start">Start</option>
+				<option value="end">End</option>
+				<option value="stick">Stick</option>
+				<option value="erase">Erase</option>
+			</select>
+			<label>W <input type="number" id="edit-w" value="6" min="6" max="9"></label>
+			<label>H <input type="number" id="edit-h" value="6" min="4" max="9"></label>
+			<button type="button" id="btn-edit-clear">Clear</button>
+			<button type="button" id="btn-edit-undo">Undo</button>
+			<button type="button" id="btn-edit-test">Test play</button>
+			<button type="button" id="btn-edit-copy">Share</button>
+		</div>
+		<canvas id="plank-canvas" width="600" height="450" style="background-color:#cfddfc;"></canvas>
+		<div class="bottom-buttons">
+			<button type="button" id="btn-prev-level">Prev</button>
+			<button type="button" id="btn-next-level">Next</button>
+		</div>
+		<div class="status">
+			<span>Level: </span><span id="level-number">0/0</span>
+		</div>
+	</div>
+
+	<div class="msg"><div class="msg-body"><div class="msg-content"></div><button type="button" class="msg-btn-ok">OK</button></div></div>
+
+	<script src="plank-puzzle-solver.js" type="module"></script>
+</body>
+</html>
