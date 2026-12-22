@@ -399,13 +399,6 @@
   "cat": "أركيد"
  },
  {
-  "title": "Mumuy Pacman",
-  "author": "@mumuy",
-  "license": "MIT",
-  "source": "https://github.com/mumuy/pacman",
-  "cat": "أركيد"
- },
- {
   "title": "Pure Javascript Asteroids",
   "author": "@dmcinnes",
   "license": "MIT",
@@ -441,13 +434,6 @@
   "cat": "أركيد"
  },
  {
-  "title": "Md Abu Kayser Drive Mad",
-  "author": "@md-abu-kayser",
-  "license": "MIT",
-  "source": "https://github.com/md-abu-kayser/drive-mad",
-  "cat": "أركيد"
- },
- {
   "title": "Factorio-style base building game with HTML5+JavaScript",
   "author": "@msakuta",
   "license": "MIT",
@@ -459,13 +445,6 @@
   "author": "@msakuta",
   "license": "MIT",
   "source": "https://github.com/msakuta/farmsim",
-  "cat": "أركيد"
- },
- {
-  "title": "Kwusv55 Cla Go",
-  "author": "@Kwusv55",
-  "license": "MIT",
-  "source": "https://github.com/Kwusv55/Cla-Go",
   "cat": "أركيد"
  },
  {
@@ -511,32 +490,11 @@
   "cat": "أركيد"
  },
  {
-  "title": "Chenjunquan798 Pixel Leap",
-  "author": "@chenjunquan798",
-  "license": "MIT",
-  "source": "https://github.com/chenjunquan798/pixel-leap",
-  "cat": "أركيد"
- },
- {
-  "title": "Gubao Tian Rail Runner",
-  "author": "@Gubao-tian",
-  "license": "MIT",
-  "source": "https://github.com/Gubao-tian/rail-runner",
-  "cat": "أركيد"
- },
- {
   "title": "Cuixiping Plank Puzzle Game",
   "author": "@cuixiping",
   "license": "MIT",
   "source": "https://github.com/cuixiping/plank-puzzle-game",
   "cat": "ألغاز"
- },
- {
-  "title": "Prateek121 90s Games",
-  "author": "@prateek121",
-  "license": "MIT",
-  "source": "https://github.com/prateek121/90s-games",
-  "cat": "أركيد"
  },
  {
   "title": "Wlodpawlowski 2d Breakout Web Browser Game",
