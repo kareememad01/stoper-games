@@ -43,6 +43,9 @@
 
   function allGames() {
     var base = DATA.games.map(function (g) { return { id: g.id, title: g.title, cat: g.cat, thumb: g.thumb, custom: false }; });
+    (window.SG_TP || []).forEach(function (g) {
+      base.push({ id: g.id, title: g.title, cat: g.cat, thumb: g.thumb || '', custom: false, tp: true });
+    });
     (config.custom || []).forEach(function (g) {
       base.push({ id: g.id, title: g.title, cat: g.cat || 'أركيد', custom: true, thumb: '<svg viewBox="0 0 40 30"><rect width="40" height="30" fill="#2A3145"/><path d="M8 15h6l3-6 4 12 3-6h8" stroke="#fff" fill="none" stroke-width="1.6"/></svg>' });
     });

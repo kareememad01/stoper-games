@@ -398,6 +398,16 @@
     return list[0];
   }
 
+  function syncCounts() {
+    var n = allGames().length;
+    var d = document.querySelector('meta[name="description"]'), og = document.querySelector('meta[property="og:description"]');
+    var txt = 'Stoper Games — ' + n + ' لعبة مجانية تلعبها في المتصفح بدون تحميل أو تسجيل.';
+    if (d) d.setAttribute('content', txt);
+    if (og) og.setAttribute('content', txt);
+    var el = $('#gameCount');
+    if (el) el.textContent = n;
+  }
+
   function renderHero() {
     var host = $('#hero');
     if (!host) return;
@@ -460,6 +470,7 @@
 
   function renderHome() {
     renderHero();
+    syncCounts();
     renderAnnounce();
     var list = allGames();
     var byPlays = list.slice().sort(function (a, b) { return (plays[b.id] || 0) - (plays[a.id] || 0); })
