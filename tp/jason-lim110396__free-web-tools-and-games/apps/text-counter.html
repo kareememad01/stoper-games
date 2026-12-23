@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word & Character Counter</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <div class="w-full max-w-2xl bg-white shadow rounded-xl p-6">
+    <h1 class="text-2xl font-bold text-center mb-4">Word & Character Counter</h1>
+    
+    <!-- Textarea Input -->
+    <textarea id="textInput" 
+      class="w-full border rounded-lg p-3 h-48 focus:ring-2 focus:ring-blue-400 outline-none"
+      placeholder="Type or paste your text here..."
+      oninput="updateCounts()"></textarea>
+    
+    <!-- Results -->
+    <div class="grid grid-cols-2 gap-4 mt-6 text-center">
+      <div class="p-4 bg-blue-50 rounded-lg shadow">
+        <p class="text-xl font-bold text-blue-600" id="wordCount">0</p>
+        <p class="text-gray-600">Words</p>
+      </div>
+      <div class="p-4 bg-green-50 rounded-lg shadow">
+        <p class="text-xl font-bold text-green-600" id="charCount">0</p>
+        <p class="text-gray-600">Characters</p>
+      </div>
+    </div>
+
+    <!-- Extra breakdown -->
+    <div class="grid grid-cols-2 gap-4 mt-6 text-center">
+      <div class="p-4 bg-purple-50 rounded-lg shadow">
+        <p class="text-xl font-bold text-purple-600" id="charWithSpaces">0</p>
+        <p class="text-gray-600">Characters (with spaces)</p>
+      </div>
+      <div class="p-4 bg-yellow-50 rounded-lg shadow">
+        <p class="text-xl font-bold text-yellow-600" id="charWithoutSpaces">0</p>
+        <p class="text-gray-600">Characters (without spaces)</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateCounts() {
+      const text = document.getElementById("textInput").value;
+
+      // Trim and split by spaces to count words
+      const words = text.trim().length > 0 
+        ? text.trim().split(/\s+/).filter(Boolean) 
+        : [];
+
+      const wordCount = words.length;
+      const charCount = text.length;
+      const charWithoutSpaces = text.replace(/\s/g, "").length;
+
+      // Update UI
+      document.getElementById("wordCount").innerText = wordCount;
+      document.getElementById("charCount").innerText = charCount;
+      document.getElementById("charWithSpaces").innerText = charCount;
+      document.getElementById("charWithoutSpaces").innerText = charWithoutSpaces;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sitemap Checker</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 p-6">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-4">🗺️ Sitemap Checker</h1>
+    <p class="text-sm text-slate-600 mb-6">
+      Enter a sitemap URL (e.g. <code>https://example.com/sitemap.xml</code>), fetch and validate all listed pages.
+    </p>
+
+    <div class="flex gap-2 mb-4">
+      <input
+        id="sitemapUrl"
+        type="url"
+        placeholder="https://example.com/sitemap.xml"
+        class="flex-1 border rounded p-2 text-sm"
+      />
+      <button
+        id="checkBtn"
+        class="px-4 py-2 bg-sky-600 text-white rounded hover:bg-sky-700"
+      >
+        Check Sitemap
+      </button>
+    </div>
+
+    <div id="statusMsg" class="text-sm text-slate-500 mb-4"></div>
+
+    <div id="result" class="space-y-2"></div>
+  </div>
+
+  <script>
+    async function fetchSitemap(url) {
+      const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+      const res = await fetch(proxyUrl);
+      if (!res.ok) throw new Error(`Failed to fetch sitemap (${res.status})`);
+      const text = await res.text();
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(text, "application/xml");
+      const locs = [...xml.getElementsByTagName("loc")].map(el => el.textContent.trim());
+      return locs;
+    }
+
+    async function checkUrl(url) {
+      const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+      try {
+        const res = await fetch(proxyUrl, { method: "HEAD" });
+        return { url, status: res.status, ok: res.ok };
+      } catch {
+        return { url, status: "ERR", ok: false };
+      }
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", async () => {
+      const sitemapUrl = document.getElementById("sitemapUrl").value.trim();
+      const statusMsg = document.getElementById("statusMsg");
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+      statusMsg.textContent = "Fetching sitemap...";
+
+      try {
+        const urls = await fetchSitemap(sitemapUrl);
+        statusMsg.textContent = `Found ${urls.length} URLs. Checking...`;
+
+        for (const [i, url] of urls.entries()) {
+          const row = document.createElement("div");
+          row.className = "flex items-center gap-3 text-sm border rounded p-2 bg-white shadow-sm";
+          row.innerHTML = `<span class="flex-1 truncate">${url}</span>
+            <span id="status-${i}" class="font-mono text-xs text-slate-500">...</span>`;
+          resultDiv.appendChild(row);
+
+          // Check status
+          const { status, ok } = await checkUrl(url);
+          const statusEl = document.getElementById(`status-${i}`);
+          statusEl.textContent = status;
+          statusEl.className =
+            ok
+              ? "font-mono text-xs text-green-600"
+              : "font-mono text-xs text-red-600";
+        }
+        statusMsg.textContent = "Done.";
+      } catch (err) {
+        statusMsg.textContent = "Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symbol Copy & Paste Online</title>
+  <script src="tailwind.css"></script>
+    <style>
+        .symbol-btn {
+            transition: all 0.2s;
+        }
+        .symbol-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .symbol-btn:active {
+            transform: scale(0.95);
+        }
+        .copied-toast {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-2">Symbol Copy & Paste</h1>
+            <p class="text-gray-600 text-sm md:text-base">Click any symbol to copy it to your clipboard instantly!</p>
+        </div>
+
+        <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden copied-toast z-50">
+            <span id="toastText">Copied!</span>
+        </div>
+
+        <div class="mb-6">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Search symbols..."
+                class="w-full px-4 py-3 rounded-lg border-2 border-gray-300 focus:border-indigo-500 focus:outline-none text-base md:text-lg"
+            >
+        </div>
+
+        <div id="categoryTabs" class="flex flex-wrap gap-2 mb-6 overflow-x-auto pb-2">
+            <button data-category="all" class="category-btn px-4 py-2 rounded-full bg-indigo-500 text-white font-medium text-sm md:text-base whitespace-nowrap">All</button>
+            <button data-category="arrows" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Arrows</button>
+            <button data-category="stars" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Stars</button>
+            <button data-category="hearts" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Hearts</button>
+            <button data-category="math" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Math</button>
+            <button data-category="currency" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Currency</button>
+            <button data-category="shapes" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Shapes</button>
+            <button data-category="lines" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Lines</button>
+            <button data-category="zodiac" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Zodiac</button>
+            <button data-category="music" class="category-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium text-sm md:text-base whitespace-nowrap">Music</button>
+        </div>
+
+        <div id="symbolGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2 md:gap-3">
+        </div>
+
+        <div id="noResults" class="hidden text-center py-12">
+            <p class="text-gray-500 text-lg">No symbols found. Try a different search!</p>
+        </div>
+    </div>
+
+    <script>
+        var symbols = {
+            arrows: ['←','→','↑','↓','↔','↕','↖','↗','↘','↙','⇐','⇒','⇑','⇓','⇔','⇕','⟵','⟶','⟷','➔','➘','➙','➚','➛','➜','➝','➞','➟','➠','➡','➢','➣','➤','➥','➦','➧','➨','➩','➪','➫','➬','➭','➮','➯','➱','➲','➳','➴','➵','➶','➷','➸','➹','➺','➻','➼','➽','➾','⤴','⤵','↩','↪'],
+            stars: ['★','☆','✪','✫','✬','✭','✮','✯','✰','✡','⋆','✢','✣','✤','✥','✦','✧','✨','✩','✶','✷','✸','✹','✺','✻','✼','✽','✾','✿','❀','❁','❂','❃','❇','❈','❉','❊','❋','⭐'],
+            hearts: ['♥','♡','❤','❥','❣','❦','❧','💕','💖','💗','💘','💙','💚','💛','💜','💝','💞','💟','🧡','🖤','🤍','🤎','💔'],
+            math: ['+','−','×','÷','=','≠','≈','≡','≤','≥','<','>','±','∓','√','∛','∜','∝','∞','∠','∡','∢','∧','∨','∩','∪','∫','∬','∭','∮','∴','∵','∼','∽','≅','≆','≊','≋','≌','≍','≎','≏','≐','≑','≒','≓','≔','≕','≖','≗','≘','≙','≚','≛','≜','≝','≞','≟','≢','≣','≦','≧','≨','≩','≪','≫','⊂','⊃','⊄','⊅','⊆','⊇','⊈','⊉','⊊','⊋','⊕','⊖','⊗','⊘','⊙','⊚','⊛','⊜','⊝','⊞','⊟','⊠','⊡','⊢','⊣','⊤','⊥','⊿','⋀','⋁','⋂','⋃','⋄','⋅','Σ','Δ','Π','Ω','α','β','γ','δ','ε','θ','λ','μ','π','σ','τ','φ','ω','∀','∂','∃','∄','∅','∆','∇','∈','∉','∋','∌','∎','∏','∐','∑'],
+            currency: ['$','¢','£','¤','¥','€','₹','₨','₩','₪','₫','₭','₮','₱','₲','₴','₵','₸','₺','₼','₽','₾','₿'],
+            shapes: ['■','□','▢','▣','▤','▥','▦','▧','▨','▩','▪','▫','▬','▭','▮','▯','▰','▱','▲','△','▴','▵','▶','▷','▸','▹','►','▻','▼','▽','▾','▿','◀','◁','◂','◃','◄','◅','◆','◇','◈','◉','◊','○','◌','◍','◎','●','◐','◑','◒','◓','◔','◕','◖','◗','◘','◙','◚','◛','◜','◝','◞','◟','◠','◡','◢','◣','◤','◥','◦','◧','◨','◩','◪','◫','◬','◭','◮','◯','◰','◱','◲','◳','◴','◵','◶','◷','◸','◹','◺','◻','◼','◽','◾','◿','☀','☁','☂','☃','☄','★','☆','☐','☑','☒','☓','☮','☯','☸','☺','☻','☼','☽','☾','☿','♀','♂','♠','♡','♢','♣','♤','♥','♦','♧','♨'],
+            lines: ['─','━','│','┃','┄','┅','┆','┇','┈','┉','┊','┋','┌','┍','┎','┏','┐','┑','┒','┓','└','┕','┖','┗','┘','┙','┚','┛','├','┝','┞','┟','┠','┡','┢','┣','┤','┥','┦','┧','┨','┩','┪','┫','┬','┭','┮','┯','┰','┱','┲','┳','┴','┵','┶','┷','┸','┹','┺','┻','┼','┽','┾','┿','╀','╁','╂','╃','╄','╅','╆','╇','╈','╉','╊','╋','╌','╍','╎','╏','═','║','╒','╓','╔','╕','╖','╗','╘','╙','╚','╛','╜','╝','╞','╟','╠','╡','╢','╣','╤','╥','╦','╧','╨','╩','╪','╫','╬','╭','╮','╯','╰','╱','╲','╳','╴','╵','╶','╷','╸','╹','╺','╻','╼','╽','╾','╿','▀','▁','▂','▃','▄','▅','▆','▇','█','▉','▊','▋','▌','▍','▎','▏','▐','░','▒','▓','▔','▕'],
+            zodiac: ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','⛎'],
+            music: ['♩','♪','♫','♬','♭','♮','♯','𝄞','🎵','🎶','🎼']
+        };
+
+        var currentCategory = 'all';
+        var allSymbols = [];
+
+        for (var cat in symbols) {
+            allSymbols = allSymbols.concat(symbols[cat]);
+        }
+
+        function renderSymbols(symbolsToRender) {
+            var grid = document.getElementById('symbolGrid');
+            var noResults = document.getElementById('noResults');
+            
+            if (symbolsToRender.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+            grid.innerHTML = '';
+            
+            for (var i = 0; i < symbolsToRender.length; i++) {
+                var symbol = symbolsToRender[i];
+                var btn = document.createElement('button');
+                btn.className = 'symbol-btn bg-white text-2xl md:text-3xl p-3 md:p-4 rounded-lg cursor-pointer border-2 border-gray-200 hover:border-indigo-400 font-mono';
+                btn.textContent = symbol;
+                btn.setAttribute('data-symbol', symbol);
+                grid.appendChild(btn);
+            }
+        }
+
+        function copySymbol(symbol) {
+            navigator.clipboard.writeText(symbol).then(function() {
+                showToast(symbol + ' Copied!');
+            }).catch(function(err) {
+                showToast('Failed to copy');
+            });
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            var toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(function() {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        document.getElementById('symbolGrid').addEventListener('click', function(e) {
+            if (e.target.classList.contains('symbol-btn')) {
+                var symbol = e.target.getAttribute('data-symbol');
+                copySymbol(symbol);
+            }
+        });
+
+        document.getElementById('categoryTabs').addEventListener('click', function(e) {
+            if (e.target.classList.contains('category-btn')) {
+                var category = e.target.getAttribute('data-category');
+                currentCategory = category;
+                
+                var allBtns = document.querySelectorAll('.category-btn');
+                for (var i = 0; i < allBtns.length; i++) {
+                    allBtns[i].classList.remove('bg-indigo-500', 'text-white');
+                    allBtns[i].classList.add('bg-gray-200', 'text-gray-700');
+                }
+                e.target.classList.remove('bg-gray-200', 'text-gray-700');
+                e.target.classList.add('bg-indigo-500', 'text-white');
+                
+                document.getElementById('searchInput').value = '';
+                
+                if (category === 'all') {
+                    renderSymbols(allSymbols);
+                } else {
+                    renderSymbols(symbols[category]);
+                }
+            }
+        });
+
+        var searchKeywords = {
+            'arrow': symbols.arrows,
+            'star': symbols.stars,
+            'heart': symbols.hearts,
+            'love': symbols.hearts,
+            'math': symbols.math,
+            'currency': symbols.currency,
+            'dollar': ['$'],
+            'euro': ['€'],
+            'pound': ['£'],
+            'yen': ['¥'],
+            'shape': symbols.shapes,
+            'square': ['■','□','▢','▣','▤','▥','▦','▧','▨','▩','▪','▫'],
+            'circle': ['○','◌','◍','◎','●','◐','◑','◒','◓','◔','◕'],
+            'triangle': ['▲','△','▴','▵','▶','▷','▸','▹','►','▻','▼','▽','▾','▿'],
+            'line': symbols.lines,
+            'box': ['─','━','│','┃','┌','┐','└','┘','├','┤','┬','┴','┼','╔','╗','╚','╝','║','═'],
+            'zodiac': symbols.zodiac,
+            'music': symbols.music,
+            'check': ['✓','✔','✅','☑'],
+            'cross': ['✕','✖','✗','✘','❌'],
+            'peace': ['☮'],
+            'sun': ['☀','☼'],
+            'moon': ['☽','☾']
+        };
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            var searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                if (currentCategory === 'all') {
+                    renderSymbols(allSymbols);
+                } else {
+                    renderSymbols(symbols[currentCategory]);
+                }
+                return;
+            }
+            
+            var filtered = [];
+            
+            if (searchKeywords[searchTerm]) {
+                filtered = searchKeywords[searchTerm];
+            } else {
+                for (var keyword in searchKeywords) {
+                    if (keyword.indexOf(searchTerm) !== -1) {
+                        filtered = filtered.concat(searchKeywords[keyword]);
+                    }
+                }
+                
+                var uniqueFiltered = [];
+                for (var i = 0; i < filtered.length; i++) {
+                    if (uniqueFiltered.indexOf(filtered[i]) === -1) {
+                        uniqueFiltered.push(filtered[i]);
+                    }
+                }
+                filtered = uniqueFiltered;
+                
+                if (filtered.length === 0) {
+                    var searchSource = currentCategory === 'all' ? allSymbols : symbols[currentCategory];
+                    for (var j = 0; j < searchSource.length; j++) {
+                        if (searchSource[j].indexOf(searchTerm) !== -1) {
+                            filtered.push(searchSource[j]);
+                        }
+                    }
+                }
+            }
+            
+            renderSymbols(filtered);
+        });
+
+        renderSymbols(allSymbols);
+    </script>
+</body>
+</html>

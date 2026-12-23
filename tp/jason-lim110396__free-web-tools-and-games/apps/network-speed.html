@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Network Speed Test</title>
+  <script src="tailwind.css"></script>
+  <style>
+    .value {
+      transition: all 0.4s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+  <div class="bg-white w-full max-w-sm md:max-w-md rounded-2xl shadow-lg p-6 text-center">
+    <h1 class="text-2xl font-bold mb-6">Network Speed Test</h1>
+
+    <button id="startBtn"
+      class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition mb-6 font-semibold">
+      Start Continuous Test
+    </button>
+
+    <div id="status" class="mb-4 text-gray-600 text-base">Click start to begin testing...</div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+      <div class="p-3 bg-gray-50 rounded-xl shadow-sm">
+        <div class="text-gray-500 text-sm">Download</div>
+        <div id="downloadSpeed" class="value text-2xl font-semibold text-blue-600 mt-1">0.00</div>
+        <div class="text-xs text-gray-400 mt-1">Mbps</div>
+      </div>
+
+      <div class="p-3 bg-gray-50 rounded-xl shadow-sm">
+        <div class="text-gray-500 text-sm">Upload</div>
+        <div id="uploadSpeed" class="value text-2xl font-semibold text-green-600 mt-1">0.00</div>
+        <div class="text-xs text-gray-400 mt-1">Mbps</div>
+      </div>
+
+      <div class="p-3 bg-gray-50 rounded-xl shadow-sm">
+        <div class="text-gray-500 text-sm">Ping</div>
+        <div id="pingTime" class="value text-2xl font-semibold text-yellow-600 mt-1">0</div>
+        <div class="text-xs text-gray-400 mt-1">ms</div>
+      </div>
+    </div>
+
+    <small class="block mt-6 text-gray-400 text-xs">
+      * Updates every 1s. Numbers stay live and smooth.
+    </small>
+  </div>
+
+<script>
+  const startBtn = document.getElementById('startBtn');
+  const statusEl = document.getElementById('status');
+  const downloadEl = document.getElementById('downloadSpeed');
+  const uploadEl = document.getElementById('uploadSpeed');
+  const pingEl = document.getElementById('pingTime');
+
+  const proxyUrl = "https://api.allorigins.win/raw?url=";
+  const downloadUrl = proxyUrl + encodeURIComponent("https://file-examples.com/wp-content/uploads/2017/10/file-example_PDF_1MB.pdf");
+  const uploadUrl = proxyUrl + "https://httpbin.org/post";
+  const downloadSize = 1 * 1024 * 1024;
+
+  let currentDownload = 0;
+  let currentUpload = 0;
+  let currentPing = 0;
+
+  // Smoothly animate number changes
+  function animateValue(el, start, end, duration = 400) {
+    const range = end - start;
+    const startTime = performance.now();
+    function update(currentTime) {
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+      el.textContent = (start + range * progress).toFixed(2);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  async function testPing() {
+    const pingTestUrl = proxyUrl + encodeURIComponent("https://www.google.com/favicon.ico");
+    try {
+      const start = performance.now();
+      const response = await fetch(pingTestUrl, { method: "HEAD", cache: "no-cache" });
+      if (!response.ok) throw new Error();
+      const end = performance.now();
+      return Math.round(end - start);
+    } catch {
+      return currentPing; // keep last value
+    }
+  }
+
+  async function testDownloadSpeed() {
+    try {
+      const start = performance.now();
+      const response = await fetch(downloadUrl, { cache: "no-cache" });
+      if (!response.ok) throw new Error();
+      await response.blob();
+      const end = performance.now();
+      const time = (end - start) / 1000;
+      const bitsLoaded = downloadSize * 8;
+      return (bitsLoaded / time / (1024 * 1024));
+    } catch {
+      return currentDownload; // keep last value
+    }
+  }
+
+  async function testUploadSpeed() {
+    const smallData = new Uint8Array(100 * 1024).fill(1);
+    try {
+      const start = performance.now();
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: smallData,
+        cache: "no-cache"
+      });
+      if (!response.ok) throw new Error();
+      await response.json();
+      const end = performance.now();
+      const time = (end - start) / 1000;
+      const bitsSent = smallData.length * 8;
+      return (bitsSent / time / (1024 * 1024));
+    } catch {
+      return currentUpload; // keep last value
+    }
+  }
+
+  async function runSpeedTest() {
+    const [downloadSpeed, uploadSpeed, ping] = await Promise.all([
+      testDownloadSpeed(),
+      testUploadSpeed(),
+      testPing()
+    ]);
+
+    // animate updates smoothly
+    animateValue(downloadEl, parseFloat(downloadEl.textContent), downloadSpeed);
+    animateValue(uploadEl, parseFloat(uploadEl.textContent), uploadSpeed);
+    animateValue(pingEl, parseFloat(pingEl.textContent), ping);
+
+    // store last known values
+    currentDownload = downloadSpeed;
+    currentUpload = uploadSpeed;
+    currentPing = ping;
+
+    statusEl.textContent = "Testing continuously (1s interval)...";
+  }
+
+  let intervalId = null;
+
+  startBtn.addEventListener("click", async () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      intervalId = null;
+      startBtn.textContent = "Start Continuous Test";
+      statusEl.textContent = "Stopped.";
+      return;
+    }
+
+    startBtn.textContent = "Stop Test";
+    await runSpeedTest();
+    intervalId = setInterval(runSpeedTest, 1000); // every 1s
+  });
+</script>
+
+</body>
+</html>

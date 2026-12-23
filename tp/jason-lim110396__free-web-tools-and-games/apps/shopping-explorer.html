@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Shopping Finder — All Providers</title>
+  <script src="tailwind.css"></script>
+<style>
+  body { font-family: Arial, sans-serif; }
+  #results { margin-top: 1rem; }
+  .provider { padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 0.5rem; }
+  .links a { margin-right: 0.5rem; text-decoration: underline; color: blue; }
+</style>
+</head>
+<body class="bg-gray-50 p-4">
+
+<h1 class="text-2xl font-semibold mb-3">Online Shopping Finder — All Providers</h1>
+
+<div class="flex gap-2 mb-2">
+  <input id="keyword" type="text" placeholder="e.g. smartphone, shoes, bag" class="flex-1 p-2 border rounded" />
+  <button id="findBtn" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+  <button id="randomBtn" class="bg-green-600 text-white px-4 py-2 rounded">Random Product</button>
+</div>
+
+<div id="status" class="text-sm text-gray-500 mt-2"></div>
+
+<h2 class="font-medium mt-4 mb-2">Results</h2>
+<div id="results"></div>
+
+<script>
+let platforms = [
+  { name: 'Shopee', url: 'https://shopee.com.my/search?keyword=' },
+  { name: 'Lazada', url: 'https://www.lazada.com.my/catalog/?q=' },
+  { name: 'Zalora', url: 'https://www.zalora.com.my/catalog/?q=' },
+  { name: 'Amazon', url: 'https://www.amazon.com/s?k=' },
+  { name: 'eBay', url: 'https://www.ebay.com/sch/i.html?_nkw=' },
+  { name: 'Alibaba', url: 'https://www.alibaba.com/trade/search?SearchText=' },
+  { name: 'Etsy', url: 'https://www.etsy.com/search?q=' },
+  { name: 'Walmart', url: 'https://www.walmart.com/search/?query=' },
+  { name: 'Target', url: 'https://www.target.com/s?searchTerm=' },
+  { name: 'BestBuy', url: 'https://www.bestbuy.com/site/searchpage.jsp?st=' },
+  { name: 'Flipkart', url: 'https://www.flipkart.com/search?q=' }
+];
+
+let products = [
+  'smartphone', 'laptop', 'headphones', 'shoes', 'bag', 'watch', 'camera', 
+  'sunglasses', 'jacket', 'perfume', 'dress', 'gaming console', 'tablet', 'printer'
+];
+
+function generateResults(keyword) {
+  const resultsContainer = document.getElementById('results');
+  resultsContainer.innerHTML = '';
+
+  const dummyCounts = {};
+  platforms.forEach(p => {
+    dummyCounts[p.name] = Math.floor(Math.random() * 50) + 10; // 10–59 results
+  });
+
+  platforms.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'provider';
+    div.innerHTML = `
+      <a href="${p.url}${encodeURIComponent(keyword)}" target="_blank">
+        ${p.name} (${dummyCounts[p.name]} items)
+      </a>
+    `;
+    resultsContainer.appendChild(div);
+  });
+
+  document.getElementById('status').innerText = `Showing dummy counts for "${keyword}"`;
+}
+
+document.getElementById('findBtn').addEventListener('click', () => {
+  const keyword = document.getElementById('keyword').value.trim() || 'product';
+  generateResults(keyword);
+});
+
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const randomProduct = products[Math.floor(Math.random() * products.length)];
+  document.getElementById('keyword').value = randomProduct;
+  generateResults(randomProduct);
+});
+</script>
+
+</body>
+</html>

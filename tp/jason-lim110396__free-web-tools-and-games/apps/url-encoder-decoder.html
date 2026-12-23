@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Encoder & Decoder</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">URL Encoder & Decoder</h1>
+            <p class="text-gray-600">Encode or decode URLs with ease</p>
+        </div>
+
+        <!-- Main Container -->
+        <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+            <!-- Tab Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <button id="encodeTab" class="flex-1 py-3 px-6 rounded-lg font-semibold transition-all duration-200 bg-indigo-600 text-white shadow-md">
+                    URL Encode
+                </button>
+                <button id="decodeTab" class="flex-1 py-3 px-6 rounded-lg font-semibold transition-all duration-200 bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    URL Decode
+                </button>
+            </div>
+
+            <!-- Encode Section -->
+            <div id="encodeSection" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Input Text</label>
+                    <textarea id="encodeInput" rows="6" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" placeholder="Enter text to encode..."></textarea>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="encodeURL()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Encode
+                    </button>
+                    <button onclick="clearEncode()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Clear
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Encoded Output</label>
+                    <textarea id="encodeOutput" rows="6" readonly class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg bg-gray-50 resize-none" placeholder="Encoded text will appear here..."></textarea>
+                </div>
+
+                <button onclick="copyEncoded()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                    Copy to Clipboard
+                </button>
+            </div>
+
+            <!-- Decode Section -->
+            <div id="decodeSection" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Encoded URL</label>
+                    <textarea id="decodeInput" rows="6" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" placeholder="Enter encoded URL to decode..."></textarea>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="decodeURL()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Decode
+                    </button>
+                    <button onclick="clearDecode()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Clear
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Decoded Output</label>
+                    <textarea id="decodeOutput" rows="6" readonly class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg bg-gray-50 resize-none" placeholder="Decoded text will appear here..."></textarea>
+                </div>
+
+                <button onclick="copyDecoded()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                    Copy to Clipboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-3">What is URL Encoding?</h2>
+            <p class="text-gray-600 mb-3">URL encoding converts characters into a format that can be transmitted over the Internet. Special characters are replaced with a '%' followed by two hexadecimal digits.</p>
+            <p class="text-gray-600"><strong>Example:</strong> "Hello World!" becomes "Hello%20World%21"</p>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        const encodeTab = document.getElementById('encodeTab');
+        const decodeTab = document.getElementById('decodeTab');
+        const encodeSection = document.getElementById('encodeSection');
+        const decodeSection = document.getElementById('decodeSection');
+
+        encodeTab.addEventListener('click', () => {
+            encodeTab.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+            encodeTab.classList.remove('bg-gray-200', 'text-gray-700');
+            decodeTab.classList.add('bg-gray-200', 'text-gray-700');
+            decodeTab.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+            encodeSection.classList.remove('hidden');
+            decodeSection.classList.add('hidden');
+        });
+
+        decodeTab.addEventListener('click', () => {
+            decodeTab.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+            decodeTab.classList.remove('bg-gray-200', 'text-gray-700');
+            encodeTab.classList.add('bg-gray-200', 'text-gray-700');
+            encodeTab.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+            decodeSection.classList.remove('hidden');
+            encodeSection.classList.add('hidden');
+        });
+
+        // Encode function
+        function encodeURL() {
+            const input = document.getElementById('encodeInput').value;
+            const output = document.getElementById('encodeOutput');
+            
+            if (input.trim() === '') {
+                alert('Please enter text to encode');
+                return;
+            }
+            
+            try {
+                output.value = encodeURIComponent(input);
+            } catch (e) {
+                alert('Error encoding: ' + e.message);
+            }
+        }
+
+        // Decode function
+        function decodeURL() {
+            const input = document.getElementById('decodeInput').value;
+            const output = document.getElementById('decodeOutput');
+            
+            if (input.trim() === '') {
+                alert('Please enter encoded URL to decode');
+                return;
+            }
+            
+            try {
+                output.value = decodeURIComponent(input);
+            } catch (e) {
+                alert('Error decoding: Invalid encoded URL');
+            }
+        }
+
+        // Clear functions
+        function clearEncode() {
+            document.getElementById('encodeInput').value = '';
+            document.getElementById('encodeOutput').value = '';
+        }
+
+        function clearDecode() {
+            document.getElementById('decodeInput').value = '';
+            document.getElementById('decodeOutput').value = '';
+        }
+
+        // Copy functions
+        function copyEncoded() {
+            const output = document.getElementById('encodeOutput');
+            if (output.value.trim() === '') {
+                alert('Nothing to copy');
+                return;
+            }
+            output.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        function copyDecoded() {
+            const output = document.getElementById('decodeOutput');
+            if (output.value.trim() === '') {
+                alert('Nothing to copy');
+                return;
+            }
+            output.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        // Allow Enter key to trigger encoding/decoding
+        document.getElementById('encodeInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                encodeURL();
+            }
+        });
+
+        document.getElementById('decodeInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                decodeURL();
+            }
+        });
+    </script>
+</body>
+</html>

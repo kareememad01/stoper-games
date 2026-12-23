@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .converter-card {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+      color: #333;
+    }
+    label {
+      display: block;
+      text-align: left;
+      margin: 10px 0 5px;
+      font-weight: bold;
+      color: #444;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+      font-size: 1rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #0077ff;
+      color: #fff;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+    }
+    button:hover {
+      background: #005fd4;
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #222;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter-card">
+    <h1>Currency Converter</h1>
+    <div>
+      <label for="baseCurrency">From:</label>
+      <select id="baseCurrency"></select>
+    </div>
+    <div>
+      <label for="targetCurrency">To:</label>
+      <select id="targetCurrency"></select>
+    </div>
+    <div>
+      <label for="amount">Amount:</label>
+      <input type="number" id="amount" placeholder="Enter amount" value="100">
+    </div>
+    <button onclick="convertCurrency()">Convert</button>
+    <p id="result">Result will appear here</p>
+  </div>
+
+  <script>
+    // ISO 4217 currency list
+   const currencies = {
+        "USD": "United States Dollar",
+        "EUR": "Euro",
+        "GBP": "British Pound Sterling",
+        "JPY": "Japanese Yen",
+        "CHF": "Swiss Franc",
+        "CAD": "Canadian Dollar",
+        "AUD": "Australian Dollar",
+        "CNY": "Chinese Yuan",
+        "MYR": "Malaysian Ringgit",
+        "SGD": "Singapore Dollar",
+        "INR": "Indian Rupee",
+        "HKD": "Hong Kong Dollar",
+        "BRL": "Brazilian Real",
+        "MXN": "Mexican Peso",
+        "ZAR": "South African Rand",
+        "RUB": "Russian Ruble",
+        "KRW": "South Korean Won",
+        "NZD": "New Zealand Dollar",
+        "THB": "Thai Baht",
+        "AED": "UAE Dirham",
+        "SAR": "Saudi Riyal",
+        "TRY": "Turkish Lira",
+        "IDR": "Indonesian Rupiah",
+        "PHP": "Philippine Peso",
+        "CLP": "Chilean Peso",
+        "COP": "Colombian Peso",
+        "PEN": "Peruvian Sol",
+        "NGN": "Nigerian Naira",
+        "EGP": "Egyptian Pound",
+        "DKK": "Danish Krone",
+        "NOK": "Norwegian Krone",
+        "SEK": "Swedish Krona",
+        "PLN": "Polish Zloty",
+        "ARS": "Argentine Peso",
+        "BDT": "Bangladeshi Taka",
+        "CZK": "Czech Koruna",
+        "HUF": "Hungarian Forint",
+        "ILS": "Israeli New Shekel",
+        "PKR": "Pakistani Rupee",
+        "VND": "Vietnamese Dong",
+        "AFN": "Afghan Afghani",
+        "ALL": "Albanian Lek",
+        "AMD": "Armenian Dram",
+        "ANG": "Netherlands Antillean Guilder",
+        "AOA": "Angolan Kwanza",
+        "AWG": "Aruban Florin",
+        "AZN": "Azerbaijani Manat",
+        "BAM": "Bosnia-Herzegovina Convertible Mark",
+        "BBD": "Barbadian Dollar",
+        "BHD": "Bahraini Dinar",
+        "BIF": "Burundian Franc",
+        "BMD": "Bermudian Dollar",
+        "BND": "Brunei Dollar",
+        "BOB": "Bolivian Boliviano",
+        "BSD": "Bahamian Dollar",
+        "BTN": "Bhutanese Ngultrum",
+        "BWP": "Botswana Pula",
+        "BYN": "Belarusian Ruble",
+        "BZD": "Belize Dollar",
+        "CDF": "Congolese Franc",
+        "CRC": "Costa Rican Colón",
+        "CUP": "Cuban Peso",
+        "CVE": "Cape Verdean Escudo",
+        "DJF": "Djiboutian Franc",
+        "DOP": "Dominican Peso",
+        "DZD": "Algerian Dinar",
+        "ETB": "Ethiopian Birr",
+        "FJD": "Fijian Dollar",
+        "GEL": "Georgian Lari",
+        "GHS": "Ghanaian Cedi",
+        "GMD": "Gambian Dalasi",
+        "GNF": "Guinean Franc",
+        "GTQ": "Guatemalan Quetzal",
+        "GYD": "Guyanese Dollar",
+        "HRK": "Croatian Kuna",
+        "HTG": "Haitian Gourde",
+        "IQD": "Iraqi Dinar",
+        "ISK": "Icelandic Krona",
+        "JMD": "Jamaican Dollar",
+        "JOD": "Jordanian Dinar",
+        "KES": "Kenyan Shilling",
+        "KGS": "Kyrgyzstani Som",
+        "KHR": "Cambodian Riel",
+        "KMF": "Comorian Franc",
+        "KWD": "Kuwaiti Dinar",
+        "KZT": "Kazakhstani Tenge",
+        "LAK": "Lao Kip",
+        "LBP": "Lebanese Pound",
+        "LKR": "Sri Lankan Rupee",
+        "LRD": "Liberian Dollar",
+        "LSL": "Lesotho Loti",
+        "LYD": "Libyan Dinar",
+        "MAD": "Moroccan Dirham",
+        "MDL": "Moldovan Leu",
+        "MGA": "Malagasy Ariary",
+        "MKD": "Macedonian Denar",
+        "MMK": "Myanmar Kyat",
+        "MNT": "Mongolian Tögrög",
+        "MOP": "Macanese Pataca",
+        "MUR": "Mauritian Rupee",
+        "MVR": "Maldivian Rufiyaa",
+        "MWK": "Malawian Kwacha",
+        "MZN": "Mozambican Metical",
+        "NAD": "Namibian Dollar",
+        "NPR": "Nepalese Rupee",
+        "OMR": "Omani Rial",
+        "PAB": "Panamanian Balboa",
+        "PGK": "Papua New Guinean Kina",
+        "PYG": "Paraguayan Guaraní",
+        "QAR": "Qatari Rial",
+        "RON": "Romanian Leu",
+        "RSD": "Serbian Dinar",
+        "RWF": "Rwandan Franc",
+        "SBD": "Solomon Islands Dollar",
+        "SCR": "Seychellois Rupee",
+        "SDG": "Sudanese Pound",
+        "SHP": "Saint Helena Pound",
+        "SLL": "Sierra Leonean Leone",
+        "SOS": "Somali Shilling",
+        "SRD": "Surinamese Dollar",
+        "SSP": "South Sudanese Pound",
+        "STN": "São Tomé and Príncipe Dobra",
+        "SYP": "Syrian Pound",
+        "SZL": "Eswatini Lilangeni",
+        "TJS": "Tajikistani Somoni",
+        "TMT": "Turkmenistani Manat",
+        "TND": "Tunisian Dinar",
+        "TOP": "Tongan Paʻanga",
+        "TTD": "Trinidad and Tobago Dollar",
+        "TZS": "Tanzanian Shilling",
+        "UGX": "Ugandan Shilling",
+        "UYU": "Uruguayan Peso",
+        "UZS": "Uzbekistani Som",
+        "WST": "Samoan Tala",
+        "XAF": "Central African CFA Franc",
+        "XCD": "East Caribbean Dollar",
+        "XOF": "West African CFA Franc",
+        "XPF": "CFP Franc",
+        "YER": "Yemeni Rial",
+        "ZMW": "Zambian Kwacha"
+        };
+
+
+    // Populate dropdowns
+    const baseSelect = document.getElementById('baseCurrency');
+    const targetSelect = document.getElementById('targetCurrency');
+    for (let code in currencies) {
+      let option1 = new Option(`${code} - ${currencies[code]}`, code);
+      let option2 = new Option(`${code} - ${currencies[code]}`, code);
+      baseSelect.add(option1);
+      targetSelect.add(option2);
+    }
+    baseSelect.value = "USD";
+    targetSelect.value = "EUR";
+
+    // Same provider logic
+   const providers = [
+        { 
+            url: base => `https://api.exchangerate-api.com/v4/latest/${base.toUpperCase()}`, 
+            rateField: target => `rates.${target.toUpperCase()}`
+        },
+        { 
+            url: base => `https://api.frankfurter.app/latest?from=${base.toUpperCase()}`, 
+            rateField: target => `rates.${target.toUpperCase()}`
+        },
+        { 
+            url: (base, target) => `https://api.currencylayer.com/live?access_key=b79d315046962c6b2b9ef3c62f616cc4&source=${base.toUpperCase()}&currencies=${target.toUpperCase()}`, 
+            rateField: (target, base) => `quotes.${base.toUpperCase()}${target.toUpperCase()}`
+        },
+        { 
+            url: (base, target) => `https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_TLbGtOFAuR4yIqE3OwmxZR6STo4pYvKnAcCyqAtC&base_currency=${base.toUpperCase()}&currencies=${target.toUpperCase()}`, 
+            rateField: (target, base) => `data.${target.toUpperCase()}`
+        },
+        { 
+            url: (base, target) => `https://openexchangerates.org/api/latest.json?app_id=f9b9f5992b9148ebbb21838d5482a570&base=${base.toUpperCase()}&symbols=${target.toUpperCase()}`, 
+            rateField: (target, base) => `rates.${target.toUpperCase()}`
+        }
+    ];
+
+    async function getExchangeRate(base, target) {
+      for (let provider of providers) {
+        try {
+          const url = provider.url(base, target);
+          let response = await fetch(url);
+          if (!response.ok) throw new Error(`Status: ${response.status}`);
+          let data = await response.json();
+          let rate = provider.rateField(target, base).split('.').reduce((obj, key) => obj[key], data);
+          if (!rate || isNaN(rate)) throw new Error("Invalid data");
+          return rate;
+        } catch (err) {
+          console.log(`Provider failed: ${err.message}`);
+        }
+      }
+      throw new Error("All providers failed");
+    }
+
+    async function convertCurrency() {
+      const baseCurrency = baseSelect.value;
+      const targetCurrency = targetSelect.value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const resultElement = document.getElementById('result');
+
+      if (!amount || amount <= 0) {
+        resultElement.innerText = "Please enter a valid amount";
+        return;
+      }
+
+      resultElement.innerText = "Converting...";
+      try {
+        const rate = await getExchangeRate(baseCurrency, targetCurrency);
+        const converted = (amount * rate).toFixed(4);
+        resultElement.innerText = `${amount} ${baseCurrency} = ${converted} ${targetCurrency}`;
+      } catch (err) {
+        resultElement.innerText = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

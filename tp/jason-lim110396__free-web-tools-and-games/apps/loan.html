@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan EMI Calculator</title>
+  <script src="tailwind.css"></script>
+
+
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+  <div class="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
+    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">Loan Calculator</h1>
+
+    <label for="loanAmount" class="block text-gray-700 mb-2 font-medium">Total Loan Amount ($):</label>
+    <input
+      type="number"
+      id="loanAmount"
+      placeholder="Enter loan amount"
+      class="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+      min="0"
+    />
+
+    <label for="interestRate" class="block text-gray-700 mb-2 font-medium">Interest Rate (Annual %):</label>
+    <input
+      type="number"
+      id="interestRate"
+      placeholder="Enter interest rate"
+      class="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+      min="0"
+      step="0.01"
+    />
+
+    <label for="tenure" class="block text-gray-700 mb-2 font-medium">Loan Tenure (Years):</label>
+    <input
+      type="number"
+      id="tenure"
+      placeholder="Enter tenure in years"
+      class="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 mb-6"
+      min="0.1"
+      step="0.1"
+    />
+
+    <button
+      id="calculateBtn"
+      class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition"
+    >
+      Calculate EMI
+    </button>
+
+    <div id="result" class="mt-6 text-center text-gray-800 space-y-2"></div>
+  </div>
+
+  <script>
+    const loanAmountInput = document.getElementById('loanAmount');
+    const interestRateInput = document.getElementById('interestRate');
+    const tenureInput = document.getElementById('tenure');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resultDiv = document.getElementById('result');
+
+    function calculateEMI(principal, annualInterestRate, months) {
+      let monthlyInterestRate = annualInterestRate / 12 / 100;
+      if (monthlyInterestRate === 0) {
+        return principal / months;
+      }
+      let emi =
+        (principal * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, months)) /
+        (Math.pow(1 + monthlyInterestRate, months) - 1);
+      return emi;
+    }
+
+    calculateBtn.addEventListener('click', () => {
+      const principal = parseFloat(loanAmountInput.value);
+      const annualInterestRate = parseFloat(interestRateInput.value);
+      const tenureYears = parseFloat(tenureInput.value);
+
+      if (isNaN(principal) || principal <= 0) {
+        alert('Please enter a valid loan amount greater than 0.');
+        return;
+      }
+      if (isNaN(annualInterestRate) || annualInterestRate < 0) {
+        alert('Please enter a valid interest rate (0 or greater).');
+        return;
+      }
+      if (isNaN(tenureYears) || tenureYears <= 0) {
+        alert('Please enter a valid loan tenure in years.');
+        return;
+      }
+
+      const months = tenureYears * 12; // Convert years to months
+
+      const emi = calculateEMI(principal, annualInterestRate, months);
+      const totalPayment = emi * months;
+      const totalInterest = totalPayment - principal;
+
+      resultDiv.innerHTML = `
+        <p class="text-xl font-semibold">Monthly Amount: $${emi.toFixed(2)}</p>
+        <p>Total Payment: $${totalPayment.toFixed(2)}</p>
+        <p>Total Interest: $${totalInterest.toFixed(2)}</p>
+      `;
+    });
+  </script>
+</body>
+</html>

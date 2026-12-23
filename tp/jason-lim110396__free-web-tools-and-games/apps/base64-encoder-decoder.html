@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder & Decoder</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-pink-100 min-h-screen py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Base64 Encoder & Decoder</h1>
+            <p class="text-gray-600">Encode or decode Base64 strings with ease</p>
+        </div>
+
+        <!-- Main Container -->
+        <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+            <!-- Tab Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <button id="encodeTab" class="flex-1 py-3 px-6 rounded-lg font-semibold transition-all duration-200 bg-purple-600 text-white shadow-md">
+                    Base64 Encode
+                </button>
+                <button id="decodeTab" class="flex-1 py-3 px-6 rounded-lg font-semibold transition-all duration-200 bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    Base64 Decode
+                </button>
+            </div>
+
+            <!-- Encode Section -->
+            <div id="encodeSection" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Input Text</label>
+                    <textarea id="encodeInput" rows="6" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none" placeholder="Enter text to encode..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Characters: <span id="encodeCharCount">0</span></p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="encodeBase64()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Encode
+                    </button>
+                    <button onclick="clearEncode()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Clear
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Encoded Output</label>
+                    <textarea id="encodeOutput" rows="6" readonly class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg bg-gray-50 resize-none" placeholder="Encoded Base64 string will appear here..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Characters: <span id="encodeOutputCount">0</span></p>
+                </div>
+
+                <button onclick="copyEncoded()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+
+            <!-- Decode Section -->
+            <div id="decodeSection" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Base64 String</label>
+                    <textarea id="decodeInput" rows="6" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none" placeholder="Enter Base64 string to decode..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Characters: <span id="decodeCharCount">0</span></p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="decodeBase64()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Decode
+                    </button>
+                    <button onclick="clearDecode()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                        Clear
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Decoded Output</label>
+                    <textarea id="decodeOutput" rows="6" readonly class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg bg-gray-50 resize-none" placeholder="Decoded text will appear here..."></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Characters: <span id="decodeOutputCount">0</span></p>
+                </div>
+
+                <button onclick="copyDecoded()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200">
+                    📋 Copy to Clipboard
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-3">What is Base64 Encoding?</h2>
+            <p class="text-gray-600 mb-3">Base64 is a binary-to-text encoding scheme that represents binary data in an ASCII string format. It's commonly used to encode data in emails, URLs, and web applications.</p>
+            <div class="bg-purple-50 rounded-lg p-4 mt-4">
+                <p class="text-sm text-gray-700 mb-2"><strong>Example:</strong></p>
+                <p class="text-sm text-gray-600 mb-1">Plain text: <code class="bg-white px-2 py-1 rounded">Hello World!</code></p>
+                <p class="text-sm text-gray-600">Base64: <code class="bg-white px-2 py-1 rounded">SGVsbG8gV29ybGQh</code></p>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl mb-2">🔒</div>
+                <h3 class="font-semibold text-gray-800 mb-1">Secure</h3>
+                <p class="text-xs text-gray-600">All processing happens locally in your browser</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl mb-2">⚡</div>
+                <h3 class="font-semibold text-gray-800 mb-1">Fast</h3>
+                <p class="text-xs text-gray-600">Instant encoding and decoding</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl mb-2">📱</div>
+                <h3 class="font-semibold text-gray-800 mb-1">Responsive</h3>
+                <p class="text-xs text-gray-600">Works on all devices and screen sizes</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Character count updates
+        document.getElementById('encodeInput').addEventListener('input', function() {
+            document.getElementById('encodeCharCount').textContent = this.value.length;
+        });
+
+        document.getElementById('decodeInput').addEventListener('input', function() {
+            document.getElementById('decodeCharCount').textContent = this.value.length;
+        });
+
+        // Tab switching
+        const encodeTab = document.getElementById('encodeTab');
+        const decodeTab = document.getElementById('decodeTab');
+        const encodeSection = document.getElementById('encodeSection');
+        const decodeSection = document.getElementById('decodeSection');
+
+        encodeTab.addEventListener('click', () => {
+            encodeTab.classList.add('bg-purple-600', 'text-white', 'shadow-md');
+            encodeTab.classList.remove('bg-gray-200', 'text-gray-700');
+            decodeTab.classList.add('bg-gray-200', 'text-gray-700');
+            decodeTab.classList.remove('bg-purple-600', 'text-white', 'shadow-md');
+            encodeSection.classList.remove('hidden');
+            decodeSection.classList.add('hidden');
+        });
+
+        decodeTab.addEventListener('click', () => {
+            decodeTab.classList.add('bg-purple-600', 'text-white', 'shadow-md');
+            decodeTab.classList.remove('bg-gray-200', 'text-gray-700');
+            encodeTab.classList.add('bg-gray-200', 'text-gray-700');
+            encodeTab.classList.remove('bg-purple-600', 'text-white', 'shadow-md');
+            decodeSection.classList.remove('hidden');
+            encodeSection.classList.add('hidden');
+        });
+
+        // Encode function
+        function encodeBase64() {
+            const input = document.getElementById('encodeInput').value;
+            const output = document.getElementById('encodeOutput');
+            
+            if (input.trim() === '') {
+                alert('Please enter text to encode');
+                return;
+            }
+            
+            try {
+                const encoded = btoa(unescape(encodeURIComponent(input)));
+                output.value = encoded;
+                document.getElementById('encodeOutputCount').textContent = encoded.length;
+            } catch (e) {
+                alert('Error encoding: ' + e.message);
+            }
+        }
+
+        // Decode function
+        function decodeBase64() {
+            const input = document.getElementById('decodeInput').value;
+            const output = document.getElementById('decodeOutput');
+            
+            if (input.trim() === '') {
+                alert('Please enter Base64 string to decode');
+                return;
+            }
+            
+            try {
+                const decoded = decodeURIComponent(escape(atob(input)));
+                output.value = decoded;
+                document.getElementById('decodeOutputCount').textContent = decoded.length;
+            } catch (e) {
+                alert('Error decoding: Invalid Base64 string');
+            }
+        }
+
+        // Clear functions
+        function clearEncode() {
+            document.getElementById('encodeInput').value = '';
+            document.getElementById('encodeOutput').value = '';
+            document.getElementById('encodeCharCount').textContent = '0';
+            document.getElementById('encodeOutputCount').textContent = '0';
+        }
+
+        function clearDecode() {
+            document.getElementById('decodeInput').value = '';
+            document.getElementById('decodeOutput').value = '';
+            document.getElementById('decodeCharCount').textContent = '0';
+            document.getElementById('decodeOutputCount').textContent = '0';
+        }
+
+        // Copy functions
+        function copyEncoded() {
+            const output = document.getElementById('encodeOutput');
+            if (output.value.trim() === '') {
+                alert('Nothing to copy');
+                return;
+            }
+            output.select();
+            document.execCommand('copy');
+            showCopyNotification('Encoded text copied to clipboard!');
+        }
+
+        function copyDecoded() {
+            const output = document.getElementById('decodeOutput');
+            if (output.value.trim() === '') {
+                alert('Nothing to copy');
+                return;
+            }
+            output.select();
+            document.execCommand('copy');
+            showCopyNotification('Decoded text copied to clipboard!');
+        }
+
+        // Copy notification
+        function showCopyNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Allow Ctrl+Enter to trigger encoding/decoding
+        document.getElementById('encodeInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                encodeBase64();
+            }
+        });
+
+        document.getElementById('decodeInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                decodeBase64();
+            }
+        });
+    </script>
+</body>
+</html>

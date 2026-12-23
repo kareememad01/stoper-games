@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Checker Tool</title>
+    <style>
+        :root {
+            --primary: #2b7de9;
+            --secondary: #f5f5f5;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #2ecc71;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        h1, h2, h3 {
+            color: var(--primary);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: -1px;
+        }
+        
+        .tab {
+            padding: 10px;
+            background-color: #ddd;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 1px solid white;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 0 5px 5px 5px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #1a6bd1;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            background-color: var(--secondary);
+        }
+        
+        .stool-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stool-type {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .stool-type:hover {
+            transform: scale(1.05);
+        }
+        
+        .stool-type img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        
+        .stool-type.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .bristol-chart {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        
+        .bristol-chart th, .bristol-chart td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .bristol-chart th {
+            background-color: var(--secondary);
+        }
+        
+        .blood-pressure-chart {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .bp-category {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-left: 5px solid;
+        }
+        
+        .normal {
+            border-color: var(--success);
+            background-color: rgba(46, 204, 113, 0.1);
+        }
+        
+        .elevated {
+            border-color: var(--warning);
+            background-color: rgba(243, 156, 18, 0.1);
+        }
+        
+        .hypertension {
+            border-color: var(--danger);
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        @media (max-width: 600px) {
+            .stool-type {
+                min-width: 100px;
+            }
+        }
+    </style>
+  <script>
+    (function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('embed') === 'true') {
+        const style = document.createElement('style');
+        style.textContent = `
+          h1, header, .header { display: none !important; }
+          body { padding-top: 0 !important; margin-top: 0 !important; }
+        `;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+</head>
+<body>
+    <h1>Health Checker Tool</h1>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="openTab('water')">Water Intake</div>
+        <div class="tab" onclick="openTab('stool')">Poop/Stool Type Analysis</div>
+        <div class="tab" onclick="openTab('blood')">Blood Pressure</div>
+    </div>
+    
+    <!-- Water Intake Calculator -->
+    <div id="water" class="tab-content active">
+        <h2>Daily Water Intake Calculator</h2>
+        <div class="input-group">
+            <label for="weight">Weight (kg):</label>
+            <input type="number" id="weight" placeholder="Enter your weight">
+        </div>
+        <div class="input-group">
+            <label for="age">Age:</label>
+            <input type="number" id="age" placeholder="Enter your age">
+        </div>
+        <div class="input-group">
+            <label for="height">Height (cm):</label>
+            <input type="number" id="height" placeholder="Enter your height">
+        </div>
+        <div class="input-group">
+            <label for="activity">Activity Level:</label>
+            <select id="activity">
+                <option value="1.2">Sedentary (little or no exercise)</option>
+                <option value="1.375">Lightly active (light exercise 1-3 days/week)</option>
+                <option value="1.55">Moderately active (moderate exercise 3-5 days/week)</option>
+                <option value="1.725">Very active (hard exercise 6-7 days/week)</option>
+                <option value="1.9">Extra active (very hard exercise & physical job)</option>
+            </select>
+        </div>
+        <button onclick="calculateWater()">Calculate Water Needs</button>
+        <div id="waterResult" class="result"></div>
+    </div>
+    
+    <!-- Stool Type Analyzer -->
+    <div id="stool" class="tab-content">
+        <h2>Poop/Stool Type Analyzer (Bristol Stool Chart)</h2>
+        <p>Select your type to learn about your digestive health:</p>
+        
+        <img src="/images/stool.jpg" alt="stool" style="width: 100%;max-width: 400px;">
+
+        <div class="stool-types">
+            <div class="stool-type" onclick="selectStoolType(1, this)">
+                <div>Type 1</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(2, this)">
+                <div>Type 2</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(3, this)">
+                <div>Type 3</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(4, this)">
+                <div>Type 4</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(5, this)">
+                <div>Type 5</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(6, this)">
+                <div>Type 6</div>
+            </div>
+            <div class="stool-type" onclick="selectStoolType(7, this)">
+                <div>Type 7</div>
+            </div>
+        </div>
+        
+        <div id="stoolResult" class="result"></div>
+        
+        <table class="bristol-chart">
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Health Implications</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Separate hard lumps, like nuts (hard to pass)</td>
+                <td>Severe constipation</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Sausage-shaped but lumpy</td>
+                <td>Mild constipation</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Like a sausage but with cracks on surface</td>
+                <td>Normal</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Like a sausage or snake, smooth and soft</td>
+                <td>Ideal, healthy stool</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>Soft blobs with clear-cut edges</td>
+                <td>Lacking fiber</td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>Fluffy pieces with ragged edges, mushy stool</td>
+                <td>Mild diarrhea</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>Watery, no solid pieces, entirely liquid</td>
+                <td>Severe diarrhea</td>
+            </tr>
+        </table>
+    </div>
+    
+    <!-- Blood Pressure Checker -->
+    <div id="blood" class="tab-content">
+        <h2>Blood Pressure Checker</h2>
+        <div class="input-group">
+            <label for="systolic">Systolic (top number):</label>
+            <input type="number" id="systolic" placeholder="Enter systolic pressure">
+        </div>
+        <div class="input-group">
+            <label for="diastolic">Diastolic (bottom number):</label>
+            <input type="number" id="diastolic" placeholder="Enter diastolic pressure">
+        </div>
+        <button onclick="checkBloodPressure()">Check Blood Pressure</button>
+        <div id="bpResult" class="result"></div>
+        
+        <div class="blood-pressure-chart">
+            <h3>Blood Pressure Categories</h3>
+            <div class="bp-category normal">
+                <strong>Normal:</strong> Less than 120/80 mm Hg
+            </div>
+            <div class="bp-category elevated">
+                <strong>Elevated:</strong> Systolic between 120-129 and diastolic less than 80
+            </div>
+            <div class="bp-category hypertension">
+                <strong>Hypertension Stage 1:</strong> Systolic between 130-139 or diastolic between 80-89
+            </div>
+            <div class="bp-category hypertension">
+                <strong>Hypertension Stage 2:</strong> Systolic at least 140 or diastolic at least 90
+            </div>
+            <div class="bp-category danger">
+                <strong>Hypertensive Crisis:</strong> Systolic over 180 and/or diastolic over 120
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Tab navigation
+        function openTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show the selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to the clicked tab
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Water Intake Calculator
+        function calculateWater() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseInt(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            
+            if (!weight || !age || !height) {
+                alert("Please fill in all fields");
+                return;
+            }
+            
+            // Basic calculation: 30-35ml per kg of body weight
+            let waterNeeded = weight * 35;
+            
+            // Adjust for activity level
+            waterNeeded = waterNeeded * activity;
+            
+            // Adjust for age (older people may need slightly less)
+            if (age > 65) {
+                waterNeeded *= 0.9;
+            }
+            
+            // Adjust for height (taller people may need more)
+            if (height > 180) {
+                waterNeeded *= 1.05;
+            } else if (height < 160) {
+                waterNeeded *= 0.95;
+            }
+            
+            const result = document.getElementById('waterResult');
+            result.innerHTML = `
+                <h3>Your Daily Water Needs</h3>
+                <p>You should drink approximately <strong>${Math.round(waterNeeded)} ml</strong> (${Math.round(waterNeeded/1000)} liters) of water per day.</p>
+                <p>This is about <strong>${Math.round(waterNeeded/250)}</strong> 250ml glasses or <strong>${Math.round(waterNeeded/500)}</strong> 500ml bottles.</p>
+                <p><em>Note: This is an estimate. Your needs may vary based on climate, health conditions, and other factors.</em></p>
+            `;
+            result.style.display = 'block';
+        }
+        
+        // Stool Type Analyzer
+        function selectStoolType(type, element) {
+            // Remove selected class from all
+            document.querySelectorAll('.stool-type').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked element
+            element.classList.add('selected');
+            
+            const descriptions = [
+                "",
+                "Type 1: Separate hard lumps, like nuts (hard to pass). Indicates severe constipation.",
+                "Type 2: Sausage-shaped but lumpy. Indicates mild constipation.",
+                "Type 3: Like a sausage but with cracks on surface. This is normal.",
+                "Type 4: Like a sausage or snake, smooth and soft. This is the ideal, healthy stool.",
+                "Type 5: Soft blobs with clear-cut edges. Suggests you may be lacking fiber.",
+                "Type 6: Fluffy pieces with ragged edges, mushy stool. Indicates mild diarrhea.",
+                "Type 7: Watery, no solid pieces, entirely liquid. Indicates severe diarrhea."
+            ];
+            
+            const advice = [
+                "",
+                "Drink more water, increase fiber intake, and consider gentle exercise.",
+                "Increase your fiber and water intake. Fruits and vegetables can help.",
+                "Your bowel movements are healthy. Maintain your current diet and hydration.",
+                "Perfect! Your digestive system is working well. Keep doing what you're doing.",
+                "Try adding more fiber to your diet from whole grains, fruits, and vegetables.",
+                "You may have a mild stomach upset. Drink plenty of fluids and consider bland foods.",
+                "You may have an infection or food intolerance. Stay hydrated and consult a doctor if it persists."
+            ];
+            
+            const result = document.getElementById('stoolResult');
+            result.innerHTML = `
+                <h3>Type ${type} Analysis</h3>
+                <p><strong>Description:</strong> ${descriptions[type]}</p>
+                <p><strong>Recommendation:</strong> ${advice[type]}</p>
+            `;
+            result.style.display = 'block';
+        }
+        
+        // Blood Pressure Checker
+        function checkBloodPressure() {
+            const systolic = parseInt(document.getElementById('systolic').value);
+            const diastolic = parseInt(document.getElementById('diastolic').value);
+            
+            if (!systolic || !diastolic) {
+                alert("Please enter both systolic and diastolic values");
+                return;
+            }
+            
+            let category, description, color;
+            
+            if (systolic >= 180 || diastolic >= 120) {
+                category = "Hypertensive Crisis";
+                description = "Seek emergency medical help immediately. This is dangerously high blood pressure.";
+                color = "var(--danger)";
+            } else if (systolic >= 140 || diastolic >= 90) {
+                category = "Hypertension Stage 2";
+                description = "Consult your doctor about treatment options. Lifestyle changes are important.";
+                color = "var(--danger)";
+            } else if (systolic >= 130 || diastolic >= 80) {
+                category = "Hypertension Stage 1";
+                description = "Monitor your blood pressure. Lifestyle changes may help prevent progression.";
+                color = "var(--warning)";
+            } else if (systolic >= 120 && diastolic < 80) {
+                category = "Elevated";
+                description = "Your blood pressure is higher than ideal. Consider lifestyle changes to prevent hypertension.";
+                color = "var(--warning)";
+            } else {
+                category = "Normal";
+                description = "Your blood pressure is in a healthy range. Maintain your healthy habits!";
+                color = "var(--success)";
+            }
+            
+            const result = document.getElementById('bpResult');
+            result.innerHTML = `
+                <h3>Blood Pressure Analysis</h3>
+                <p>Your reading: <strong>${systolic}/${diastolic} mm Hg</strong></p>
+                <p><strong>Category:</strong> <span style="color: ${color}">${category}</span></p>
+                <p><strong>Recommendation:</strong> ${description}</p>
+            `;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

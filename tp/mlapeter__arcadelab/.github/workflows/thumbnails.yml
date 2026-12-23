@@ -1,0 +1,69 @@
+# Captures still + preview-video thumbnails for any game missing media.
+# Runs the same scripts/capture-thumbnails.mjs we run locally — a GitHub-hosted
+# Ubuntu runner has full Chromium, so no serverless-Chromium rewrite is needed.
+# The script is incremental: it skips games that already have media.
+name: Game thumbnails
+
+on:
+  schedule:
+    # Every 6 hours — at 200+ games and growing, new publishes should get
+    # their thumbnail the same day, not the next. The script is incremental
+    # (only games missing media), so off-peak runs finish in seconds.
+    # Minute 17, not :00: GitHub delays or drops scheduled runs at the top of
+    # the hour under load. With "0 ..." only ~1-2 of 4 slots a day fired
+    # (12/12-12/15), hours late.
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+# Don't let a slow run overlap the next scheduled one.
+concurrency:
+  group: game-thumbnails
+  cancel-in-progress: false
+
+# actions: write lets the last step re-enable this workflow (see below).
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  capture:
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.60 can't install on.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      # The capture script reads Supabase credentials from .env.local
+      # (standalone scripts don't get Next.js's env loading).
+      - name: Write .env.local
+        run: |
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}"
+            echo "SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
+          } > .env.local
+
+      - name: Capture missing thumbnails
+        run: npm run thumbnails -- --limit=180
+
+      # GitHub switches scheduled workflows off after 60 days with no repo
+      # activity (it did on 2026-09-02, leaving 1,000+ games without
+      # thumbnails). Re-enabling through the API resets that clock, so a
+      # running schedule keeps itself alive without dummy commits.
+      - name: Keep this schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/thumbnails.yml/enable"

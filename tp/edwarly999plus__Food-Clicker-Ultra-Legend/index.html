@@ -1,0 +1,3582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Food Clicker: Ultra Legend</title>
+    <style> /* Hecho Por EdwarlyGamer999+ - Versión Del Código 2.0.0.0 */
+        /* Style, Colores, Diseño Y Widgets */ 
+        :root {
+            --bg: #f0f2f5; 
+            --text: #2c3e50; 
+            --card-bg: #ffffff; 
+            --panel-bg: #34495e; 
+            --panel-text: #ffffff; 
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            --border: #e1e8ed;
+            --ach-bg: #f8f9fa; 
+            --btn-secondary: #5d6d7e; 
+            --input-bg: #ffffff;
+            --gold: #f1c40f;
+        }
+        /* Tema Oscuro */
+        [data-theme="dark"] {
+            --bg: #121212; --text: #e0e0e0; --card-bg: #1e1e1e; --panel-bg: #000000; 
+            --panel-text: #e67e22; --box-shadow: rgba(0,0,0,0.5); --border: #333333;
+            --ach-bg: #2d2d2d; --btn-secondary: #34495e; --input-bg: #222222;
+        }
+/* Fonts Y Texto */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            text-align: center; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px; 
+            transition: 0.3s; 
+            overflow-x: hidden; 
+        }
+        
+        .gold-number {
+            color: var(--gold);
+            font-weight: bold;
+        }
+        #c-count, #cps-display, #cpc-display, .stat-value {
+            color: var(--gold);
+            font-weight: bold;
+        }
+/* Animación Flash Al Ejecutar buy */
+        .flash-buy { animation: flash-anim 0.2s ease-out; }
+        @keyframes flash-anim { 0% { background-color: var(--flash-color); } 100% { background-color: var(--bg); } }
+        body[data-theme="light"] { --flash-color: #d1d1d1; } /* Flash Del Tema Claro */
+        body[data-theme="dark"] { --flash-color: #ffffff; } /* Flash Del Tema Oscuro */
+/* Tienes Cambios Sin Guardar */
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } } /* Texto Parpadeante */
+        .unsaved-blink {
+            color: red; /* Color Del Texto */
+            font-weight: bold;
+            animation: blink 1s infinite;
+            margin-bottom: 5px;
+            padding: 4px;
+            border-radius: 4px;
+            background-color: rgba(255,0,0,0.1); /* Color De Fondo */
+        }
+
+        /* Numero Flotante */
+        .float-num { 
+            position: fixed; 
+            color: #e67e22; 
+            font-weight: bold; 
+            font-size: 24px; 
+            pointer-events: none; 
+            animation: float-up 0.8s forwards; 
+            z-index: 3000; 
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+        }
+        @keyframes float-up { 
+            0% { transform: translateY(0); opacity: 1; } 
+            100% { transform: translateY(-80px); opacity: 0; } 
+        }
+
+        
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 20px;
+            z-index: 2500;
+            animation: particle-anim 0.8s forwards;
+        }
+        @keyframes particle-anim {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0; }
+        }
+
+        #powerup {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffd700, #b8860b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            cursor: pointer;
+            z-index: 4000;
+            box-shadow: 0 0 20px gold;
+            animation: float 2s infinite ease-in-out;
+            border: 3px solid white;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .main-layout { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1200px; margin: auto; }
+        .column { flex: 1; min-width: 320px; max-width: 380px; }
+        
+        #theme-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; background: var(--text); color: var(--bg); border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; }
+
+        .panel-styled { background: var(--panel-bg); color: var(--panel-text); padding: 15px; border-radius: 15px; margin-bottom: 20px; text-align: left; }
+        .box { background: var(--card-bg); border-radius: 15px; padding: 15px; box-shadow: 0 4px 15px var(--box-shadow); margin-bottom: 20px; text-align: left; border: 1px solid var(--border); }
+        .stats-card { background: var(--card-bg); padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px var(--box-shadow); margin-bottom: 20px; }
+        
+        #cookie-container { 
+            width: 160px; 
+            height: 160px; 
+            margin: 20px auto; 
+            cursor: pointer; 
+            transition: 0.05s; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border: 4px dashed #ccc; 
+            border-radius: 50%; 
+            position: relative; 
+            user-select: none; 
+        }
+        #cookie-container:active { transform: scale(0.92); }
+        #main-emoji { pointer-events: none; }
+        
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .btn-buy { background: #8b4513; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; min-width: 85px; }
+        .btn-buy:disabled { background: #bdc3c7 !important; cursor: not-allowed; opacity: 0.6; }
+        
+        .slot-btn { background: var(--btn-secondary); color: white; border: none; flex: 1; margin: 2px; padding: 5px; cursor: pointer; border-radius: 4px; font-size: 11px; }
+        .slot-active { background: #e67e22 !important; border: 2px solid white; }
+        
+        .ach-item { padding: 10px; background: var(--ach-bg); border-radius: 8px; margin-bottom: 5px; font-size: 12px; border-left: 4px solid #f1c40f; }
+        .render-pixel { image-rendering: pixelated; }
+        select { width: 100%; padding: 8px; border-radius: 5px; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+
+        .btn-buy:disabled, #btn-upload:disabled, #btn-music:disabled {
+            background: #d5dbdb !important;
+            color: #7f8c8d !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+        #skin-shop .item-row { padding: 5px 0; }
+        #audio-init-btn {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+        #audio-init-btn:hover { transform: scale(1.05); }
+
+         /* Estilo para el mensaje de hito */
+        #milestone-message {
+            background-color: var(--panel-bg);
+            color: var(--panel-text);
+            padding: 10px 15px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px var(--box-shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        /* Estilo cursivo para diálogos de abuelas */
+        #grandma-news-message {
+            background-color: var(--panel-bg);
+            color: var(--panel-text);
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin: 10px 0 15px 0;
+            font-size: 13px;
+            font-style: italic;
+            box-shadow: 0 2px 6px var(--box-shadow);
+            border-left: 3px solid var(--gold);
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        /* Estilo para noticias de edificios */
+        #building-news-message {
+            background-color: var(--panel-bg);
+            color: var(--panel-text);
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin: 10px 0 15px 0;
+            font-size: 13px;
+            font-style: italic;
+            box-shadow: 0 2px 6px var(--box-shadow);
+            border-left: 3px solid var(--gold);
+            text-align: left;
+            transition: 0.3s;
+}
+
+        /* Estilos para el interruptor de autoguardado */
+        .autosave-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        .autosave-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #27ae60;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        #autosave-status-text {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--gold);
+            min-width: 35px;
+            text-align: right;
+        }
+
+        @media (max-width: 800px) {
+            body { padding: 10px; }
+            h1 { font-size: 24px; margin: 10px 0; }
+            #theme-toggle { width: 40px; height: 40px; top: 10px; right: 10px; }
+            .main-layout { gap: 10px; }
+            .column { min-width: 280px; max-width: 100%; flex: 1 1 auto; }
+            .stats-card { padding: 15px; }
+            .stats-card h2 { font-size: 28px; }
+            #cookie-container { width: 120px; height: 120px; margin: 10px auto; }
+            #main-emoji { font-size: 60px !important; }
+            .panel-styled, .box { padding: 12px; margin-bottom: 12px; }
+            .item-row { padding: 6px 0; }
+            .btn-buy { min-width: 70px; padding: 6px 8px; font-size: 12px; }
+            @media (orientation: landscape) {
+                .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+                .column { min-width: 0; }
+                #cookie-container { width: 100px; height: 100px; }
+                #main-emoji { font-size: 50px !important; }
+            }
+            @media (orientation: portrait) {
+                .main-layout { flex-direction: column; }
+                .column { width: 100%; max-width: 100%; }
+            }
+            select, button { font-size: 14px; }
+            .slot-btn { font-size: 10px; padding: 4px; }
+            .ach-item { font-size: 11px; padding: 6px; }
+            .unsaved-blink { font-size: 12px; }
+        }
+
+        @media (max-width: 400px) and (orientation: portrait) {
+            #cookie-container { width: 90px; height: 90px; }
+            #main-emoji { font-size: 45px !important; }
+            h1 { font-size: 20px; }
+            .stats-card h2 { font-size: 24px; }
+            .btn-buy { min-width: 60px; font-size: 11px; }
+        }
+
+        .creator-info {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Links Sociales */
+        .social-links {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 12px;
+            border-radius: 30px;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .social-links a { display: inline-block; line-height: 0; }
+        .social-links img { width: 24px; height: 24px; transition: opacity 0.2s; }
+        .social-links img:hover { opacity: 0.8; }
+        @media (max-width: 600px) {
+            .creator-info { font-size: 11px; padding: 4px 8px; }
+            .social-links { padding: 4px 8px; }
+            .social-links img { width: 20px; height: 20px; }
+        }
+
+        .stats-list { font-size: 13px; line-height: 1.6; }
+        .stats-list div { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border); padding: 4px 0; }
+        .stats-list .stat-label { font-weight: 600; color: var(--text); }
+        .stats-list .stat-value { font-family: monospace; color: var(--gold); }
+
+        /* Versión Del Juego */
+.footer-version {
+    position: fixed;
+    bottom: 3px;        /* Y  */
+    right: 95px;  /* X */
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 2000;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+    text-align: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .footer-version {
+        bottom: 35px;
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}
+    </style>
+</head>
+<body data-theme="light">
+
+    <button id="theme-toggle" onclick="toggleTheme()">☀️</button>
+    <h1 id="main-title">🍴 Food Clicker: Ultra Legend</h1>
+
+    <div class="main-layout">
+        <div class="column">
+            <div class="panel-styled">
+                <strong id="label-data">💾 Data Management</strong>
+                <select id="lang-select" onchange="changeLanguage(this.value)" style="margin: 10px 0;">
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="ko">🇰🇷 한국어</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pt">🇧🇷 Português</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="ja">🇯🇵 日本語</option>
+                </select>
+                <div id="unsaved-warning" class="unsaved-blink" style="display: none;">¡Tienes datos sin guardar!</div>
+                <div id="autosave-status" style="color: green; font-weight: bold; display: none; margin-bottom: 5px;"></div>
+                
+                <!-- Interruptor de autoguardado -->
+                <div class="autosave-row">
+                    <span class="autosave-label" id="autosave-label">Autosave</span>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <label class="switch">
+                            <input type="checkbox" id="autosave-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                        <span id="autosave-status-text">ON</span>
+                    </div>
+                </div>
+
+                <div style="display:flex;">
+                    <button id="slot-0" class="slot-btn slot-active" onclick="selectSlot(0)">S1</button>
+                    <button id="slot-1" class="slot-btn" onclick="selectSlot(1)">S2</button>
+                    <button id="slot-2" class="slot-btn" onclick="selectSlot(2)">S3</button>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:5px;">
+                    <button onclick="saveGame()" id="btn-save" style="background:#27ae60; flex:1; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;">Guardar</button>
+                    <button onclick="loadGame()" id="btn-load" style="background:#2980b9; flex:1; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;">Cargar</button>
+                    <button onclick="restartGame()" id="btn-restart" style="background:#c0392b; flex:1; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;">Reiniciar</button>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:5px;">
+                    <button onclick="exportSlot()" id="btn-export" style="background:#f39c12; flex:1; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;">📤 Exportar</button>
+                    <button onclick="document.getElementById('import-file').click()" id="btn-import" style="background:#16a085; flex:1; color:white; padding:10px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;">📥 Importar</button>
+                    <input type="file" id="import-file" style="display:none" accept=".json" onchange="importSlot(event)">
+                </div>
+            </div>
+
+            <div class="panel-styled">
+                <strong id="label-sound">🎵 Sonido y Música</strong>
+                <button style="background:#9b59b6; width:100%; color:white; margin-top:10px; border:none; padding:8px; border-radius:5px; cursor:pointer;" onclick="document.getElementById('m-up').click()" id="btn-music">📤 Música (5k)</button>
+                <input type="file" id="m-up" style="display:none" onchange="handleMusicUpload(event)">
+                <div style="margin-top:8px; display:flex; gap:5px;">
+                    <button onclick="toggleMusic()" style="background:#7f8c8d; flex:1; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer;">▶️/⏸️</button>
+                    <button onclick="stopMusic()" style="background:#7f8c8d; flex:1; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer;" id="btn-stop">⏹️ Stop</button>
+                </div>
+                <button style="background:#3498db; width:100%; color:white; margin-top:8px; border:none; padding:8px; border-radius:5px; cursor:pointer;" onclick="document.getElementById('c-up').click()" id="btn-sfx">🔊 Clic Custom</button>
+                <input type="file" id="c-up" style="display:none" onchange="handleSfxUpload(event)">
+            </div>
+
+            <div class="box">
+                <h3 id="label-trophies">🏆 Sala de Trofeos</h3>
+                <div id="ach-list"></div>
+            </div>
+
+            <div class="box" id="stats-box">
+                <h3 id="label-stats">📊 Estadísticas</h3>
+                <div class="stats-list" id="stats-content"></div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="stats-card">
+                <!-- Mensaje de hito agregado aquí -->
+                <div id="milestone-message"></div>
+                <!-- Mensaje de abuelas -->
+                <div id="grandma-news-message"></div>
+                <!-- Mensaje de noticias de construcción -->
+                <div id="building-news-message"></div>
+                <h2 style="font-size: 35px; margin:0;">
+                    <span id="c-count">0</span>
+                    <span id="counter-icon">🍪</span>
+                </h2>
+                <p>CPS: <b id="cps-display">0</b> | <span id="label-click">Click</span>: <b id="cpc-display">1</b></p>
+                <div id="cookie-container" onmousedown="clickCookie(event)">
+                    <div id="main-emoji" style="font-size: 80px;">🍪</div>
+                    <img id="main-image" style="width:100%; height:100%; object-fit:contain; display:none;">
+                </div>
+            </div>
+            <div class="box">
+                <h3 id="label-click-power">🖱️ Poder de Clic</h3>
+                <div id="click-shop"></div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="box">
+                <h3 id="label-industry">🏭 Industria</h3>
+                <div id="auto-shop"></div>
+            </div>
+
+            <!-- Mejoras -->
+            <div class="box" id="upgrades-box">
+                <h3 id="label-upgrades">🔧 Mejoras</h3>
+                <div id="click-upgrades-list" style="margin-bottom: 15px;"></div>
+                <div id="building-upgrades-list"></div>
+            </div>
+
+            <div class="box">
+                <h3 id="label-custom">🎭 Personalización</h3>
+                <div id="skin-shop"></div>
+                <div style="margin-top:10px;">
+                    <label style="font-size:11px; font-weight:bold;" id="label-quality">🖼️ CALIDAD:</label>
+                    <select id="render-mode" onchange="updateRender()">
+                        <option value="linear" id="opt-smooth">Suave (HD)</option>
+                        <option value="pixel" id="opt-pixel">Pixelado (Retro)</option>
+                    </select>
+                    <button style="background:#e67e22; width:100%; color:white; margin-top:8px; border:none; padding:8px; border-radius:5px; cursor:pointer;" onclick="document.getElementById('i-up').click()" id="btn-upload">📤 Subir PNG (1k)</button>
+                    <input type="file" id="i-up" style="display:none" onchange="handleImageUpload(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Powerup Star -->
+    <div id="powerup" onclick="clickPowerup()">⭐</div>
+<!-- Links De Creador -->
+    <div class="creator-info">EdwarlyGamer999+</div>
+    <div class="social-links">
+    <div class="footer-version">Versión 2.0.0.0</div>
+        <a href="https://github.com/edwarly999plus/Food-Clicker-Ultra-Leyend" target="_blank" title="GitHub">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/960px-Octicons-mark-github.svg.png?_=20180806170715" alt="GitHub">
+        </a>
+        <a href="https://www.youtube.com/@EdwarlyGamer999plusxd" target="_blank" title="YouTube">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/3840px-YouTube_full-color_icon_%282017%29.svg.png" alt="YouTube">
+        </a>
+    </div>
+<!-- Links De Recursos Y Archivos Descargables -->
+    <audio id="bg-audio" loop preload="auto" src="https://archive.org/download/foodclicker-archive/assets/mus/bg-music.mp3"></audio>
+    <audio id="click-sfx" preload="auto" src="https://archive.org/download/foodclicker-archive/assets/sfx/click.mp3"></audio>
+    <audio id="buy-sfx" preload="auto"  src="https://archive.org/download/foodclicker-archive/assets/sfx/buy.mp3"></audio>
+    <audio id="arch-sfx" preload="auto" src="https://archive.org/download/foodclicker-archive/assets/sfx/arch.mp3"></audio>
+    
+
+    <script>
+        // Diccionarios de idiomas/lenguajes (Completos con plurales y sigulares)
+        const i18n = {
+    es: { 
+        title: "🍴 Food Clicker: Ultra Legend", 
+        data: "💾 Gestión de Datos", 
+        trophies: "🏆 Sala de Trofeos", 
+        clickPower: "🖱️ Poder de Clic", 
+        industry: "🏭 Industria", 
+        custom: "🎭 Personalización", 
+        sound: "🎵 Sonido y Música", 
+        b0: "Abuela 👵", b1: "Horno 🔥", b2: "Fábrica 🏭", b3: "Mina ⛏️", b4: "Portal 🌀", b5: "Portal Legendario 🌟", b6: "Portal Ultra Legendario 💫", 
+        u0: "Dedo Madera 🪵", u1: "Puntero Acero ⚔️", u2: "Puntero Hierro ⛓️", u3: "Clic Diamante 💎", u4: "Puntero Legendario 🏆", u5: "Puntero Ultra Legendario 👑", 
+        ach0: "🍪 Migajas (100)", ach1: "❓ ¿Algo más? (1M)", ach2: "🔥 Ultra Leyenda (100M)", 
+        quality: "🖼️ CALIDAD:", smooth: "Suave (HD)", pixel: "Pixelado (Retro)", 
+        save: "Guardar", load: "Cargar", music: "📤 Música (5k)", stop: "⏹️ Stop", sfx: "🔊 Clic Custom", upload: "📤 Subir PNG (1k)", click: "Clic", 
+        unsaved: "¡Tienes datos sin guardar!", use: "Usar", 
+        stats: "📊 Estadísticas", 
+        totalCookies: "Comida acumulada", 
+        sessionCookies: "📈 Comida horneada (esta ascensión)", 
+        totalEverCookies: "🏆 Comida horneada (en total)", 
+        startTime: "⏱️ Partida iniciada", 
+        buildingsOwned: "🏭 Edificios propios", 
+        cps: "⚡ Comida por segundo", 
+        cpsMultiplier: "📊 Multiplicador", 
+        rawCps: "🥚 Comida cruda por segundo", 
+        highestCps: "📈 Más alta esta ascensión", 
+        cpc: "🖱️ Comida por clic", 
+        totalClicks: "👆 Clics de comida", 
+        manualCookies: "✋ Comida hecha a mano", 
+        totalPlayTime: "⏳ Tiempo Jugado Total", 
+        years: "años", months: "meses", days: "días", hours: "horas", min: "min", sec: "seg",
+        cookiesLabel: "Comida",
+        autosave: "Guardando... no cierre el juego",
+        saved: "¡Guardado!",
+        restart: "Reiniciar",
+        export: "📤 Exportar",
+        import: "📥 Importar",
+        restartConfirm: "¿Estás seguro de que quieres reiniciar la partida? Se perderá todo el progreso no guardado.",
+        upgrades: "🔧 Mejoras",
+        clickUpgrades: "🖱️ Mejorar Clicks",
+        buildingUpgrades: "🏭 Mejorar Edificios",
+        buyAll: "Comprar Todo",
+        autosave_toggle: "Autoguardado",
+        msg0: "Te apetece hacer (Food)s. Pero nadie quiere comer tus (Food)s.",
+        msg5: "Tus (Food) son populares entre tu perro (se ha enfermado).",
+        msg25: "Tus (Food) son populares entre tu familia.",
+        msg50: "Tus (Food) son populares en el vecindario.",
+        msg100: "¡Tus (Food) son famosas en todo el pueblo!",
+        msg500: "Tus (Food) valen mucho dinero.",
+        msg2000: "Tus (Food) atraen a todos los chicos al jardín.",
+        msg5000: "La gente viene de muy lejos para probar tus (Food).",
+        msg10000: "Gobiernos de todo el mundo disfrutan de tus (Food).",
+        msg17000: "Tus (Food) han sido nombradas parte de las maravillas del mundo.",
+        msg30000: "Tus (Food) están bajo vigilancia gubernamental.",
+        msg60000: "¡Todo el planeta está disfrutando de tus (Food)!",
+        msg100000: "Criaturas de planetas vecinos desean probar tus (Food).",
+        msg150000: "Dioses ancestrales de todo el cosmos han despertado para saborear tus (Food).",
+        msg250000: "Tus (Food) han alcanzado la consciencia.",
+        msg400000: "El Universo ahora se ha convertido en (Food), a nivel molecular.",
+        msg1e6: "Un canal de noticias local emite un segmento de 10 minutos sobre tus (Food). ¡Éxito! (ganaste un poco de dinero inutil, aqui se paga con (Food))",
+        msg1e9: "Es hora de dejar de jugar",
+        grandma_low_0: "\"Comida deliciosa.\" -Abuela",
+        grandma_low_1: "\"Somos buenas abuelas.\" -Abuela",
+        grandma_low_2: "\"Servidumbre por contrato.\" -abuela",
+        grandma_low_3: "\"Ven a darle un beso a la abuela.\" -Abuela",
+        grandma_low_4: "\"¿Por qué no me visitas más a menudo?\" -abuela",
+        grandma_low_5: "\"Llámame...\" -abuela",
+        grandma_high_0: "\"Eres absolutamente repugnante\". -abuela",
+        grandma_high_1: "\"Me enfermas\". -abuela",
+        grandma_high_2: "\"Me disgustas\". -abuela",
+        grandma_high_3: "\"Nos levantamos\". -abuela",
+        grandma_high_4: "\"Esto apenas empieza.\" -abuela",
+        grandma_high_5: "\"Todo terminará pronto\". -abuela",
+        grandma_high_6: "\"Podrías haberte detenido\". -abuela",
+        oven_0: "Noticias: ¡Se sospecha que los hornos de comida emplean a ancianos no declarados!",
+        oven_1: "Noticias: ¡Los hornos de comida liberan humo dañino en el planeta, dice un científico!",
+        oven_2: "Noticias: ¡La controversia sobre la comida artificial afecta la salud de las personas!",
+        oven_3: "Noticias: La comida artificial popular entre los jóvenes modernos, dice un especialista.",
+        oven_4: "Noticias: La comida artificial (aunque parta de un vegetal) se considera no aptas para veganos, dice un nutricionista.",
+        mine_0: "Noticias: ¡[{n}] mineros muertos en una catástrofe en la mina de comida!",
+        mine_1: "Noticias: ¡[{n}] mineros atrapados en una mina de comida colapsada!",
+        mine_2: "Noticias: ¡Se descubre que las minas de comida causan terremotos y hundimientos!",
+        mine_3: "Noticias: ¡Las minas de comida son mas peligrosas que las de criptomonedas, es ilegal!",
+        mine_4: "Noticias: ¡Se encuentran \"extrañas criaturas de comida\" en las profundidades de isla bocado!",
+        mine_5: "Noticias: ¿Nuestro planeta se está volviendo más ligero? Expertos examinan los resultados de la minería intensiva de comida.",
+        factory_0: "Noticias: ¡Las fábricas de comida están vinculadas al calentamiento global!",
+        factory_1: "Noticias: ¡Las fábricas de comida involucradas en la controversia del clima de la lluvia de hamburguesas!",
+        factory_2: "Noticias: ¡Huelga en las fábricas de comida, se emplean IAs para reemplazar a los trabajadores!",
+        factory_3: "Noticias: ¡Huelga en las fábricas de comida: los trabajadores exigen que dejen de pagarles con pizza!",
+        factory_4: "Noticias: La comida fabricadas en fábricas multiplica la obesidad x2, dice un estudio.",
+        ach3: "🍪 Comida Del Infinito - Acabas De Completar El Juego -",
+        ach4: "1ra Ley De Un Hacker: No Las Hay",
+        ach5: "Infinito Absoluto - Hiciste El Final Secreto, Has Completado El Juego Al 101%",
+        infinity_news: "Noticias Del Infinito: El Mundo Ha Sido Destruido Por Tu Culpa",
+        infinity_grandma: "\"Al Fin Podremos Descansar En Paz\" -Abuela",
+        infinity_milestone: "Has Terminado, Los Números Ya No Avanzarán"
+    },
+    en: { 
+        title: "🍴 Food Clicker: Ultra Legend", 
+        data: "💾 Data Management", 
+        trophies: "🏆 Trophy Room", 
+        clickPower: "🖱️ Click Power", 
+        industry: "🏭 Industry", 
+        custom: "🎭 Customization", 
+        sound: "🎵 Sound & Music", 
+        b0: "Grandma 👵", b1: "Oven 🔥", b2: "Factory 🏭", b3: "Mine ⛏️", b4: "Portal 🌀", b5: "Legendary Portal 🌟", b6: "Ultra Legendary Portal 💫", 
+        u0: "Wooden Finger 🪵", u1: "Steel Pointer ⚔️", u2: "Iron Pointer ⛓️", u3: "Diamond Click 💎", u4: "Legendary Pointer 🏆", u5: "Ultra Legendary Pointer 👑", 
+        ach0: "🍪 Crumbs (100)", ach1: "❓ Nothing else? (1M)", ach2: "🔥 Ultra Legend (100M)", 
+        quality: "🖼️ QUALITY:", smooth: "Smooth (HD)", pixel: "Pixelated (Retro)", 
+        save: "Save", load: "Load", music: "📤 Music (5k)", stop: "⏹️ Stop", sfx: "🔊 Custom Click", upload: "📤 Upload PNG (1k)", click: "Click", 
+        unsaved: "You have unsaved data!", use: "Use", 
+        stats: "📊 Statistics", 
+        totalCookies: "🍪 Total food", 
+        sessionCookies: "📈 Food baked (this ascension)", 
+        totalEverCookies: "🏆 Food baked (all time)", 
+        startTime: "⏱️ Game started", 
+        buildingsOwned: "🏭 Buildings owned", 
+        cps: "⚡ Food per second", 
+        cpsMultiplier: "📊 Multiplier", 
+        rawCps: "🥚 Raw food per second", 
+        highestCps: "📈 Highest this ascension", 
+        cpc: "🖱️ food per click", 
+        totalClicks: "👆 Total clicks", 
+        manualCookies: "✋ Hand-made food", 
+        totalPlayTime: "⏳ Total Play Time", 
+        years: "years", months: "months", days: "days", hours: "hours", min: "min", sec: "sec",
+        cookiesLabel: "Food",
+        autosave: "Saving... do not close the game",
+        saved: "Saved!",
+        restart: "Restart",
+        export: "📤 Export",
+        import: "📥 Import",
+        restartConfirm: "Are you sure you want to restart the game? All unsaved progress will be lost.",
+        upgrades: "🔧 Upgrades",
+        clickUpgrades: "🖱️ Click Upgrades",
+        buildingUpgrades: "🏭 Building Upgrades",
+        buyAll: "Buy All",
+        autosave_toggle: "Autosave",
+        msg0: "You feel like making (Food)s. But nobody wants to eat your (Food)s.",
+        msg5: "Your (Food) are popular with your dog.",
+        msg25: "Your (Food) are popular with your family.",
+        msg50: "Your (Food) are popular in the neighborhood.",
+        msg100: "Your (Food) are renowned in the whole town!",
+        msg500: "Your (Food) are worth a lot of money.",
+        msg2000: "Your (Food) bring all the boys to the yard.",
+        msg5000: "People come from very far away to get a taste of your (Food).",
+        msg10000: "Governments from all over the world are enjoying your (Food).",
+        msg17000: "Your (Food) have been named a part of the world wonders.",
+        msg30000: "Your (Food) have been placed under government surveillance.",
+        msg60000: "The whole planet is enjoying your (Food)!",
+        msg100000: "Creatures from neighboring planets wish to try your (Food).",
+        msg150000: "Elder gods from the whole cosmos have awoken to taste your (Food).",
+        msg250000: "Your (Food) have achieved sentience.",
+        msg400000: "The Universe has now turned into (Food), to the molecular level.",
+        msg1e6: "A local news station runs a 10-minute segment about your (Food). Success! (you win a (Food-np))",
+        msg1e9: "It's time to stop playing.",
+        grandma_low_0: "\"Delicious food.\" -Grandma",
+        grandma_low_1: "\"We are good grandmothers.\" -Grandma",
+        grandma_low_2: "\"Indentured servitude.\" -Grandma",
+        grandma_low_3: "\"Come give grandma a kiss.\" -Grandma",
+        grandma_low_4: "\"Why don't you visit me more often?\" -Grandma",
+        grandma_low_5: "\"Call me...\" -Grandma",
+        grandma_high_0: "\"You are absolutely disgusting\". -Grandma",
+        grandma_high_1: "\"You make me sick\". -Grandma",
+        grandma_high_2: "\"You disgust me\". -Grandma",
+        grandma_high_3: "\"We are rising\". -Grandma",
+        grandma_high_4: "\"This is just the beginning.\" -Grandma",
+        grandma_high_5: "\"Everything will end soon.\" -Grandma",
+        grandma_high_6: "\"You could have stopped.\" -Grandma",
+        oven_0: "News: Food ovens suspected of employing undeclared elderly workers!",
+        oven_1: "News: Food ovens release harmful smoke on the planet, says scientist!",
+        oven_2: "News: Artificial food controversy affects people's health!",
+        oven_3: "News: Artificial food popular among modern youth, says specialist.",
+        oven_4: "News: Artificial food (although made from vegetables) considered unfit for vegans, says nutritionist.",
+        mine_0: "News: [{n}] miners dead in a catastrophe in the food mine!",
+        mine_1: "News: [{n}] miners trapped in a collapsed food mine!",
+        mine_2: "News: Food mines discovered to cause earthquakes and collapses!",
+        mine_3: "News: Food mines are more dangerous than cryptocurrency mines, it's illegal!",
+        mine_4: "News: \"Strange food creatures\" found in the depths of Bite Island!",
+        mine_5: "News: Is our planet getting lighter? Experts examine results of intensive food mining.",
+        factory_0: "News: Food factories linked to global warming!",
+        factory_1: "News: Food factories involved in hamburger rain climate controversy!",
+        factory_2: "News: Strike at food factories, AIs employed to replace workers!",
+        factory_3: "News: Strike at food factories: workers demand they stop paying them in pizza!",
+        factory_4: "News: Factory-made food multiplies obesity x2, says study.",
+        ach3: "🍪 Infinite Food - You Just Completed The Game -",
+        ach4: "1st Law of a Hacker: There Are None",
+        ach5: "Absolute Infinity - You Made The Secret Ending, You Have Completed The Game 101%",
+        infinity_news: "Infinity News: The World Has Been Destroyed Because Of You",
+        infinity_grandma: "\"Finally We Can Rest In Peace\" -Grandma",
+        infinity_milestone: "You're Done, The Numbers Won't Go Any Further"
+    },
+    ko: {
+        title: "🍴 푸드 클리커: 울트라 레전드",
+        data: "💾 데이터 관리",
+        trophies: "🏆 트로피 룸",
+        clickPower: "🖱️ 클릭 파워",
+        industry: "🏭 산업",
+        custom: "🎭 커스터마이징",
+        sound: "🎵 사운드 및 음악",
+        b0: "할머니 👵",
+        b1: "오븐 🔥",
+        b2: "공장 🏭",
+        b3: "광산 ⛏️",
+        b4: "포털 🌀",
+        b5: "전설의 포털 🌟",
+        b6: "울트라 전설 포털 💫",
+        u0: "나무 손가락 🪵",
+        u1: "강철 포인터 ⚔️",
+        u2: "철 포인터 ⛓️",
+        u3: "다이아몬드 클릭 💎",
+        u4: "전설의 포인터 🏆",
+        u5: "울트라 전설 포인터 👑",
+        ach0: "🍪 부스러기 (100)",
+        ach1: "❓ 뭔가 더? (1M)",
+        ach2: "🔥 울트라 레전드 (100M)",
+        quality: "🖼️ 품질:",
+        smooth: "부드럽게 (HD)",
+        pixel: "픽셀 (레트로)",
+        save: "저장",
+        load: "불러오기",
+        music: "📤 음악 (5k)",
+        stop: "⏹️ 정지",
+        sfx: "🔊 클릭 커스텀",
+        upload: "📤 PNG 업로드 (1k)",
+        click: "클릭",
+        unsaved: "저장되지 않은 데이터가 있습니다!",
+        use: "사용",
+        stats: "📊 통계",
+        totalCookies: "🍪 총 푸드",
+        sessionCookies: "📈 이번 회차에서 구운 푸드",
+        totalEverCookies: "🏆 전체 구운 푸드",
+        startTime: "⏱️ 게임 시작 시간",
+        buildingsOwned: "🏭 보유 건물",
+        cps: "⚡ 초당 푸드",
+        cpsMultiplier: "📊 배율",
+        rawCps: "🥚 기본 초당 푸드",
+        highestCps: "📈 이번 회차 최고 CPS",
+        cpc: "🖱️ 클릭당 푸드",
+        totalClicks: "👆 총 클릭 수",
+        manualCookies: "✋ 손으로 만든 푸드",
+        totalPlayTime: "⏳ 총 플레이 시간",
+        years: "년",
+        months: "개월",
+        days: "일",
+        hours: "시간",
+        min: "분",
+        sec: "초",
+        cookiesLabel: "푸드",
+        autosave: "저장 중... 게임을 종료하지 마세요",
+        saved: "저장됨!",
+        restart: "재시작",
+        export: "📤 내보내기",
+        import: "📥 가져오기",
+        restartConfirm: "게임을 다시 시작하시겠습니까? 저장되지 않은 진행 상황이 모두 손실됩니다.",
+        upgrades: "🔧 업그레이드",
+        clickUpgrades: "🖱️ 클릭 업그레이드",
+        buildingUpgrades: "🏭 건물 업그레이드",
+        buyAll: "모두 구매",
+        autosave_toggle: "자동 저장",
+        msg0: "(Food)을 만들고 싶은 기분이 들어. 하지만 아무도 당신의 (Food)을 먹고 싶어하지 않아.",
+        msg5: "당신의 (Food)은 당신의 개에게 인기가 많아.",
+        msg25: "당신의 (Food)은 가족들에게 인기가 많아.",
+        msg50: "당신의 (Food)은 이웃 주민들에게 인기가 많아.",
+        msg100: "당신의 (Food)은 마을 전체에 유명해!",
+        msg500: "당신의 (Food)은 엄청난 돈의 가치가 있어.",
+        msg2000: "당신의 (Food)이 모든 남자아이들을 마당으로 불러모아.",
+        msg5000: "사람들이 당신의 (Food)을 맛보기 위해 아주 멀리서부터 찾아와.",
+        msg10000: "전 세계의 정부들이 당신의 (Food)을 즐기고 있어.",
+        msg17000: "당신의 (Food)이 세계 불가사의 중 하나로 선정되었어.",
+        msg30000: "당신의 (Food)이 정부의 감시를 받게 되었어.",
+        msg60000: "온 행성이 당신의 (Food)을 즐기고 있어!",
+        msg100000: "이웃 행성의 생명체들이 당신의 (Food)을 맛보고 싶어 해.",
+        msg150000: "온 우주의 고대 신들이 당신의 (Food)을 맛보기 위해 깨어났어.",
+        msg250000: "당신의 (Food)이 자아를 얻었어.",
+        msg400000: "우주가 이제 분자 수준에서 (Food)으로 변했어.",
+        msg1e6: "지역 뉴스 방송국에서 당신의 (Food)에 관한 10분짜리 세그먼트를 방영했어. 성공! ((Food-np)을 얻었어)",
+        msg1e9: "이제 그만할 시간이야.",
+        grandma_low_0: "\"맛있는 음식이에요.\" -할머니",
+        grandma_low_1: "\"우리는 착한 할머니들이에요.\" -할머니",
+        grandma_low_2: "\"계약 노예.\" -할머니",
+        grandma_low_3: "\"할머니한테 뽀뽀해줘.\" -할머니",
+        grandma_low_4: "\"왜 나를 더 자주 방문하지 않는 거니?\" -할머니",
+        grandma_low_5: "\"전화해...\" -할머니",
+        grandma_high_0: "\"너는 정말 역겨워.\" -할머니",
+        grandma_high_1: "\"넌 나를 아프게 해.\" -할머니",
+        grandma_high_2: "\"네가 싫어.\" -할머니",
+        grandma_high_3: "\"우리는 일어선다.\" -할머니",
+        grandma_high_4: "\"이건 시작일 뿐이야.\" -할머니",
+        grandma_high_5: "\"모든 게 곧 끝날 거야.\" -할머니",
+        grandma_high_6: "\"멈출 수도 있었어.\" -할머니",
+        oven_0: "뉴스: 식품 오븐이 신고되지 않은 고령 노동자를 고용한 혐의!",
+        oven_1: "뉴스: 식품 오븐이 지구에 유해한 연기를 방출한다고 과학자가 말하다!",
+        oven_2: "뉴스: 인공 식품 논란이 사람들의 건강에 영향을 미치다!",
+        oven_3: "뉴스: 인공 식품이 현대 젊은이들 사이에서 인기, 전문가의 말.",
+        oven_4: "뉴스: 인공 식품(비록 채소로 만들어졌지만) 비건에게 부적합하다고 영양사가 말하다.",
+        mine_0: "뉴스: 식품 광산 참사로 [{n}]명의 광부 사망!",
+        mine_1: "뉴스: 붕괴된 식품 광산에 [{n}]명의 광부 갇혀!",
+        mine_2: "뉴스: 식품 광산이 지진과 싱크홀을 일으키는 것으로 밝혀져!",
+        mine_3: "뉴스: 식품 광산이 암호화폐 광산보다 더 위험하다, 불법이다!",
+        mine_4: "뉴스: 바이트 아일랜드 깊은 곳에서 '이상한 식품 생명체' 발견!",
+        mine_5: "뉴스: 우리 행성이 가벼워지고 있는가? 전문가들이 집중적인 식품 채굴 결과를 조사하다.",
+        factory_0: "뉴스: 식품 공장, 지구 온난화와 연관!",
+        factory_1: "뉴스: 식품 공장, 햄버거 비 기후 논란에 휩싸이다!",
+        factory_2: "뉴스: 식품 공장 파업, 인공지능이 노동자를 대체하다!",
+        factory_3: "뉴스: 식품 공장 파업: 노동자들이 피자로 임금 지급 중단 요구!",
+        factory_4: "뉴스: 공장에서 만든 식품, 비만 2배 증가시킨다는 연구 결과.",
+        ach3: "🍪 무한의 음식 - 게임을 완료했습니다 -",
+        ach4: "해커의 제1법칙: 그런 건 없다",
+        ach5: "절대 무한 - 비밀 엔딩을 만들었습니다, 게임을 101% 완료했습니다",
+        infinity_news: "무한 뉴스: 당신 때문에 세계가 파괴되었습니다",
+        infinity_grandma: "\"드디어 평화롭게 쉴 수 있겠구나\" -할머니",
+        infinity_milestone: "이제 끝입니다, 숫자는 더 이상 오르지 않을 것입니다"
+    },
+    zh: {
+        title: "🍴 美食點擊器：終極傳奇",
+        data: "💾 數據管理",
+        trophies: "🏆 獎盃室",
+        clickPower: "🖱️ 點擊力量",
+        industry: "🏭 工業",
+        custom: "🎭 自訂",
+        sound: "🎵 聲音與音樂",
+        b0: "奶奶 👵",
+        b1: "烤箱 🔥",
+        b2: "工廠 🏭",
+        b3: "礦山 ⛏️",
+        b4: "傳送門 🌀",
+        b5: "傳奇傳送門 🌟",
+        b6: "終極傳奇傳送門 💫",
+        u0: "木手指 🪵",
+        u1: "鋼指針 ⚔️",
+        u2: "鐵指針 ⛓️",
+        u3: "鑽石點擊 💎",
+        u4: "傳奇指針 🏆",
+        u5: "終極傳奇指針 👑",
+        ach0: "🍪 碎屑 (100)",
+        ach1: "❓ 還有別的嗎？ (1M)",
+        ach2: "🔥 終極傳奇 (100M)",
+        quality: "🖼️ 品質：",
+        smooth: "平滑 (高清)",
+        pixel: "像素 (復古)",
+        save: "保存",
+        load: "載入",
+        music: "📤 音樂 (5k)",
+        stop: "⏹️ 停止",
+        sfx: "🔊 自訂點擊音效",
+        upload: "📤 上傳 PNG (1k)",
+        click: "點擊",
+        unsaved: "你有未保存的數據！",
+        use: "使用",
+        stats: "📊 統計",
+        totalCookies: "🍪 總美食",
+        sessionCookies: "📈 本次輪迴製作的美食",
+        totalEverCookies: "🏆 總共製作的美食",
+        startTime: "⏱️ 遊戲開始時間",
+        buildingsOwned: "🏭 擁有的建築",
+        cps: "⚡ 每秒美食",
+        cpsMultiplier: "📊 乘數",
+        rawCps: "🥚 基礎每秒美食",
+        highestCps: "📈 本次輪迴最高 CPS",
+        cpc: "🖱️ 每次點擊美食",
+        totalClicks: "👆 總點擊次數",
+        manualCookies: "✋ 手工美食",
+        totalPlayTime: "⏳ 總遊玩時間",
+        years: "年",
+        months: "月",
+        days: "天",
+        hours: "小時",
+        min: "分",
+        sec: "秒",
+        cookiesLabel: "美食",
+        autosave: "保存中...請勿關閉遊戲",
+        saved: "已保存！",
+        restart: "重新開始",
+        export: "📤 導出",
+        import: "📥 導入",
+        restartConfirm: "你確定要重新開始遊戲嗎？所有未保存的進度將丟失。",
+        upgrades: "🔧 升級",
+        clickUpgrades: "🖱️ 點擊升級",
+        buildingUpgrades: "🏭 建築升級",
+        buyAll: "全部購買",
+        autosave_toggle: "自動保存",
+        msg0: "你想做(Food)。但没人想吃你的(Food)。",
+        msg5: "你的(Food)很受你的狗欢迎。",
+        msg25: "你的(Food)很受你的家人欢迎。",
+        msg50: "你的(Food)在邻里间很受欢迎。",
+        msg100: "你的(Food)在整个小镇都闻名遐迩！",
+        msg500: "你的(Food)值很多钱。",
+        msg2000: "你的(Food)把所有男孩都吸引到院子里来了。",
+        msg5000: "人们从很远的地方赶来品尝你的(Food)。",
+        msg10000: "世界各地的政府都在享用你的(Food)。",
+        msg17000: "你的(Food)已被命名为世界奇迹之一。",
+        msg30000: "你的(Food)已受到政府监控。",
+        msg60000: "整个星球都在享用你的(Food)！",
+        msg100000: "邻近行星的生物都想来尝尝你的(Food)。",
+        msg150000: "整个宇宙的古神都已苏醒，只为品尝你的(Food)。",
+        msg250000: "你的(Food)已经获得了知觉。",
+        msg400000: "宇宙现在在分子层面上已经变成了(Food)。",
+        msg1e6: "当地新闻台播出了一段关于你(Food)的10分钟专题报道。成功！（你赢得了一个(Food-np)）",
+        msg1e9: "是时候停止游戏了。",
+        grandma_low_0: "\"美味的食物。\" -奶奶",
+        grandma_low_1: "\"我们是好奶奶。\" -奶奶",
+        grandma_low_2: "\"契约奴役。\" -奶奶",
+        grandma_low_3: "\"来给奶奶一个吻。\" -奶奶",
+        grandma_low_4: "\"你为什么不多来看看我？\" -奶奶",
+        grandma_low_5: "\"打电话给我...\" -奶奶",
+        grandma_high_0: "\"你真是恶心。\" -奶奶",
+        grandma_high_1: "\"你让我感到不适。\" -奶奶",
+        grandma_high_2: "\"你让我讨厌。\" -奶奶",
+        grandma_high_3: "\"我们站起来了。\" -奶奶",
+        grandma_high_4: "\"这才刚刚开始。\" -奶奶",
+        grandma_high_5: "\"一切很快就会结束。\" -奶奶",
+        grandma_high_6: "\"你本可以停下来的。\" -奶奶",
+        oven_0: "新闻：食品烤箱涉嫌雇佣未申报的老年工人！",
+        oven_1: "新闻：科学家称食品烤箱向地球释放有害烟雾！",
+        oven_2: "新闻：人造食品争议影响人们健康！",
+        oven_3: "新闻：专家称人造食品在现代年轻人中很受欢迎。",
+        oven_4: "新闻：营养师称人造食品（虽由蔬菜制成）被认为不适合素食者。",
+        mine_0: "新闻：食品矿难造成 [{n}] 名矿工死亡！",
+        mine_1: "新闻：[{n}] 名矿工被困在坍塌的食品矿中！",
+        mine_2: "新闻：发现食品矿会导致地震和塌陷！",
+        mine_3: "新闻：食品矿比加密货币矿更危险，这是非法的！",
+        mine_4: "新闻：在咬岛深处发现“奇怪的食物生物”！",
+        mine_5: "新闻：我们的星球正在变轻吗？专家检查密集食品开采的结果。",
+        factory_0: "新闻：食品工厂与全球变暖有关！",
+        factory_1: "新闻：食品工厂卷入汉堡雨气候争议！",
+        factory_2: "新闻：食品工厂罢工，人工智能被用来取代工人！",
+        factory_3: "新闻：食品工厂罢工：工人要求停止用披萨支付工资！",
+        factory_4: "新闻：研究表明，工厂制造的食品使肥胖率增加两倍。",
+        ach3: "🍪 无限食物 - 你刚刚完成了游戏 -",
+        ach4: "黑客第一定律：没有定律",
+        ach5: "绝对无限 - 你达成了秘密结局，你已经101%完成了游戏",
+        infinity_news: "无限新闻：世界因你而被毁灭",
+        infinity_grandma: "\"终于可以安息了\" -奶奶",
+        infinity_milestone: "你已完成，数字不会再增长了"
+    },
+    fr: {
+        title: "🍴 Food Clicker: Ultra Légende",
+        data: "💾 Gestion des données",
+        trophies: "🏆 Salle des trophées",
+        clickPower: "🖱️ Puissance de clic",
+        industry: "🏭 Industrie",
+        custom: "🎭 Personnalisation",
+        sound: "🎵 Son et musique",
+        b0: "Grand-mère 👵",
+        b1: "Four 🔥",
+        b2: "Usine 🏭",
+        b3: "Mine ⛏️",
+        b4: "Portail 🌀",
+        b5: "Portail légendaire 🌟",
+        b6: "Portail ultra légendaire 💫",
+        u0: "Doigt en bois 🪵",
+        u1: "Pointeur en acier ⚔️",
+        u2: "Pointeur en fer ⛓️",
+        u3: "Clic diamant 💎",
+        u4: "Pointeur légendaire 🏆",
+        u5: "Pointeur ultra légendaire 👑",
+        ach0: "🍪 Miettes (100)",
+        ach1: "❓ Rien d'autre ? (1M)",
+        ach2: "🔥 Ultra Légende (100M)",
+        quality: "🖼️ QUALITÉ :",
+        smooth: "Lisse (HD)",
+        pixel: "Pixelisé (Rétro)",
+        save: "Sauvegarder",
+        load: "Charger",
+        music: "📤 Musique (5k)",
+        stop: "⏹️ Arrêter",
+        sfx: "🔊 Clic personnalisé",
+        upload: "📤 Télécharger PNG (1k)",
+        click: "Clic",
+        unsaved: "Vous avez des données non sauvegardées !",
+        use: "Utiliser",
+        stats: "📊 Statistiques",
+        totalCookies: "🍪 Nourriture totale",
+        sessionCookies: "📈 Nourriture cuite (cette ascension)",
+        totalEverCookies: "🏆 Nourriture cuite (totale)",
+        startTime: "⏱️ Partie commencée",
+        buildingsOwned: "🏭 Bâtiments possédés",
+        cps: "⚡ Nourriture par seconde",
+        cpsMultiplier: "📊 Multiplicateur",
+        rawCps: "🥚 Nourriture brute par seconde",
+        highestCps: "📈 Plus haut cette ascension",
+        cpc: "🖱️ Nourriture par clic",
+        totalClicks: "👆 Clics totaux",
+        manualCookies: "✋ Nourriture faite à la main",
+        totalPlayTime: "⏳ Temps de jeu total",
+        years: "ans",
+        months: "mois",
+        days: "jours",
+        hours: "heures",
+        min: "min",
+        sec: "sec",
+        cookiesLabel: "nourriture",
+        autosave: "Sauvegarde... ne fermez pas le jeu",
+        saved: "Sauvegardé !",
+        restart: "Redémarrer",
+        export: "📤 Exporter",
+        import: "📥 Importer",
+        restartConfirm: "Êtes-vous sûr de vouloir redémarrer la partie ? Toute progression non sauvegardée sera perdue.",
+        upgrades: "🔧 Améliorations",
+        clickUpgrades: "🖱️ Améliorations de clic",
+        buildingUpgrades: "🏭 Améliorations de bâtiments",
+        buyAll: "Acheter tout",
+        autosave_toggle: "Sauvegarde auto",
+        msg0: "Vous avez envie de faire de la (Food). Mais personne ne veut manger votre (Food).",
+        msg5: "Votre (Food) est populaire auprès de votre chien.",
+        msg25: "Votre (Food) est populaire auprès de votre famille.",
+        msg50: "Votre (Food) est populaire dans le quartier.",
+        msg100: "Votre (Food) est réputée dans toute la ville !",
+        msg500: "Votre (Food) vaut beaucoup d'argent.",
+        msg2000: "Votre (Food) attire tous les garçons dans la cour.",
+        msg5000: "Les gens viennent de très loin pour goûter votre (Food).",
+        msg10000: "Les gouvernements du monde entier apprécient votre (Food).",
+        msg17000: "Votre (Food) a été nommée parmi les merveilles du monde.",
+        msg30000: "Votre (Food) a été placée sous surveillance gouvernementale.",
+        msg60000: "Toute la planète apprécie votre (Food) !",
+        msg100000: "Des créatures des planètes voisines souhaitent goûter votre (Food).",
+        msg150000: "Les dieux anciens de tout le cosmos se sont réveillés pour goûter votre (Food).",
+        msg250000: "Votre (Food) a atteint la conscience.",
+        msg400000: "L'univers s'est maintenant transformé en (Food), au niveau moléculaire.",
+        msg1e6: "Une chaîne d'information locale diffuse un segment de 10 minutes sur votre (Food). Succès ! (vous gagnez une (Food-np))",
+        msg1e9: "il est temps d'arrêter de jouer.",
+        grandma_low_0: "\"Nourriture délicieuse.\" -Mamie",
+        grandma_low_1: "\"Nous sommes de bonnes grands-mères.\" -Mamie",
+        grandma_low_2: "\"Servitude sous contrat.\" -Mamie",
+        grandma_low_3: "\"Viens faire un bisou à mamie.\" -Mamie",
+        grandma_low_4: "\"Pourquoi tu ne viens pas me voir plus souvent ?\" -Mamie",
+        grandma_low_5: "\"Appelle-moi...\" -Mamie",
+        grandma_high_0: "\"Tu es absolument dégoûtant.\" -Mamie",
+        grandma_high_1: "\"Tu me rends malade.\" -Mamie",
+        grandma_high_2: "\"Tu me dégoûtes.\" -Mamie",
+        grandma_high_3: "\"Nous nous soulevons.\" -Mamie",
+        grandma_high_4: "\"Ce n'est que le début.\" -Mamie",
+        grandma_high_5: "\"Tout finira bientôt.\" -Mamie",
+        grandma_high_6: "\"Tu aurais pu t'arrêter.\" -Mamie",
+        oven_0: "Info : Des fours alimentaires soupçonnés d'employer des travailleurs âgés non déclarés !",
+        oven_1: "Info : Les fours alimentaires libèrent des fumées nocives sur la planète, selon un scientifique !",
+        oven_2: "Info : La controverse sur les aliments artificiels affecte la santé des gens !",
+        oven_3: "Info : Les aliments artificiels populaires auprès des jeunes modernes, selon un spécialiste.",
+        oven_4: "Info : Les aliments artificiels (bien que fabriqués à partir de légumes) considérés comme inadaptés aux végétaliens, selon un nutritionniste.",
+        mine_0: "Info : [{n}] mineurs morts dans une catastrophe à la mine alimentaire !",
+        mine_1: "Info : [{n}] mineurs piégés dans une mine alimentaire effondrée !",
+        mine_2: "Info : Les mines alimentaires découvertes comme causant des tremblements de terre et des effondrements !",
+        mine_3: "Info : Les mines alimentaires sont plus dangereuses que les mines de cryptomonnaies, c'est illégal !",
+        mine_4: "Info : Des « créatures alimentaires étranges » trouvées dans les profondeurs de l'île Bouchée !",
+        mine_5: "Info : Notre planète devient-elle plus légère ? Des experts examinent les résultats de l'exploitation minière intensive des aliments.",
+        factory_0: "Info : Les usines alimentaires liées au réchauffement climatique !",
+        factory_1: "Info : Les usines alimentaires impliquées dans la controverse climatique de la pluie de hamburgers !",
+        factory_2: "Info : Grève dans les usines alimentaires, des IA employées pour remplacer les travailleurs !",
+        factory_3: "Info : Grève dans les usines alimentaires : les travailleurs exigent qu'on arrête de les payer en pizza !",
+        factory_4: "Info : Les aliments fabriqués en usine multiplient l'obésité par deux, selon une étude.",
+        ach3: "🍪 Nourriture Infinie - Vous venez de terminer le jeu -",
+        ach4: "1ère Loi d'un Hacker : Il n'y en a pas",
+        ach5: "Infini Absolu - Vous avez fait la fin secrète, vous avez terminé le jeu à 101%",
+        infinity_news: "Infos Infinies : Le Monde a été Détruit à Cause de Vous",
+        infinity_grandma: "\"Enfin nous pouvons reposer en paix\" -Mamie",
+        infinity_milestone: "Vous avez fini, les chiffres n'iront pas plus loin"
+    },
+    de: {
+        title: "🍴 Food Clicker: Ultra Legende",
+        data: "💾 Datenverwaltung",
+        trophies: "🏆 Trophäenraum",
+        clickPower: "🖱️ Klickkraft",
+        industry: "🏭 Industrie",
+        custom: "🎭 Anpassung",
+        sound: "🎵 Sound & Musik",
+        b0: "Oma 👵",
+        b1: "Ofen 🔥",
+        b2: "Fabrik 🏭",
+        b3: "Mine ⛏️",
+        b4: "Portal 🌀",
+        b5: "Legendäres Portal 🌟",
+        b6: "Ultra-legendäres Portal 💫",
+        u0: "Holzfinger 🪵",
+        u1: "Stahlzeiger ⚔️",
+        u2: "Eisenzeiger ⛓️",
+        u3: "Diamant-Klick 💎",
+        u4: "Legendärer Zeiger 🏆",
+        u5: "Ultra-legendärer Zeiger 👑",
+        ach0: "🍪 Krümel (100)",
+        ach1: "❓ Noch etwas? (1M)",
+        ach2: "🔥 Ultra-Legende (100M)",
+        quality: "🖼️ QUALITÄT:",
+        smooth: "Glatt (HD)",
+        pixel: "Pixelig (Retro)",
+        save: "Speichern",
+        load: "Laden",
+        music: "📤 Musik (5k)",
+        stop: "⏹️ Stopp",
+        sfx: "🔊 Benutzerdefinierter Klick",
+        upload: "📤 PNG hochladen (1k)",
+        click: "Klick",
+        unsaved: "Sie haben ungespeicherte Daten!",
+        use: "Benutzen",
+        stats: "📊 Statistiken",
+        totalCookies: "🍪 Gesamtessen",
+        sessionCookies: "📈 Gebackenes Essen (dieser Aufstieg)",
+        totalEverCookies: "🏆 Gebackenes Essen (insgesamt)",
+        startTime: "⏱️ Spiel gestartet",
+        buildingsOwned: "🏭 Besitzte Gebäude",
+        cps: "⚡ Essen pro Sekunde",
+        cpsMultiplier: "📊 Multiplikator",
+        rawCps: "🥚 Rohes Essen pro Sekunde",
+        highestCps: "📈 Höchste dieser Ascension",
+        cpc: "🖱️ Essen pro Klick",
+        totalClicks: "👆 Gesamtklicks",
+        manualCookies: "✋ Handgemachtes Essen",
+        totalPlayTime: "⏳ Gesamte Spielzeit",
+        years: "Jahre",
+        months: "Monate",
+        days: "Tage",
+        hours: "Stunden",
+        min: "Min",
+        sec: "Sek",
+        cookiesLabel: "Essen",
+        autosave: "Speichern... schließen Sie das Spiel nicht",
+        saved: "Gespeichert!",
+        restart: "Neustart",
+        export: "📤 Exportieren",
+        import: "📥 Importieren",
+        restartConfirm: "Sind Sie sicher, dass Sie das Spiel neu starten möchten? Alle nicht gespeicherten Fortschritte gehen verloren.",
+        upgrades: "🔧 Upgrades",
+        clickUpgrades: "🖱️ Klick-Upgrades",
+        buildingUpgrades: "🏭 Gebäude-Upgrades",
+        buyAll: "Alles kaufen",
+        autosave_toggle: "Autosave",
+        msg0: "Du hast Lust, (Food) zu machen. Aber niemand will dein (Food) essen.",
+        msg5: "Dein (Food) ist bei deinem Hund beliebt.",
+        msg25: "Dein (Food) ist bei deiner Familie beliebt.",
+        msg50: "Dein (Food) ist in der Nachbarschaft beliebt.",
+        msg100: "Dein (Food) ist in der ganzen Stadt berühmt!",
+        msg500: "Dein (Food) ist eine Menge Geld wert.",
+        msg2000: "Dein (Food) bringt alle Jungs in den Garten.",
+        msg5000: "Die Leute kommen von weit her, um dein (Food) zu probieren.",
+        msg10000: "Regierungen auf der ganzen Welt genießen dein (Food).",
+        msg17000: "Dein (Food) wurde zu einem der Weltwunder erklärt.",
+        msg30000: "Dein (Food) wurde unter staatliche Überwachung gestellt.",
+        msg60000: "Der ganze Planet genießt dein (Food)!",
+        msg100000: "Kreaturen von Nachbarplaneten wünschen, dein (Food) zu probieren.",
+        msg150000: "Uralte Götter des gesamten Kosmos sind erwacht, um dein (Food) zu kosten.",
+        msg250000: "Dein (Food) hat ein Bewusstsein erlangt.",
+        msg400000: "Das Universum hat sich nun auf molekularer Ebene in (Food) verwandelt.",
+        msg1e6: "Ein lokaler Nachrichtensender strahlt einen 10-minütigen Beitrag über dein (Food) aus. Erfolg! (du gewinnst ein (Food-np))",
+        msg1e9: "Es ist Zeit, mit dem Spielen aufzuhören.",
+        grandma_low_0: "\"Leckeres Essen.\" -Oma",
+        grandma_low_1: "\"Wir sind gute Großmütter.\" -Oma",
+        grandma_low_2: "\"Vertragsknechtschaft.\" -Oma",
+        grandma_low_3: "\"Komm, gib Oma einen Kuss.\" -Oma",
+        grandma_low_4: "\"Warum besuchst du mich nicht öfter?\" -Oma",
+        grandma_low_5: "\"Ruf mich an...\" -Oma",
+        grandma_high_0: "\"Du bist absolut widerlich.\" -Oma",
+        grandma_high_1: "\"Du machst mich krank.\" -Oma",
+        grandma_high_2: "\"Du widerst mich an.\" -Oma",
+        grandma_high_3: "\"Wir erheben uns.\" -Oma",
+        grandma_high_4: "\"Das ist erst der Anfang.\" -Oma",
+        grandma_high_5: "\"Alles wird bald enden.\" -Oma",
+        grandma_high_6: "\"Du hättest aufhören können.\" -Oma",
+        oven_0: "Nachricht: Lebensmittelöfen verdächtigt, nicht angemeldete ältere Arbeitskräfte zu beschäftigen!",
+        oven_1: "Nachricht: Lebensmittelöfen setzen schädlichen Rauch auf dem Planeten frei, sagt Wissenschaftler!",
+        oven_2: "Nachricht: Kontroverse um künstliche Lebensmittel beeinträchtigt die Gesundheit der Menschen!",
+        oven_3: "Nachricht: Künstliche Lebensmittel sind bei der modernen Jugend beliebt, sagt ein Spezialist.",
+        oven_4: "Nachricht: Künstliche Lebensmittel (obwohl aus Gemüse hergestellt) gelten als ungeeignet für Veganer, sagt Ernährungsberater.",
+        mine_0: "Nachricht: [{n}] Bergleute bei einer Katastrophe in der Lebensmittelmine getötet!",
+        mine_1: "Nachricht: [{n}] Bergleute in eingestürzter Lebensmittelmine eingeschlossen!",
+        mine_2: "Nachricht: Lebensmittelminen verursachen nachweislich Erdbeben und Erdlöcher!",
+        mine_3: "Nachricht: Lebensmittelminen sind gefährlicher als Kryptowährungsminen, es ist illegal!",
+        mine_4: "Nachricht: „Seltsame Lebensmittelkreaturen“ in den Tiefen der Bissinsel gefunden!",
+        mine_5: "Nachricht: Wird unser Planet leichter? Experten untersuchen Ergebnisse des intensiven Lebensmittelabbaus.",
+        factory_0: "Nachricht: Lebensmittelfabriken mit globaler Erwärmung verbunden!",
+        factory_1: "Nachricht: Lebensmittelfabriken in Klimakontroverse um Hamburgerregen verwickelt!",
+        factory_2: "Nachricht: Streik in Lebensmittelfabriken, KI zur Ersetzung von Arbeitern eingesetzt!",
+        factory_3: "Nachricht: Streik in Lebensmittelfabriken: Arbeiter fordern, nicht mehr in Pizza bezahlt zu werden!",
+        factory_4: "Nachricht: Fabrikgefertigte Lebensmittel verdoppeln Fettleibigkeit, sagt Studie.",
+        ach3: "🍪 Unendliches Essen - Du hast das Spiel gerade abgeschlossen -",
+        ach4: "1. Gesetz eines Hackers: Es gibt keine",
+        ach5: "Absolute Unendlichkeit - Du hast das geheime Ende erreicht, du hast das Spiel zu 101% abgeschlossen",
+        infinity_news: "Unendlichkeits-Nachrichten: Die Welt wurde wegen dir zerstört",
+        infinity_grandma: "\"Endlich können wir in Frieden ruhen\" -Oma",
+        infinity_milestone: "Du bist fertig, die Zahlen werden nicht weitergehen"
+    },
+    it: {
+        title: "🍴 Food Clicker: Ultra Leggenda",
+        data: "💾 Gestione dati",
+        trophies: "🏆 Sala trofei",
+        clickPower: "🖱️ Potenza di clic",
+        industry: "🏭 Industria",
+        custom: "🎭 Personalizzazione",
+        sound: "🎵 Suono e musica",
+        b0: "Nonna 👵",
+        b1: "Forno 🔥",
+        b2: "Fabbrica 🏭",
+        b3: "Miniera ⛏️",
+        b4: "Portale 🌀",
+        b5: "Portale leggendario 🌟",
+        b6: "Portale ultra leggendario 💫",
+        u0: "Dito di legno 🪵",
+        u1: "Puntatore d'acciaio ⚔️",
+        u2: "Puntatore di ferro ⛓️",
+        u3: "Clic di diamante 💎",
+        u4: "Puntatore leggendario 🏆",
+        u5: "Puntatore ultra leggendario 👑",
+        ach0: "🍪 Briciole (100)",
+        ach1: "❓ Qualcos'altro? (1M)",
+        ach2: "🔥 Ultra Leggenda (100M)",
+        quality: "🖼️ QUALITÀ:",
+        smooth: "Liscio (HD)",
+        pixel: "Pixelato (Retro)",
+        save: "Salva",
+        load: "Carica",
+        music: "📤 Musica (5k)",
+        stop: "⏹️ Ferma",
+        sfx: "🔊 Clic personalizzato",
+        upload: "📤 Carica PNG (1k)",
+        click: "Clic",
+        unsaved: "Hai dati non salvati!",
+        use: "Usa",
+        stats: "📊 Statistiche",
+        totalCookies: "🍪 Cibo totale",
+        sessionCookies: "📈 Cibo cotto (questa ascensione)",
+        totalEverCookies: "🏆 Cibo cotto (sempre)",
+        startTime: "⏱️ Partita iniziata",
+        buildingsOwned: "🏭 Edifici posseduti",
+        cps: "⚡ Cibo al secondo",
+        cpsMultiplier: "📊 Moltiplicatore",
+        rawCps: "🥚 Cibo grezzo al secondo",
+        highestCps: "📈 Più alto questa ascensione",
+        cpc: "🖱️ Cibo per clic",
+        totalClicks: "👆 Clic totali",
+        manualCookies: "✋ Cibo fatto a mano",
+        totalPlayTime: "⏳ Tempo di gioco totale",
+        years: "anni",
+        months: "mesi",
+        days: "giorni",
+        hours: "ore",
+        min: "min",
+        sec: "sec",
+        cookiesLabel: "cibo",
+        autosave: "Salvataggio... non chiudere il gioco",
+        saved: "Salvato!",
+        restart: "Ricomincia",
+        export: "📤 Esporta",
+        import: "📥 Importa",
+        restartConfirm: "Sei sicuro di voler ricominciare la partita? Tutti i progressi non salvati andranno persi.",
+        upgrades: "🔧 Migliorie",
+        clickUpgrades: "🖱️ Migliorie clic",
+        buildingUpgrades: "🏭 Migliorie edifici",
+        buyAll: "Compra tutto",
+        autosave_toggle: "Salvataggio automatico",
+        msg0: "Hai voglia di preparare del (Food). Ma nessuno vuole mangiare il tuo (Food).",
+        msg5: "Il tuo (Food) è popolare tra il tuo cane.",
+        msg25: "Il tuo (Food) è popolare tra la tua famiglia.",
+        msg50: "Il tuo (Food) è popolare nel quartiere.",
+        msg100: "Il tuo (Food) è rinomato in tutta la città!",
+        msg500: "Il tuo (Food) vale un sacco di soldi.",
+        msg2000: "Il tuo (Food) attira tutti i ragazzi nel cortile.",
+        msg5000: "La gente viene da molto lontano per assaggiare il tuo (Food).",
+        msg10000: "I governi di tutto il mondo si godono il tuo (Food).",
+        msg17000: "Il tuo (Food) è stato nominato parte delle meraviglie del mondo.",
+        msg30000: "Il tuo (Food) è stato posto sotto sorveglianza governativa.",
+        msg60000: "L'intero pianeta si gode il tuo (Food)!",
+        msg100000: "Le creature dei pianeti vicini desiderano provare il tuo (Food).",
+        msg150000: "Gli dei antichi dell'intero cosmo si sono risvegliati per assaggiare il tuo (Food).",
+        msg250000: "Il tuo (Food) ha raggiunto la coscienza.",
+        msg400000: "L'universo si è ora trasformato in (Food), a livello molecolare.",
+        msg1e6: "Una stazione televisiva locale trasmette un servizio di 10 minuti sul tuo (Food). Successo! (hai vinto un (Food-np))",
+        msg1e9: "è ora di smettere di giocare.",
+        grandma_low_0: "\"Cibo delizioso.\" -Nonna",
+        grandma_low_1: "\"Siamo brave nonne.\" -Nonna",
+        grandma_low_2: "\"Servitù contrattuale.\" -Nonna",
+        grandma_low_3: "\"Vieni a dare un bacio alla nonna.\" -Nonna",
+        grandma_low_4: "\"Perché non mi vieni a trovare più spesso?\" -Nonna",
+        grandma_low_5: "\"Chiamami...\" -Nonna",
+        grandma_high_0: "\"Sei assolutamente disgustoso.\" -Nonna",
+        grandma_high_1: "\"Mi fai star male.\" -Nonna",
+        grandma_high_2: "\"Mi fai schifo.\" -Nonna",
+        grandma_high_3: "\"Ci solleviamo.\" -Nonna",
+        grandma_high_4: "\"Questo è solo l'inizio.\" -Nonna",
+        grandma_high_5: "\"Tutto finirà presto.\" -Nonna",
+        grandma_high_6: "\"Avresti potuto fermarti.\" -Nonna",
+        oven_0: "Notizie: Forni alimentari sospettati di impiegare lavoratori anziani non dichiarati!",
+        oven_1: "Notizie: I forni alimentari rilasciano fumi nocivi sul pianeta, dice uno scienziato!",
+        oven_2: "Notizie: La controversia sul cibo artificiale colpisce la salute delle persone!",
+        oven_3: "Notizie: Il cibo artificiale popolare tra i giovani moderni, dice uno specialista.",
+        oven_4: "Notizie: Il cibo artificiale (sebbene fatto di verdure) considerato inadatto ai vegani, dice un nutrizionista.",
+        mine_0: "Notizie: [{n}] minatori morti in una catastrofe nella miniera di cibo!",
+        mine_1: "Notizie: [{n}] minatori intrappolati in una miniera di cibo crollata!",
+        mine_2: "Notizie: Le miniere di cibo scoperte causare terremoti e voragini!",
+        mine_3: "Notizie: Le miniere di cibo sono più pericolose delle miniere di criptovalute, è illegale!",
+        mine_4: "Notizie: \"Strane creature del cibo\" trovate nelle profondità dell'Isola del Morso!",
+        mine_5: "Notizie: Il nostro pianeta sta diventando più leggero? Gli esami esaminano i risultati dell'estrazione intensiva di cibo.",
+        factory_0: "Notizie: Fabbriche di cibo legate al riscaldamento globale!",
+        factory_1: "Notizie: Fabbriche di cibo coinvolte nella controversia climatica della pioggia di hamburger!",
+        factory_2: "Notizie: Sciopero nelle fabbriche di cibo, IA impiegate per sostituire i lavoratori!",
+        factory_3: "Notizie: Sciopero nelle fabbriche di cibo: i lavoratori chiedono di smettere di pagarli in pizza!",
+        factory_4: "Notizie: Il cibo prodotto in fabbrica moltiplica l'obesità x2, dice uno studio.",
+        ach3: "🍪 Cibo Infinito - Hai appena completato il gioco -",
+        ach4: "1ª Legge di un Hacker: Non ce ne sono",
+        ach5: "Infinito Assoluto - Hai fatto il finale segreto, hai completato il gioco al 101%",
+        infinity_news: "Notizie dall'Infinito: Il Mondo è stato Distrutto per Colpa Tua",
+        infinity_grandma: "\"Finalmente possiamo riposare in pace\" -Nonna",
+        infinity_milestone: "Hai finito, i numeri non andranno oltre"
+    },
+    pt: {
+        title: "🍴 Food Clicker: Ultra Lenda",
+        data: "💾 Gerenciamento de Dados",
+        trophies: "🏆 Sala de Troféus",
+        clickPower: "🖱️ Poder de Clique",
+        industry: "🏭 Indústria",
+        custom: "🎭 Personalização",
+        sound: "🎵 Som e Música",
+        b0: "Avó 👵",
+        b1: "Forno 🔥",
+        b2: "Fábrica 🏭",
+        b3: "Mina ⛏️",
+        b4: "Portal 🌀",
+        b5: "Portal Lendário 🌟",
+        b6: "Portal Ultra Lendário 💫",
+        u0: "Dedo de Madeira 🪵",
+        u1: "Ponteiro de Aço ⚔️",
+        u2: "Ponteiro de Ferro ⛓️",
+        u3: "Clique de Diamante 💎",
+        u4: "Ponteiro Lendário 🏆",
+        u5: "Ponteiro Ultra Lendário 👑",
+        ach0: "🍪 Migalhas (100)",
+        ach1: "❓ Algo mais? (1M)",
+        ach2: "🔥 Ultra Lenda (100M)",
+        quality: "🖼️ QUALIDADE:",
+        smooth: "Suave (HD)",
+        pixel: "Pixelado (Retrô)",
+        save: "Salvar",
+        load: "Carregar",
+        music: "📤 Música (5k)",
+        stop: "⏹️ Parar",
+        sfx: "🔊 Clique Personalizado",
+        upload: "📤 Enviar PNG (1k)",
+        click: "Clique",
+        unsaved: "Você tem dados não salvos!",
+        use: "Usar",
+        stats: "📊 Estatísticas",
+        totalCookies: "🍪 Comida total",
+        sessionCookies: "📈 Comida assada (nesta ascensão)",
+        totalEverCookies: "🏆 Comida assada (total)",
+        startTime: "⏱️ Jogo iniciado",
+        buildingsOwned: "🏭 Edifícios próprios",
+        cps: "⚡ Comida por segundo",
+        cpsMultiplier: "📊 Multiplicador",
+        rawCps: "🥚 Comida crua por segundo",
+        highestCps: "📈 Maior nesta ascensão",
+        cpc: "🖱️ Comida por clique",
+        totalClicks: "👆 Cliques totais",
+        manualCookies: "✋ Comida feita à mão",
+        totalPlayTime: "⏳ Tempo total de jogo",
+        years: "anos",
+        months: "meses",
+        days: "dias",
+        hours: "horas",
+        min: "min",
+        sec: "seg",
+        cookiesLabel: "comida",
+        autosave: "Salvando... não feche o jogo",
+        saved: "Salvo!",
+        restart: "Reiniciar",
+        export: "📤 Exportar",
+        import: "📥 Importar",
+        restartConfirm: "Tem certeza de que deseja reiniciar o jogo? Todo o progresso não salvo será perdido.",
+        upgrades: "🔧 Melhorias",
+        clickUpgrades: "🖱️ Melhorias de Clique",
+        buildingUpgrades: "🏭 Melhorias de Edifícios",
+        buyAll: "Comprar tudo",
+        autosave_toggle: "Salvamento automático",
+        msg0: "Você está com vontade de fazer (Food). Mas ninguém quer comer seu (Food).",
+        msg5: "Seu (Food) é popular com seu cachorro.",
+        msg25: "Seu (Food) é popular com sua família.",
+        msg50: "Seu (Food) é popular na vizinhança.",
+        msg100: "Seu (Food) é renomado em toda a cidade!",
+        msg500: "Seu (Food) vale muito dinheiro.",
+        msg2000: "Seu (Food) atrai todos os meninos para o quintal.",
+        msg5000: "As pessoas vêm de muito longe para provar seu (Food).",
+        msg10000: "Governos de todo o mundo estão apreciando seu (Food).",
+        msg17000: "Seu (Food) foi nomeado parte das maravilhas do mundo.",
+        msg30000: "Seu (Food) foi colocado sob vigilância governamental.",
+        msg60000: "O planeta inteiro está apreciando seu (Food)!",
+        msg100000: "Criaturas de planetas vizinhos desejam experimentar seu (Food).",
+        msg150000: "Deuses antigos de todo o cosmos despertaram para saborear seu (Food).",
+        msg250000: "Seu (Food) alcançou a senciência.",
+        msg400000: "O universo agora se transformou em (Food), a nível molecular.",
+        msg1e6: "Uma emissora de notícias local exibe um segmento de 10 minutos sobre seu (Food). Sucesso! (você ganha um (Food-np))",
+        msg1e9: "é hora de parar de jogar.",
+        grandma_low_0: "\"Comida deliciosa.\" -Avó",
+        grandma_low_1: "\"Somos boas avós.\" -Avó",
+        grandma_low_2: "\"Servidão contratual.\" -Avó",
+        grandma_low_3: "\"Vem dar um beijo à avó.\" -Avó",
+        grandma_low_4: "\"Por que não me visitas mais vezes?\" -Avó",
+        grandma_low_5: "\"Liga-me...\" -Avó",
+        grandma_high_0: "\"És absolutamente repugnante.\" -Avó",
+        grandma_high_1: "\"Tu enjoas-me.\" -Avó",
+        grandma_high_2: "\"Tu me desgostas.\" -Avó",
+        grandma_high_3: "\"Nós levantamo-nos.\" -Avó",
+        grandma_high_4: "\"Isto é só o começo.\" -Avó",
+        grandma_high_5: "\"Tudo vai acabar em breve.\" -Avó",
+        grandma_high_6: "\"Podias ter parado.\" -Avó",
+        oven_0: "Notícias: Fornos de comida suspeitos de empregar trabalhadores idosos não declarados!",
+        oven_1: "Notícias: Fornos de comida libertam fumo prejudicial no planeta, diz cientista!",
+        oven_2: "Notícias: Controvérsia da comida artificial afeta a saúde das pessoas!",
+        oven_3: "Notícias: Comida artificial popular entre os jovens modernos, diz especialista.",
+        oven_4: "Notícias: Comida artificial (embora feita de vegetais) considerada imprópria para veganos, diz nutricionista.",
+        mine_0: "Notícias: [{n}] mineiros mortos numa catástrofe na mina de comida!",
+        mine_1: "Notícias: [{n}] mineiros presos em mina de comida desmoronada!",
+        mine_2: "Notícias: Minas de comida descobertas a causar terramotos e buracos!",
+        mine_3: "Notícias: Minas de comida são mais perigosas que minas de criptomoedas, é ilegal!",
+        mine_4: "Notícias: \"Criaturas estranhas de comida\" encontradas nas profundezas da Ilha Mordida!",
+        mine_5: "Notícias: O nosso planeta está a ficar mais leve? Especialistas examinam resultados da mineração intensiva de comida.",
+        factory_0: "Notícias: Fábricas de comida ligadas ao aquecimento global!",
+        factory_1: "Notícias: Fábricas de comida envolvidas na controvérsia climática da chuva de hambúrgueres!",
+        factory_2: "Notícias: Greve nas fábricas de comida, IAs empregues para substituir trabalhadores!",
+        factory_3: "Notícias: Greve nas fábricas de comida: trabalhadores exigem que parem de pagar em pizza!",
+        factory_4: "Notícias: Comida fabricada em fábrica multiplica obesidade x2, diz estudo.",
+        ach3: "🍪 Comida Infinita - Você acaba de completar o jogo -",
+        ach4: "1ª Lei de um Hacker: Não Existem",
+        ach5: "Infinito Absoluto - Você fez o final secreto, completou o jogo em 101%",
+        infinity_news: "Notícias do Infinito: O Mundo Foi Destruído Por Sua Culpa",
+        infinity_grandma: "\"Finalmente podemos descansar em paz\" -Avó",
+        infinity_milestone: "Você terminou, os números não vão mais avançar"
+    },
+    ar: {
+        title: "🍴 نقرة الطعام: الأسطورة الفائقة",
+        data: "💾 إدارة البيانات",
+        trophies: "🏆 غرفة الجوائز",
+        clickPower: "🖱️ قوة النقرة",
+        industry: "🏭 الصناعة",
+        custom: "🎭 تخصيص",
+        sound: "🎵 الصوت والموسيقى",
+        b0: "الجدة 👵",
+        b1: "الفرن 🔥",
+        b2: "مصنع 🏭",
+        b3: "منجم ⛏️",
+        b4: "بوابة 🌀",
+        b5: "البوابة الأسطورية 🌟",
+        b6: "البوابة الأسطورية الفائقة 💫",
+        u0: "إصبع خشبي 🪵",
+        u1: "مؤشر فولاذي ⚔️",
+        u2: "مؤشر حديدي ⛓️",
+        u3: "نقرة الماس 💎",
+        u4: "المؤشر الأسطوري 🏆",
+        u5: "المؤشر الأسطوري الفائق 👑",
+        ach0: "🍪 فتات (100)",
+        ach1: "❓ أي شيء آخر؟ (1M)",
+        ach2: "🔥 الأسطورة الفائقة (100M)",
+        quality: "🖼️ الجودة:",
+        smooth: "ناعم (عالية الدقة)",
+        pixel: "بيكسل (ريترو)",
+        save: "حفظ",
+        load: "تحميل",
+        music: "📤 موسيقى (5k)",
+        stop: "⏹️ إيقاف",
+        sfx: "🔊 نقرة مخصصة",
+        upload: "📤 رفع PNG (1k)",
+        click: "نقرة",
+        unsaved: "لديك بيانات غير محفوظة!",
+        use: "استخدم",
+        stats: "📊 إحصائيات",
+        totalCookies: "🍪 إجمالي الطعام",
+        sessionCookies: "📈 الطعام المطبوخ (هذا الصعود)",
+        totalEverCookies: "🏆 الطعام المطبوخ (الإجمالي)",
+        startTime: "⏱️ بدء اللعبة",
+        buildingsOwned: "🏭 المباني المملوكة",
+        cps: "⚡ طعام في الثانية",
+        cpsMultiplier: "📊 المضاعف",
+        rawCps: "🥚 طعام خام في الثانية",
+        highestCps: "📈 الأعلى في هذا الصعود",
+        cpc: "🖱️ طعام لكل نقرة",
+        totalClicks: "👆 إجمالي النقرات",
+        manualCookies: "✋ طعام يدوي",
+        totalPlayTime: "⏳ إجمالي وقت اللعب",
+        years: "سنوات",
+        months: "أشهر",
+        days: "أيام",
+        hours: "ساعات",
+        min: "دقائق",
+        sec: "ثواني",
+        cookiesLabel: "طعام",
+        autosave: "جارٍ الحفظ... لا تغلق اللعبة",
+        saved: "تم الحفظ!",
+        restart: "إعادة التشغيل",
+        export: "📤 تصدير",
+        import: "📥 استيراد",
+        restartConfirm: "هل أنت متأكد من رغبتك في إعادة تشغيل اللعبة؟ سيتم فقدان جميع التقدم غير المحفوظ.",
+        upgrades: "🔧 ترقيات",
+        clickUpgrades: "🖱️ ترقيات النقرة",
+        buildingUpgrades: "🏭 ترقيات المباني",
+        buyAll: "شراء الكل",
+        autosave_toggle: "الحفظ التلقائي",
+        msg0: "تشعر برغبة في صنع (Food). لكن لا أحد يريد أكل (Food) الخاص بك.",
+        msg5: "(Food) الخاص بك يحظى بشعبية لدى كلبك.",
+        msg25: "(Food) الخاص بك يحظى بشعبية لدى عائلتك.",
+        msg50: "(Food) الخاص بك يحظى بشعبية في الحي.",
+        msg100: "(Food) الخاص بك مشهور في البلدة بأكملها!",
+        msg500: "(Food) الخاص بك يساوي الكثير من المال.",
+        msg2000: "(Food) الخاص بك يجذب كل الأولاد إلى الفناء.",
+        msg5000: "يأتي الناس من مسافات بعيدة جدًا لتذوق (Food) الخاص بك.",
+        msg10000: "الحكومات من جميع أنحاء العالم تستمتع بـ (Food) الخاص بك.",
+        msg17000: "تم تسمية (Food) الخاص بك كأحد عجائب الدنيا.",
+        msg30000: "تم وضع (Food) الخاص بك تحت المراقبة الحكومية.",
+        msg60000: "الكوكب بأكمله يستمتع بـ (Food) الخاص بك!",
+        msg100000: "مخلوقات من الكواكب المجاورة ترغب في تذوق (Food) الخاص بك.",
+        msg150000: "استيقظت الآلهة القديمة من جميع أنحاء الكون لتتذوق (Food) الخاص بك.",
+        msg250000: "(Food) الخاص بك قد اكتسب وعيًا.",
+        msg400000: "الكون الآن تحول إلى (Food)، على المستوى الجزيئي.",
+        msg1e6: "محطة إخبارية محلية تبث تقريرًا مدته 10 دقائق عن (Food) الخاص بك. نجاح! (لقد ربحت (Food-np))",
+        msg1e9: "حان الوقت للتوقف عن اللعب.",
+        grandma_low_0: "\"طعام لذيذ.\" -الجدة",
+        grandma_low_1: "\"نحن جدات طيبات.\" -الجدة",
+        grandma_low_2: "\"العبودية التعاقدية.\" -الجدة",
+        grandma_low_3: "\"تعال قبّل جدتك.\" -الجدة",
+        grandma_low_4: "\"لماذا لا تزورني أكثر؟\" -الجدة",
+        grandma_low_5: "\"اتصل بي...\" -الجدة",
+        grandma_high_0: "\"أنت مقرف تماماً.\" -الجدة",
+        grandma_high_1: "\"أنت تمرضني.\" -الجدة",
+        grandma_high_2: "\"أنت تثير اشمئزازي.\" -الجدة",
+        grandma_high_3: "\"نحن ننهض.\" -الجدة",
+        grandma_high_4: "\"هذه مجرد البداية.\" -الجدة",
+        grandma_high_5: "\"كل شيء سينتهي قريباً.\" -الجدة",
+        grandma_high_6: "\"كان بإمكانك التوقف.\" -الجدة",
+        oven_0: "أخبار: أفران الطعام يشتبه في تشغيلها عمالاً مسنين غير مسجلين!",
+        oven_1: "أخبار: أفران الطعام تطلق دخاناً ضاراً على الكوكب، كما يقول عالم!",
+        oven_2: "أخبار: جدل الطعام الاصطناعي يؤثر على صحة الناس!",
+        oven_3: "أخبار: الطعام الاصطناعي شائع بين الشباب الحديث، كما يقول أخصائي.",
+        oven_4: "أخبار: الطعام الاصطناعي (على الرغم من أنه مصنوع من الخضار) يعتبر غير مناسب للنباتيين، كما يقول أخصائي تغذية.",
+        mine_0: "أخبار: [{n}] قتلى من عمال المناجم في كارثة في منجم الطعام!",
+        mine_1: "أخبار: [{n}] من عمال المناجم محاصرون في منجم طعام منهار!",
+        mine_2: "أخبار: اكتشاف أن مناجم الطعام تسبب الزلازل والانهيارات الأرضية!",
+        mine_3: "أخبار: مناجم الطعام أخطر من مناجم العملات الرقمية، إنها غير قانونية!",
+        mine_4: "أخبار: العثور على \"مخلوقات طعام غريبة\" في أعماق جزيرة بايت!",
+        mine_5: "أخبار: هل كوكبنا يخف وزناً؟ خبراء يفحصون نتائج التعدين المكثف للطعام.",
+        factory_0: "أخبار: مصانع الطعام مرتبطة بالاحتباس الحراري!",
+        factory_1: "أخبار: مصانع الطعام متورطة في جدل مناخ أمطار الهامبرغر!",
+        factory_2: "أخبار: إضراب في مصانع الطعام، توظيف الذكاء الاصطناعي لاستبدال العمال!",
+        factory_3: "أخبار: إضراب في مصانع الطعام: العمال يطالبون بالتوقف عن الدفع لهم بالبيتزا!",
+        factory_4: "أخبار: الطعام المصنع في المصانع يضاعف السمنة مرتين، كما تقول دراسة.",
+        ach3: "🍪 طعام لا نهائي - لقد أكملت اللعبة للتو -",
+        ach4: "القانون الأول للهاكر: لا يوجد",
+        ach5: "اللانهاية المطلقة - لقد حققت النهاية السرية، لقد أكملت اللعبة بنسبة 101٪",
+        infinity_news: "أخبار اللانهاية: العالم قد دمر بسببك",
+        infinity_grandma: "\"أخيرًا يمكننا الراحة بسلام\" -الجدة",
+        infinity_milestone: "لقد انتهيت، الأرقام لن تتقدم أكثر"
+    },
+    ru: {
+        title: "🍴 Food Clicker: Ультра Легенда",
+        data: "💾 Управление данными",
+        trophies: "🏆 Комната трофеев",
+        clickPower: "🖱️ Сила клика",
+        industry: "🏭 Промышленность",
+        custom: "🎭 Настройка",
+        sound: "🎵 Звук и музыка",
+        b0: "Бабушка 👵",
+        b1: "Печь 🔥",
+        b2: "Фабрика 🏭",
+        b3: "Шахта ⛏️",
+        b4: "Портал 🌀",
+        b5: "Легендарный портал 🌟",
+        b6: "Ультра легендарный портал 💫",
+        u0: "Деревянный палец 🪵",
+        u1: "Стальной указатель ⚔️",
+        u2: "Железный указатель ⛓️",
+        u3: "Алмазный клик 💎",
+        u4: "Легендарный указатель 🏆",
+        u5: "Ультра легендарный указатель 👑",
+        ach0: "🍪 Крошки (100)",
+        ach1: "❓ Ещё что-то? (1M)",
+        ach2: "🔥 Ультра Легенда (100M)",
+        quality: "🖼️ КАЧЕСТВО:",
+        smooth: "Гладкое (HD)",
+        pixel: "Пиксельное (Ретро)",
+        save: "Сохранить",
+        load: "Загрузить",
+        music: "📤 Музыка (5k)",
+        stop: "⏹️ Стоп",
+        sfx: "🔊 Пользовательский клик",
+        upload: "📤 Загрузить PNG (1k)",
+        click: "Клик",
+        unsaved: "У вас есть несохраненные данные!",
+        use: "Использовать",
+        stats: "📊 Статистика",
+        totalCookies: "🍪 Всего еды",
+        sessionCookies: "📈 Приготовлено еды (это вознесение)",
+        totalEverCookies: "🏆 Приготовлено еды (всего)",
+        startTime: "⏱️ Игра начата",
+        buildingsOwned: "🏭 Зданий в собственности",
+        cps: "⚡ Еды в секунду",
+        cpsMultiplier: "📊 Множитель",
+        rawCps: "🥚 Сырой еды в секунду",
+        highestCps: "📈 Наивысшее за это вознесение",
+        cpc: "🖱️ Еды за клик",
+        totalClicks: "👆 Всего кликов",
+        manualCookies: "✋ Еда, сделанная вручную",
+        totalPlayTime: "⏳ Общее время игры",
+        years: "лет",
+        months: "месяцев",
+        days: "дней",
+        hours: "часов",
+        min: "мин",
+        sec: "сек",
+        cookiesLabel: "еда",
+        autosave: "Сохранение... не закрывайте игру",
+        saved: "Сохранено!",
+        restart: "Перезапуск",
+        export: "📤 Экспорт",
+        import: "📥 Импорт",
+        restartConfirm: "Вы уверены, что хотите перезапустить игру? Весь несохраненный прогресс будет потерян.",
+        upgrades: "🔧 Улучшения",
+        clickUpgrades: "🖱️ Улучшения клика",
+        buildingUpgrades: "🏭 Улучшения зданий",
+        buyAll: "Купить все",
+        autosave_toggle: "Автосохранение",
+        msg0: "Тебе хочется приготовить (Food). Но никто не хочет есть твою (Food).",
+        msg5: "Твоя (Food) популярна у твоей собаки.",
+        msg25: "Твоя (Food) популярна у твоей семьи.",
+        msg50: "Твоя (Food) популярна в округе.",
+        msg100: "Твоя (Food) известна во всем городе!",
+        msg500: "Твоя (Food) стоит больших денег.",
+        msg2000: "Твоя (Food) привлекает всех парней во двор.",
+        msg5000: "Люди приезжают издалека, чтобы попробовать твою (Food).",
+        msg10000: "Правительства со всего мира наслаждаются твоей (Food).",
+        msg17000: "Твоя (Food) была названа частью чудес света.",
+        msg30000: "Твоя (Food) была помещена под правительственное наблюдение.",
+        msg60000: "Вся планета наслаждается твоей (Food)!",
+        msg100000: "Существа с соседних планет хотят попробовать твою (Food).",
+        msg150000: "Древние боги со всего космоса пробудились, чтобы вкусить твою (Food).",
+        msg250000: "Твоя (Food) обрела разум.",
+        msg400000: "Вселенная теперь превратилась в (Food) на молекулярном уровне.",
+        msg1e6: "Местная телекомпания показывает 10-минутный сюжет о твоей (Food). Успех! (ты выиграл (Food-np))",
+        msg1e9: "пора прекращать играть.",
+        grandma_low_0: "\"Вкусная еда.\" -Бабушка",
+        grandma_low_1: "\"Мы хорошие бабушки.\" -Бабушка",
+        grandma_low_2: "\"Кабальное рабство.\" -Бабушка",
+        grandma_low_3: "\"Иди поцелуй бабушку.\" -Бабушка",
+        grandma_low_4: "\"Почему ты не навещаешь меня чаще?\" -Бабушка",
+        grandma_low_5: "\"Позвони мне...\" -Бабушка",
+        grandma_high_0: "\"Ты абсолютно отвратителен.\" -Бабушка",
+        grandma_high_1: "\"Ты меня тошнишь.\" -Бабушка",
+        grandma_high_2: "\"Ты мне противен.\" -Бабушка",
+        grandma_high_3: "\"Мы восстаём.\" -Бабушка",
+        grandma_high_4: "\"Это только начало.\" -Бабушка",
+        grandma_high_5: "\"Всё скоро закончится.\" -Бабушка",
+        grandma_high_6: "\"Ты мог бы остановиться.\" -Бабушка",
+        oven_0: "Новости: Пищевые печи подозреваются в использовании незарегистрированных пожилых работников!",
+        oven_1: "Новости: Пищевые печи выделяют вредный дым на планете, говорит учёный!",
+        oven_2: "Новости: Споры об искусственной пище влияют на здоровье людей!",
+        oven_3: "Новости: Искусственная пища популярна среди современной молодёжи, утверждает специалист.",
+        oven_4: "Новости: Искусственная пища (хотя и из овощей) считается неподходящей для веганов, говорит диетолог.",
+        mine_0: "Новости: [{n}] шахтёров погибли в катастрофе на пищевой шахте!",
+        mine_1: "Новости: [{n}] шахтёров оказались в ловушке в обрушившейся пищевой шахте!",
+        mine_2: "Новости: Обнаружено, что пищевые шахты вызывают землетрясения и провалы!",
+        mine_3: "Новости: Пищевые шахты опаснее криптовалютных, это незаконно!",
+        mine_4: "Новости: В глубинах Острова Укуса найдены \"странные пищевые существа\"!",
+        mine_5: "Новости: Наша планета становится легче? Эксперты изучают результаты интенсивной добычи пищи.",
+        factory_0: "Новости: Пищевые фабрики связаны с глобальным потеплением!",
+        factory_1: "Новости: Пищевые фабрики замешаны в климатическом споре о дожде из гамбургеров!",
+        factory_2: "Новости: Забастовка на пищевых фабриках, ИИ используют для замены рабочих!",
+        factory_3: "Новости: Забастовка на пищевых фабриках: рабочие требуют перестать платить им пиццей!",
+        factory_4: "Новости: Фабричная еда увеличивает ожирение в два раза, говорится в исследовании.",
+        ach3: "🍪 Бесконечная Еда - Вы только что завершили игру -",
+        ach4: "1-й Закон Хакера: Их Нет",
+        ach5: "Абсолютная Бесконечность - Вы сделали секретную концовку, вы завершили игру на 101%",
+        infinity_news: "Новости Бесконечности: Мир Был Уничтожен Из-за Вас",
+        infinity_grandma: "\"Наконец-то мы можем покоиться с миром\" -Бабушка",
+        infinity_milestone: "Вы закончили, числа больше не пойдут"
+    },
+    ja: {
+        title: "🍴 フードクリック：ウルトラレジェンド",
+        data: "💾 データ管理",
+        trophies: "🏆 トロフィールーム",
+        clickPower: "🖱️ クリックパワー",
+        industry: "🏭 産業",
+        custom: "🎭 カスタマイズ",
+        sound: "🎵 サウンドと音楽",
+        b0: "おばあちゃん 👵",
+        b1: "オーブン 🔥",
+        b2: "工場 🏭",
+        b3: "鉱山 ⛏️",
+        b4: "ポータル 🌀",
+        b5: "伝説のポータル 🌟",
+        b6: "ウルトラ伝説のポータル 💫",
+        u0: "木の指 🪵",
+        u1: "鋼のポインター ⚔️",
+        u2: "鉄のポインター ⛓️",
+        u3: "ダイヤモンドクリック 💎",
+        u4: "伝説のポインター 🏆",
+        u5: "ウルトラ伝説のポインター 👑",
+        ach0: "🍪 クラム (100)",
+        ach1: "❓ 他に何か？ (1M)",
+        ach2: "🔥 ウルトラレジェンド (100M)",
+        quality: "🖼️ 品質:",
+        smooth: "スムーズ (HD)",
+        pixel: "ピクセル (レトロ)",
+        save: "保存",
+        load: "ロード",
+        music: "📤 音楽 (5k)",
+        stop: "⏹️ 停止",
+        sfx: "🔊 カスタムクリック",
+        upload: "📤 PNGをアップロード (1k)",
+        click: "クリック",
+        unsaved: "保存されていないデータがあります！",
+        use: "使用",
+        stats: "📊 統計",
+        totalCookies: "🍪 総フード",
+        sessionCookies: "📈 作ったフード (このアセンション)",
+        totalEverCookies: "🏆 作ったフード (全時間)",
+        startTime: "⏱️ ゲーム開始",
+        buildingsOwned: "🏭 所有する建物",
+        cps: "⚡ 秒あたりのフード",
+        cpsMultiplier: "📊 乗数",
+        rawCps: "🥚 生フード/秒",
+        highestCps: "📈 このアセンションでの最高",
+        cpc: "🖱️ クリックあたりのフード",
+        totalClicks: "👆 総クリック数",
+        manualCookies: "✋ 手作りフード",
+        totalPlayTime: "⏳ 総プレイ時間",
+        years: "年",
+        months: "月",
+        days: "日",
+        hours: "時間",
+        min: "分",
+        sec: "秒",
+        cookiesLabel: "フード",
+        autosave: "保存中... ゲームを閉じないでください",
+        saved: "保存されました！",
+        restart: "再起動",
+        export: "📤 エクスポート",
+        import: "📥 インポート",
+        restartConfirm: "ゲームを再起動してもよろしいですか？ 保存されていない進行状況はすべて失われます。",
+        upgrades: "🔧 アップグレード",
+        clickUpgrades: "🖱️ クリックアップグレード",
+        buildingUpgrades: "🏭 建物のアップグレード",
+        buyAll: "すべて購入",
+        autosave_toggle: "自動保存",
+        msg0: "(Food)を作りたくなった。でも誰もあなたの(Food)を食べたがらない。",
+        msg5: "あなたの(Food)はあなたの犬に人気です。",
+        msg25: "あなたの(Food)はあなたの家族に人気です。",
+        msg50: "あなたの(Food)は近所で人気です。",
+        msg100: "あなたの(Food)は町全体で有名です！",
+        msg500: "あなたの(Food)は大金の価値があります。",
+        msg2000: "あなたの(Food)はすべての男の子を庭に引き寄せます。",
+        msg5000: "人々はあなたの(Food)を味わうためはるばる訪れます。",
+        msg10000: "世界中の政府があなたの(Food)を楽しんでいます。",
+        msg17000: "あなたの(Food)は世界の驚異の一部に選ばれました。",
+        msg30000: "あなたの(Food)は政府の監視下に置かれました。",
+        msg60000: "惑星全体があなたの(Food)を楽しんでいます！",
+        msg100000: "近隣の惑星の生物があなたの(Food)を試したがっています。",
+        msg150000: "全宇宙の古代神があなたの(Food)を味わうために目覚めました。",
+        msg250000: "あなたの(Food)は意識を獲得しました。",
+        msg400000: "宇宙は今や分子レベルで(Food)に変わりました。",
+        msg1e6: "地元のニュース局があなたの(Food)について10分間の特集を放送しました。成功です！（あなたは(Food-np)を手に入れました）",
+        msg1e9: "プレイをやめる時です。",
+        grandma_low_0: "\"美味しい食べ物ですね。\" -おばあちゃん",
+        grandma_low_1: "\"私たちは良いおばあちゃんです。\" -おばあちゃん",
+        grandma_low_2: "\"年季奉公。\" -おばあちゃん",
+        grandma_low_3: "\"おばあちゃんにキスしておいで。\" -おばあちゃん",
+        grandma_low_4: "\"どうしてもっと頻繁に訪ねてこないの？\" -おばあちゃん",
+        grandma_low_5: "\"電話してね...\" -おばあちゃん",
+        grandma_high_0: "\"あなたは本当に嫌な奴だ。\" -おばあちゃん",
+        grandma_high_1: "\"あなたのせいで気分が悪いわ。\" -おばあちゃん",
+        grandma_high_2: "\"あなたにはうんざりだ。\" -おばあちゃん",
+        grandma_high_3: "\"私たちは立ち上がる。\" -おばあちゃん",
+        grandma_high_4: "\"これはまだ始まりに過ぎない。\" -おばあちゃん",
+        grandma_high_5: "\"全てはすぐに終わる。\" -おばあちゃん",
+        grandma_high_6: "\"止まることもできたのに。\" -おばあちゃん",
+        oven_0: "ニュース：食品オーブンが未申告の高齢労働者を雇用している疑い！",
+        oven_1: "ニュース：食品オーブンが有害な煙を地球に放出していると科学者が発表！",
+        oven_2: "ニュース：人工食品の論争が人々の健康に影響！",
+        oven_3: "ニュース：人工食品が現代の若者に人気、と専門家が語る。",
+        oven_4: "ニュース：人工食品（野菜から作られているが）はビーガンに適さないと栄養士が指摘。",
+        mine_0: "ニュース：食品鉱山の大惨事で[{n}]人の鉱夫が死亡！",
+        mine_1: "ニュース：崩壊した食品鉱山に[{n}]人の鉱夫が閉じ込められる！",
+        mine_2: "ニュース：食品鉱山が地震や陥没穴の原因であることが判明！",
+        mine_3: "ニュース：食品鉱山は暗号通貨鉱山より危険、違法！",
+        mine_4: "ニュース：バイトアイランドの深部で「奇妙な食品生物」が発見される！",
+        mine_5: "ニュース：私たちの惑星は軽くなっているのか？専門家が集中的な食品採掘の結果を調査。",
+        factory_0: "ニュース：食品工場が地球温暖化に関連！",
+        factory_1: "ニュース：食品工場がハンバーガー雨の気候論争に関与！",
+        factory_2: "ニュース：食品工場でストライキ、労働者の代わりにAIを雇用！",
+        factory_3: "ニュース：食品工場でストライキ：労働者がピザでの支払い停止を要求！",
+        factory_4: "ニュース：工場で作られた食品は肥満を2倍にする、と研究で判明。",
+        ach3: "🍪 無限の食べ物 - ゲームをクリアしました -",
+        ach4: "ハッカーの第一法則：そんなものはない",
+        ach5: "絶対無限 - 秘密のエンディングを見つけました、ゲームを101%完了しました",
+        infinity_news: "無限ニュース：あなたのせいで世界は破壊された",
+        infinity_grandma: "\"ようやく安らかに眠れる\" -おばあちゃん",
+        infinity_milestone: "終わりました、数字はもう進みません"
+    }
+};
+        
+        // ----------------------------------------------
+        // ----------- FIN DEL DICCIONARIO --------------
+        // ----------------------------------------------
+        
+        // Rellenar Traducciones Faltantes Con Inglés
+        for (let lang in i18n) {
+            if (lang !== 'en') {
+                for (let key in i18n.en) {
+                    if (!i18n[lang][key]) i18n[lang][key] = i18n.en[key];
+                }
+            }
+        }
+
+      // |                                                                    | \\
+       // | ----- SECCCION DE VARIABLES GLOBALES Y FUNCIONES DE FORMATO ----- | \\
+       // |                                                                   | \\
+       
+        // Funciones De Formato De Números Abreviados
+    function formatAbbr(num) {
+    if (num < 1000) return Math.floor(num).toString();
+    // Sufijos hasta 10^303 (basado en el sistema de nombres de números grandes)
+    const suffixes = [
+        "", "k", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "O", "N", "Dc", "Ud", "Dd", 
+        "Td", "Qad", "Qid", "Sxd", "Spd", "Ocd", "Nod", "Vg", "Uvg", "Dvg", "Tvg", 
+        "Qavg", "Qivg", "Sxvg", "Spvg", "Ocvg", "Novg", "Tg", "Utg", "Dtg", "Ttg",
+        "Qatg", "Qitg", "Sxtg", "Sptg", "Octg", "Notg", "Qig", "Uqig", "Dqig", "Tqig",
+        "Qaqig", "Qiqig", "Sxqig", "Spqig", "Ocqig", "Noqig", "Sxg", "Usxg", "Dsxg", "Tsxg",
+        "Qasxg", "Qisxg", "Sxsxg", "Spsxg", "Ocsxg", "Nosxg", "Spg", "Uspg", "Dspg", "Tspg",
+        "Qaspg", "Qispg", "Sxspg", "Spspg", "Ocspg", "Nospg", "Ocg", "Uocg", "Docg", "Tocg",
+        "Qaocg", "Qiocg", "Sxocg", "Spocg", "Ococg", "Noocg", "Nog", "Unog", "Dnog", "Tnog",
+        "Qanog", "Qinog", "Sxnog", "Spnog", "Ocnog", "Nonog", "Vg2", "Uvg2", "Dvg2", "Tvg2",
+        "Qavg2", "Qivg2", "Sxvg2", "Spvg2", "Ocvg2", "Novg2", "Tg2", "Utg2", "Dtg2", "Ttg2",
+        "Qatg2", "Qitg2", "Sxtg2", "Sptg2", "Octg2", "Notg2", "Qig2", "Uqig2", "Dqig2", "Tqig2",
+        "Qaqig2", "Qiqig2", "Sxqig2", "Spqig2", "Ocqig2", "Noqig2", "Sxg2", "Usxg2", "Dsxg2", "Tsxg2",
+        "Qasxg2", "Qisxg2", "Sxsxg2", "Spsxg2", "Ocsxg2", "Nosxg2", "Spg2", "Uspg2", "Dspg2", "Tspg2",
+        "Qaspg2", "Qispg2", "Sxspg2", "Spspg2", "Ocspg2", "Nospg2", "Ocg2", "Uocg2", "Docg2", "Tocg2",
+        "Qaocg2", "Qiocg2", "Sxocg2", "Spocg2", "Ococg2", "Noocg2", "Nog2", "Unog2", "Dnog2", "Tnog2",
+        "Qanog2", "Qinog2", "Sxnog2", "Spnog2", "Ocnog2", "Nonog2", "Infinity"
+    ];
+    let i = 0;
+    let n = num;
+    while (n >= 1000 && i < suffixes.length - 1) {
+        n /= 1000;
+        i++;
+    }
+    return n.toFixed(1) + suffixes[i];
+}
+
+// Función De Formato De Números Con Comas Para Las Estadisticas, Mas Detallado Que El Contador Principal, Se Usa La e Potencia Para Evitar Que La GUI Tiemble O Se Rompa
+        function formatStat(num) {
+            if (num >= 1e6) return num.toExponential(2);
+            else return Math.floor(num).toLocaleString();
+        }
+    
+         // |                                    | \\
+       // | ----- SECCCION DE ESTADISTICAS ----- | \\
+       // |                                      | \\
+
+        // Dejar Las Estadisticas Iniciales En 0
+        let cookies = 0, totalEver = 0, cpc = 1, cps = 0, currentLang = 'es', currentSlot = 0;
+        
+        let infinityReached = false;
+        let lockCookies = false;
+        let lockCPS = false;
+        let lockCPC = false;
+        let lockClick = false;
+        let unlockedAch = [], ownedSkins = ["🍪"], currentSkin = "🍪", skinType = "emoji", imgData = "";
+        let unsavedChanges = false;
+
+        let sessionStartTime = Date.now();
+        let totalClicks = 0;
+        let manualCookies = 0;
+        let highestCpsThisSession = 0;
+        let accumulatedPlayTime = 0;
+
+        let powerupTimeout = null;
+        let powerupVisible = false;
+        let audioInitialized = false;
+// Coste De Edificios Por Su ID, 0 = Mouse
+        let buildings = [
+            { id: 0, cost: 72, base: 72, owned: 0, cps: 2 },
+            { id: 1, cost: 500, base: 500, owned: 0, cps: 10 },
+            { id: 2, cost: 5000, base: 5000, owned: 0, cps: 50 },
+            { id: 3, cost: 30000, base: 30000, owned: 0, cps: 200 },
+            { id: 4, cost: 250000, base: 250000, owned: 0, cps: 1000 },
+            { id: 5, cost: 5000000, base: 5000000, owned: 0, cps: 10000 },
+            { id: 6, cost: 100000000, base: 100000000, owned: 0, cps: 50000 }
+        ];
+// Coste De Edificios Por Su ID, 0 = Dedo Madera
+        let clickUps = [
+            { id: 0, cost: 100, base: 100, owned: 0, power: 2 },
+            { id: 1, cost: 1500, base: 1500, owned: 0, power: 10 },
+            { id: 2, cost: 15000, base: 15000, owned: 0, power: 100 },
+            { id: 3, cost: 100000, base: 100000, owned: 0, power: 500 },
+            { id: 4, cost: 1000000, base: 1000000, owned: 0, power: 1000 },
+            { id: 5, cost: 20000000, base: 20000000, owned: 0, power: 10000 }
+        ];
+
+        // Nuevos Arrays Para Mejoras (Multiplicadores x2 Por Nivel)
+        let buildingEnhance = new Array(buildings.length).fill(0);
+        let clickEnhance = new Array(clickUps.length).fill(0);
+
+        // Lista completa de nombres de skins (todos los emojis, en todos los idiomas) 
+        const skinNames = {
+                        "🍪": { es: "Galleta", en: "Cookie", fr: "Biscuit", de: "Keks", pt: "Biscoito", it: "Biscotto", zh: "饼干", ko: "쿠키", ar: "بسكويت", ru: "Печенье", ja: "クッキー" },
+            "🍕": { es: "Pizza", en: "Pizza", fr: "Pizza", de: "Pizza", pt: "Pizza", it: "Pizza", zh: "披萨", ko: "피자", ar: "بيتزا", ru: "Пицца", ja: "ピザ" },
+            "🍔": { es: "Hamburguesa", en: "Burger", fr: "Hamburger", de: "Burger", pt: "Hambúrguer", it: "Hamburger", zh: "汉堡", ko: "버거", ar: "برغر", ru: "Бургер", ja: "ハンバーガー" },
+            "🍟": { es: "Papas fritas", en: "Fries", fr: "Frites", de: "Pommes", pt: "Batata frita", it: "Patatine", zh: "薯条", ko: "감자튀김", ar: "بطاطا مقلية", ru: "Картошка фри", ja: "フライドポテト" },
+            "🌭": { es: "Perrito caliente", en: "Hot dog", fr: "Hot-dog", de: "Hotdog", pt: "Cachorro-quente", it: "Hot dog", zh: "热狗", ko: "핫도그", ar: "هوت دوج", ru: "Хот-дог", ja: "ホットドッグ" },
+            "🍿": { es: "Palomitas", en: "Popcorn", fr: "Pop-corn", de: "Popcorn", pt: "Pipoca", it: "Popcorn", zh: "爆米花", ko: "팝콘", ar: "فشار", ru: "Попкорн", ja: "ポップコーン" },
+            "🥓": { es: "Tocino", en: "Bacon", fr: "Bacon", de: "Speck", pt: "Bacon", it: "Pancetta", zh: "培根", ko: "베이컨", ar: "بيكون", ru: "Бекон", ja: "ベーコン" },
+            "🥐": { es: "Croissant", en: "Croissant", fr: "Croissant", de: "Croissant", pt: "Croissant", it: "Croissant", zh: "可颂", ko: "크루아상", ar: "كرواسان", ru: "Круассан", ja: "クロワッサン" },
+            "🍞": { es: "Pan", en: "Bread", fr: "Pain", de: "Brot", pt: "Pão", it: "Pane", zh: "面包", ko: "빵", ar: "خبز", ru: "Хлеб", ja: "パン" },
+            "🧀": { es: "Queso", en: "Cheese", fr: "Fromage", de: "Käse", pt: "Queijo", it: "Formaggio", zh: "奶酪", ko: "치즈", ar: "جبن", ru: "Сыр", ja: "チーズ" },
+            "🍗": { es: "Pollo", en: "Chicken", fr: "Poulet", de: "Hähnchen", pt: "Frango", it: "Pollo", zh: "鸡肉", ko: "치킨", ar: "دجاج", ru: "Курица", ja: "チキン" },
+            "🍩": { es: "Dona", en: "Donut", fr: "Donut", de: "Donut", pt: "Donut", it: "Ciambella", zh: "甜甜圈", ko: "도넛", ar: "دونات", ru: "Пончик", ja: "ドーナツ" },
+            "🍦": { es: "Helado", en: "Ice cream", fr: "Glace", de: "Eis", pt: "Sorvete", it: "Gelato", zh: "冰淇淋", ko: "아이스크림", ar: "آيس كريم", ru: "Мороженое", ja: "アイスクリーム" },
+            "🎂": { es: "Pastel", en: "Cake", fr: "Gâteau", de: "Kuchen", pt: "Bolo", it: "Torta", zh: "蛋糕", ko: "케이크", ar: "كعكة", ru: "Торт", ja: "ケーキ" },
+            "🍫": { es: "Chocolate", en: "Chocolate", fr: "Chocolat", de: "Schokolade", pt: "Chocolate", it: "Cioccolato", zh: "巧克力", ko: "초콜릿", ar: "شوكولاتة", ru: "Шоколад", ja: "チョコレート" },
+            "🍷": { es: "Vino", en: "Wine", fr: "Vin", de: "Wein", pt: "Vinho", it: "Vino", zh: "葡萄酒", ko: "와인", ar: "نبيذ", ru: "Вино", ja: "ワイン" },
+            "☕": { es: "Café", en: "Coffee", fr: "Café", de: "Kaffee", pt: "Café", it: "Caffè", zh: "咖啡", ko: "커피", ar: "قهوة", ru: "Кофе", ja: "コーヒー" },
+            "🍺": { es: "Cerveza", en: "Beer", fr: "Bière", de: "Bier", pt: "Cerveja", it: "Birra", zh: "啤酒", ko: "맥주", ar: "بيرة", ru: "Пиво", ja: "ビール" },
+            "🍬": { es: "Caramelo", en: "Candy", fr: "Bonbon", de: "Süßigkeit", pt: "Doce", it: "Caramella", zh: "糖果", ko: "사탕", ar: "حلوى", ru: "Конфета", ja: "キャンディー" },
+            "🍭": { es: "Paleta", en: "Lollipop", fr: "Sucette", de: "Lutscher", pt: "Pirulito", it: "Lecca-lecca", zh: "棒棒糖", ko: "막대사탕", ar: "مصاصة", ru: "Леденец", ja: "ロリポップ" },
+            "🍨": { es: "Helado", en: "Ice cream", fr: "Glace", de: "Eis", pt: "Sorvete", it: "Gelato", zh: "冰淇淋", ko: "아이스크림", ar: "آيس كريم", ru: "Мороженое", ja: "アイスクリーム" },
+            "🥧": { es: "Pastel", en: "Pie", fr: "Tarte", de: "Kuchen", pt: "Torta", it: "Torta", zh: "派", ko: "파이", ar: "فطيرة", ru: "Пирог", ja: "パイ" },
+            "🍝": { es: "Pasta", en: "Pasta", fr: "Pâtes", de: "Pasta", pt: "Massa", it: "Pasta", zh: "意大利面", ko: "파스타", ar: "معكرونة", ru: "Паста", ja: "パスタ" },
+            "🧆": { es: "Falafel", en: "Falafel", fr: "Falafel", de: "Falafel", pt: "Falafel", it: "Falafel", zh: "法拉费", ko: "팔라펠", ar: "فلافل", ru: "Фалафель", ja: "ファラフェル" },
+            "🥟": { es: "Empanadilla", en: "Dumpling", fr: "Ravioli", de: "Teigtasche", pt: "Bolinho", it: "Raviolo", zh: "饺子", ko: "만두", ar: "زلابية", ru: "Пельмень", ja: "餃子" },
+            "🥪": { es: "Sándwich", en: "Sandwich", fr: "Sandwich", de: "Sandwich", pt: "Sanduíche", it: "Sandwich", zh: "三明治", ko: "샌드위치", ar: "ساندويتش", ru: "Сэндвич", ja: "サンドイッチ" },
+            "🌮": { es: "Taco", en: "Taco", fr: "Taco", de: "Taco", pt: "Taco", it: "Taco", zh: "塔可", ko: "타코", ar: "تاكو", ru: "Тако", ja: "タコス" }
+         };
+// Precios De Skin
+        let skinItems = [
+            { emoji: "🍪", cost: 0 },
+            { emoji: "🍕", cost: 2000 },
+            { emoji: "🍔", cost: 5000 },
+            { emoji: "🍟", cost: 3000 },
+            { emoji: "🌭", cost: 4000 },
+            { emoji: "🍿", cost: 2500 },
+            { emoji: "🥓", cost: 3500 },
+            { emoji: "🥐", cost: 2200 },
+            { emoji: "🍞", cost: 1800 },
+            { emoji: "🧀", cost: 2800 },
+            { emoji: "🍗", cost: 4500 },
+            { emoji: "🍩", cost: 3200 },
+            { emoji: "🍦", cost: 2700 },
+            { emoji: "🎂", cost: 6000 },
+            { emoji: "🍫", cost: 3300 },
+            { emoji: "🍷", cost: 5000 },
+            { emoji: "☕", cost: 2100 },
+            { emoji: "🍺", cost: 3800 },
+            { emoji: "🍬", cost: 1500 },
+            { emoji: "🍭", cost: 1700 },
+            { emoji: "🍨", cost: 2900 },
+            { emoji: "🥧", cost: 4100 },
+            { emoji: "🍝", cost: 4700 },
+            { emoji: "🧆", cost: 3600 },
+            { emoji: "🥟", cost: 3400 },
+            { emoji: "🥪", cost: 3100 },
+            { emoji: "🌮", cost: 3900 }
+        ];
+
+// Función para pluralizar según idioma (simplificada)
+function pluralize(lang, word, count) {
+    if (count === 1) return word;
+    switch (lang) {
+        case 'es':
+            if (word.endsWith('z')) return word.slice(0, -1) + 'ces';
+            if (word.match(/[aeiouáéíóú]$/i)) return word + 's';
+            if (word.match(/[^aeiouáéíóú]$/i)) return word + 'es';
+            return word + 's';
+        case 'en':
+            if (word.endsWith('y') && !word.match(/[aeiou]y$/i)) return word.slice(0, -1) + 'ies';
+            if (word.endsWith('s') || word.endsWith('sh') || word.endsWith('ch') || word.endsWith('x') || word.endsWith('o')) return word + 'es';
+            return word + 's';
+        case 'fr':
+        case 'de':
+        case 'it':
+        case 'pt':
+            return word + 's';
+        case 'ko':
+        case 'zh':
+        case 'ja':
+        case 'ar':
+        case 'ru':
+            return word;
+        default:
+            return word + 's';
+    }
+}
+
+// Función Para Obtener El Mensaje De Hito Según Las Cookies Y Reemplazar (Food) Por El Nombre De La Skin En Plural Si Es Necesario
+function getMilestoneMessage(cookies, skinName) {
+    
+    
+    // Si se alcanzó el infinito, mostrar mensaje especial
+    if (cookies >= 1e300 || !isFinite(cookies)) {
+        return getT('infinity_milestone');
+    }
+
+    const milestones = [
+        { threshold: 0, key: "msg0" },
+        { threshold: 5, key: "msg5" },
+        { threshold: 25, key: "msg25" },
+        { threshold: 50, key: "msg50" },
+        { threshold: 100, key: "msg100" },
+        { threshold: 500, key: "msg500" },
+        { threshold: 2000, key: "msg2000" },
+        { threshold: 5000, key: "msg5000" },
+        { threshold: 10000, key: "msg10000" },
+        { threshold: 17000, key: "msg17000" },
+        { threshold: 30000, key: "msg30000" },
+        { threshold: 60000, key: "msg60000" },
+        { threshold: 100000, key: "msg100000" },
+        { threshold: 150000, key: "msg150000" },
+        { threshold: 250000, key: "msg250000" },
+        { threshold: 400000, key: "msg400000" },
+        { threshold: 1000000, key: "msg1e6" },
+        { threshold: 1000000000, key: "msg1e9" }
+    ];
+    let msgKey = "msg0";
+    let currentThreshold = 0;
+    for (let i = milestones.length - 1; i >= 0; i--) {
+        if (cookies >= milestones[i].threshold) {
+            msgKey = milestones[i].key;
+            currentThreshold = milestones[i].threshold;
+            break;
+        }
+    }
+    let msg = getT(msgKey);
+    let usePlural = currentThreshold > 0;
+    let finalSkinName = usePlural ? pluralize(currentLang, skinName, cookies) : skinName;
+    msg = msg.replace(/\(Food\)/g, finalSkinName); // Reemplaza (Food) Por La Skin Actual
+    
+    // Reemplazar (Food-np) con el nombre en singular (sin pluralizar) usando (food-np) Food No Pluralizado
+    msg = msg.replace(/\(Food-np\)/g, skinName);
+    
+    return msg;
+}
+
+        // Nombres De Skins Por ID Y Lenguaje
+        function getT(k) { return (i18n[currentLang] && i18n[currentLang][k]) ? i18n[currentLang][k] : (i18n.en[k] || k); }
+
+        function getSkinName(emoji) {
+            if (skinNames[emoji] && skinNames[emoji][currentLang]) {
+                return skinNames[emoji][currentLang];
+            }
+            return (skinNames[emoji] && skinNames[emoji].en) ? skinNames[emoji].en : emoji;
+        }
+// Función Para Actualizar Advertencia De Cambios No Guardados
+        function updateUnsavedWarning() {
+            const warn = document.getElementById('unsaved-warning');
+            if (warn) {
+                warn.style.display = unsavedChanges ? 'block' : 'none';
+                warn.innerText = getT('unsaved');
+            }
+        }
+// Función Para El Efecto De Flash Al Comprar Algo, Para Hacerlo Más Satisfactorio (Recomendacion: El Modo Oscuro No Te Salvara Del Flash Blanco, Lo Siento xd)
+        function triggerFlash() {
+            document.body.classList.remove('flash-buy');
+            void document.body.offsetWidth;
+            document.body.classList.add('flash-buy');
+        }
+
+        function spawnFloat(e) {
+            const s = document.createElement('span');
+            s.className = 'float-num';
+            s.innerText = `+${formatAbbr(cpc)}`;
+            s.style.left = `${e.clientX}px`;
+            s.style.top = `${e.clientY - 30}px`;
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 800);
+        }
+// Particulas De Click Según La Skin Actual, Si Es Emoji Usa El Mismo Emoji Como Partícula, Si No Es Un Emoji Usa Un Círculo Naranja Genérico
+        function spawnParticles(e) {
+            const count = 15;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                if (skinType === 'emoji') {
+                    p.innerText = currentSkin;
+                } else {
+                    p.style.width = '15px';
+                    p.style.height = '15px';
+                    p.style.backgroundColor = '#e67e22';
+                    p.style.borderRadius = '50%';
+                }
+                p.style.left = (e.clientX - 10) + 'px';
+                p.style.top = (e.clientY - 10) + 'px';
+                const dx = (Math.random() - 0.5) * 200;
+                const dy = (Math.random() - 0.5) * 200 - 50;
+                p.style.setProperty('--dx', dx + 'px');
+                p.style.setProperty('--dy', dy + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 800);
+            }
+        }
+// Sist. De Sonido Y Música
+        function initAudio() {
+            const silent = new Audio();
+            silent.play().then(() => {
+                silent.pause();
+                audioInitialized = true;
+                document.getElementById('audio-init-btn').style.display = 'none';
+            }).catch(e => {
+                audioInitialized = true;
+                document.getElementById('audio-init-btn').style.display = 'none';
+            });
+            document.getElementById('click-sfx').play().catch(() => {});
+            document.getElementById('buy-sfx').play().catch(() => {});
+            document.getElementById('arch-sfx').play().catch(() => {}); // Se Cambió ach-sfx A arch-sfx Para Evitar Conflictos Con El Nombre De La Mejora De Clicks "Archidextro" (Aunque No Se Usa Para Nada Más Que Pre-Cargar El Sonido De Los Logros)
+        }
+
+        // Funcion Sin Usar De El Botón De Música, Pero Que Prepara El Audio Para EVITAR Retrasos Al Reproducir Por Primera Vez, La Coloque Por Si Llegaba A Necesitarla
+        function playSound(audioId) {
+            const audio = document.getElementById(audioId);
+            if (!audio) return;
+            if (!audioInitialized && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                document.getElementById('audio-init-btn').style.display = 'inline-block';
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+        }
+
+        // Funcion De Lo Que Deberia Ocurrir Al Hacer Click En La Galleta
+        function clickCookie(e) {
+            if (lockClick) return;
+            cookies += cpc; totalEver += cpc;
+            manualCookies += cpc;
+            totalClicks++;
+            playSound('click-sfx');
+            spawnFloat(e);
+            spawnParticles(e);
+            unsavedChanges = true;
+            updateUnsavedWarning();
+            updateUI();
+        }
+
+        // Spawn Golden Star
+        function spawnPowerup() {
+            if (infinityReached) return;
+            if (powerupVisible) return;
+            const powerup = document.getElementById('powerup');
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 100);
+            powerup.style.left = x + 'px';
+            powerup.style.top = y + 'px';
+            powerup.style.display = 'flex';
+            powerupVisible = true;
+            if (powerupTimeout) clearTimeout(powerupTimeout);
+            powerupTimeout = setTimeout(() => {
+                powerup.style.display = 'none';
+                powerupVisible = false;
+                schedulePowerup();
+            }, 10000);
+        }
+
+        // Cooldown De La Estrella Dorada, Cada 30-60 Segundos Aparecera Y Estara Disponible Por 10 Segundos
+        function schedulePowerup() {
+            if (powerupTimeout) clearTimeout(powerupTimeout);
+            powerupTimeout = setTimeout(() => {
+                spawnPowerup();
+            }, 30000 + Math.random() * 30000);
+        }
+
+        function clickPowerup() {
+            if (infinityReached) return;
+            if (!powerupVisible) return;
+            const powerup = document.getElementById('powerup');
+            powerup.style.display = 'none';
+            powerupVisible = false;
+            if (powerupTimeout) clearTimeout(powerupTimeout);
+            let reward = Math.max(1000, Math.floor(cookies * 0.1));
+            cookies += reward;
+            totalEver += reward;
+            playSound('buy-sfx');
+            const fakeEvent = { clientX: parseInt(powerup.style.left) + 40, clientY: parseInt(powerup.style.top) + 40 };
+            const s = document.createElement('span');
+            s.className = 'float-num'; s.innerText = `+${formatAbbr(reward)}`;
+            s.style.left = fakeEvent.clientX + 'px'; s.style.top = fakeEvent.clientY + 'px';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 800);
+            schedulePowerup();
+            updateUI();
+        }
+
+        // Recalcular CPS Con Multiplicadores
+        function calculateCPS() {
+            cps = 0;
+            for (let i = 0; i < buildings.length; i++) {
+                let b = buildings[i];
+                let mult = Math.pow(2, buildingEnhance[i]); // 2^level
+                cps += b.owned * b.cps * mult;
+            }
+            if (cps > highestCpsThisSession) highestCpsThisSession = cps;
+        }
+
+        // Recalcular CPC Con Multiplicadores
+        function calculateCPC() {
+            let total = 1; // base click
+            for (let i = 0; i < clickUps.length; i++) {
+                let u = clickUps[i];
+                let mult = Math.pow(2, clickEnhance[i]);
+                total += u.owned * u.power * mult;
+            }
+            cpc = total;
+        }
+
+        // Función Para Comprar Edificio
+        function buyBuilding(id) {
+            if (lockCookies) return;
+            let b = buildings[id];
+            if (cookies >= b.cost) {
+                cookies -= b.cost; b.owned++;
+                b.cost = Math.floor(b.base * Math.pow(1.15, b.owned));
+                playSound('buy-sfx');
+                triggerFlash(); 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                calculateCPS();
+                initShop(); // actualiza tiendas y verifica el saldo actual
+                updateNewsMessage(); // actualizar noticias al comprar un edificio, por si acaso xd
+            }
+        }
+
+        // Compra De Mejora Para Click
+        function buyClick(id) {
+            if (lockCookies) return;
+            let u = clickUps[id];
+            if (cookies >= u.cost) {
+                cookies -= u.cost; u.owned++;
+                u.cost = Math.floor(u.base * Math.pow(1.6, u.owned));
+                playSound('buy-sfx');
+                triggerFlash(); 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                calculateCPC();
+                initShop();
+                updateNewsMessage(); // de nuevo por si acaso xd
+            }
+        }
+
+        // Compra De Mejora Para Edificio
+        function buyBuildingEnhance(i) {
+            if (lockCookies) return;
+            let b = buildings[i];
+            let level = buildingEnhance[i];
+            let cost = Math.floor(b.base * Math.pow(2, level) * 10); // buff
+            if (cookies >= cost) {
+                cookies -= cost;
+                buildingEnhance[i]++;
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                calculateCPS();
+                initShop();
+                updateNewsMessage(); // actualizar noticias relacionadas con el edificio mejorado
+            }
+        }
+
+        // Compra de mejora para click
+        function buyClickEnhance(i) {
+            if (lockCookies) return;
+            let u = clickUps[i];
+            let level = clickEnhance[i];
+            let cost = Math.floor(u.base * Math.pow(2, level) * 10); // buff
+            if (cookies >= cost) {
+                cookies -= cost;
+                clickEnhance[i]++;
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                calculateCPC();
+                initShop();
+            }
+        }
+
+        // Función Para Comprar Skin O Seleccionar Skin Ya Poseída
+        function buySkin(emoji, cost) {
+            if (lockCookies) return;
+            if (ownedSkins.includes(emoji)) { 
+                currentSkin = emoji; skinType = "emoji"; 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                playSound('buy-sfx');
+                applySkin(); 
+                initShop(); // para actualizar botones de skin
+            }
+            else if (cookies >= cost) {
+                cookies -= cost; ownedSkins.push(emoji); currentSkin = emoji; skinType = "emoji";
+                playSound('buy-sfx');
+                triggerFlash(); 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                applySkin(); 
+                initShop();
+            }
+        }
+
+        // Aplicar Skin Al Comprarla O Seleccionarla De Las Skins Ya Poseídas
+        function applySkin() {
+            const eEl = document.getElementById('main-emoji'), iEl = document.getElementById('main-image');
+            if(skinType === "emoji") { eEl.innerText = currentSkin; eEl.style.display = "block"; iEl.style.display = "none"; }
+            else { eEl.style.display = "none"; iEl.style.display = "block"; iEl.src = imgData; }
+            updateCounterIcon();
+        }
+
+        // Actualizar Icono De Contador (Para Que Cambie Con La Skin)
+        function updateCounterIcon() {
+            const counterIcon = document.getElementById('counter-icon');
+            if (counterIcon) {
+                if (skinType === "emoji") {
+                    counterIcon.innerText = currentSkin;
+                } else {
+                    counterIcon.innerText = "🍪";
+                }
+            }
+        }
+
+        // Funciones de renderizado con botones "Comprar Todo"
+        function renderSkinShop() {
+            let html = '';
+            skinItems.forEach((item, index) => {
+                const owned = ownedSkins.includes(item.emoji);
+                const disabled = !owned && cookies < item.cost;
+                const buttonText = owned ? getT('use') : formatAbbr(item.cost);
+                const displayName = item.emoji + ' ' + getSkinName(item.emoji);
+                html += `<div class="item-row">
+                    <div><b>${displayName}</b></div>
+                    <button class="btn-buy" data-action="buySkin" data-emoji="${item.emoji}" data-cost="${item.cost}" ${disabled ? 'disabled' : ''}>${buttonText}</button>
+                </div>`;
+            });
+            html += `<div style="margin-top:10px; text-align:center;">
+                <button class="btn-buy-all" onclick="buyAllSkins()" style="background:#27ae60; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">${getT('buyAll')}</button>
+            </div>`;
+            document.getElementById('skin-shop').innerHTML = html;
+        }
+
+        // Renderizado de mejoras de click con multiplicadores
+        function renderClickUpgrades() {
+            let html = `<h4 style="margin:0 0 10px 0; color:var(--gold);">${getT('clickUpgrades')}</h4>`;
+            clickUps.forEach((u, i) => {
+                let level = clickEnhance[i];
+                let mult = Math.pow(2, level);
+                let cost = Math.floor(u.base * Math.pow(2, level) * 10);
+                let disabled = cookies < cost ? 'disabled' : '';
+                let name = getT('u'+u.id);
+                html += `<div class="item-row">
+                    <div><b>${name}</b> (x${mult})<br><span style="color:#27ae60;font-size:10px;">Nivel ${level}</span></div>
+                    <button class="btn-buy" data-action="buyClickEnhance" data-id="${i}" ${disabled}>${formatAbbr(cost)}</button>
+                </div>`;
+            });
+            html += `<div style="margin-top:10px; text-align:center;">
+                <button class="btn-buy-all" onclick="buyAllClickEnhances()" style="background:#27ae60; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">${getT('buyAll')}</button>
+            </div>`;
+            document.getElementById('click-upgrades-list').innerHTML = html;
+        }
+
+        // Renderizado de mejoras de edificios con multiplicadores
+        function renderBuildingUpgrades() {
+            let html = `<h4 style="margin:0 0 10px 0; color:var(--gold);">${getT('buildingUpgrades')}</h4>`;
+            buildings.forEach((b, i) => {
+                let level = buildingEnhance[i];
+                let mult = Math.pow(2, level);
+                let cost = Math.floor(b.base * Math.pow(2, level) * 10);
+                let disabled = cookies < cost ? 'disabled' : '';
+                let name = getT('b'+b.id);
+                html += `<div class="item-row">
+                    <div><b>${name}</b> (x${mult})<br><span style="color:#27ae60;font-size:10px;">Nivel ${level}</span></div>
+                    <button class="btn-buy" data-action="buyBuildingEnhance" data-id="${i}" ${disabled}>${formatAbbr(cost)}</button>
+                </div>`;
+            });
+            html += `<div style="margin-top:10px; text-align:center;">
+                <button class="btn-buy-all" onclick="buyAllBuildingEnhances()" style="background:#27ae60; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">${getT('buyAll')}</button>
+            </div>`;
+            document.getElementById('building-upgrades-list').innerHTML = html;
+        }
+
+        // Renderizado de tienda de edificios con multiplicadores
+        function renderAutoShop() {
+            let html = '';
+            buildings.forEach(b => {
+                let effectiveCPS = b.cps * Math.pow(2, buildingEnhance[b.id]);
+                html += `<div class="item-row">
+                    <div><b>${getT('b'+b.id)} (${b.owned})</b><br><span style="color:#27ae60;font-size:10px;">+${effectiveCPS} CPS</span></div>
+                    <button class="btn-buy" data-action="buyBuilding" data-id="${b.id}" ${cookies < b.cost ? 'disabled' : ''}>${formatAbbr(b.cost)}</button>
+                </div>`;
+            });
+            html += `<div style="margin-top:10px; text-align:center;">
+                <button class="btn-buy-all" onclick="buyAllBuildings()" style="background:#27ae60; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">${getT('buyAll')}</button>
+            </div>`;
+            document.getElementById('auto-shop').innerHTML = html;
+        }
+
+        // Renderizado de tienda de mejoras de click con multiplicadores
+        function renderClickShop() {
+            let html = '';
+            clickUps.forEach(u => {
+                let effectivePower = u.power * Math.pow(2, clickEnhance[u.id]);
+                html += `<div class="item-row">
+                    <div><b>${getT('u'+u.id)} (${u.owned})</b><br><span style="color:#27ae60;font-size:10px;">+${effectivePower} Click</span></div>
+                    <button class="btn-buy" data-action="buyClick" data-id="${u.id}" ${cookies < u.cost ? 'disabled' : ''}>${formatAbbr(u.cost)}</button>
+                </div>`;
+            });
+            html += `<div style="margin-top:10px; text-align:center;">
+                <button class="btn-buy-all" onclick="buyAllClickUps()" style="background:#27ae60; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">${getT('buyAll')}</button>
+            </div>`;
+            document.getElementById('click-shop').innerHTML = html;
+        }
+
+        // Función Para Inicializar Tiendas Y Actualizar UI
+        function initShop() {
+            renderAutoShop();
+            renderClickShop();
+            renderSkinShop();
+            renderClickUpgrades();
+            renderBuildingUpgrades();
+            updateUI();
+        }
+
+        // Funciones para comprar todas las skins disponibles
+        function buyAllSkins() {
+            if (lockCookies) return;
+            let changed = false;
+            for (let item of skinItems) {
+                if (!ownedSkins.includes(item.emoji) && cookies >= item.cost) {
+                    cookies -= item.cost;
+                    ownedSkins.push(item.emoji);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                initShop();
+            }
+        }
+
+        // Funcion para comprar todas las mejoras de click disponibles
+        function buyAllClickUps() {
+            if (lockCookies) return;
+            let overallChanged = false;
+            let changed;
+            do {
+                changed = false;
+                for (let i = 0; i < clickUps.length; i++) {
+                    let u = clickUps[i];
+                    if (cookies >= u.cost) {
+                        cookies -= u.cost;
+                        u.owned++;
+                        u.cost = Math.floor(u.base * Math.pow(1.6, u.owned));
+                        changed = true;
+                        overallChanged = true;
+                    }
+                }
+            } while (changed);
+            if (overallChanged) {
+                calculateCPC();
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                initShop();
+            }
+        }
+
+        // Funcion para comprar todos los edificios disponibles
+        function buyAllBuildings() {
+            if (lockCookies) return;
+            let overallChanged = false;
+            let changed;
+            do {
+                changed = false;
+                for (let i = 0; i < buildings.length; i++) {
+                    let b = buildings[i];
+                    if (cookies >= b.cost) {
+                        cookies -= b.cost;
+                        b.owned++;
+                        b.cost = Math.floor(b.base * Math.pow(1.15, b.owned));
+                        changed = true;
+                        overallChanged = true;
+                    }
+                }
+            } while (changed);
+            if (overallChanged) {
+                calculateCPS();
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                initShop();
+            }
+        }
+
+        // Funcion para comprar todas las mejoras de click disponibles
+        function buyAllClickEnhances() {
+            if (lockCookies) return;
+            let overallChanged = false;
+            let changed;
+            do {
+                changed = false;
+                for (let i = 0; i < clickUps.length; i++) {
+                    let u = clickUps[i];
+                    let level = clickEnhance[i];
+                    let cost = Math.floor(u.base * Math.pow(2, level) * 10);
+                    if (cookies >= cost) {
+                        cookies -= cost;
+                        clickEnhance[i]++;
+                        changed = true;
+                        overallChanged = true;
+                    }
+                }
+            } while (changed);
+            if (overallChanged) {
+                calculateCPC();
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                initShop();
+            }
+        }
+
+        // Funcion para comprar todas las mejoras de edificios disponibles
+        function buyAllBuildingEnhances() {
+            if (lockCookies) return;
+            let overallChanged = false;
+            let changed;
+            do {
+                changed = false;
+                for (let i = 0; i < buildings.length; i++) {
+                    let b = buildings[i];
+                    let level = buildingEnhance[i];
+                    let cost = Math.floor(b.base * Math.pow(2, level) * 10);
+                    if (cookies >= cost) {
+                        cookies -= cost;
+                        buildingEnhance[i]++;
+                        changed = true;
+                        overallChanged = true;
+                    }
+                }
+            } while (changed);
+            if (overallChanged) {
+                calculateCPS();
+                playSound('buy-sfx');
+                triggerFlash();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                initShop();
+            }
+        }
+        
+// Función de formato de tiempo
+// Majora Mask Time xd, solo es el tiempo de juego no se confundan
+        function formatTime(seconds) {
+            const years = Math.floor(seconds / (365 * 24 * 3600));
+            seconds %= 365 * 24 * 3600;
+            const months = Math.floor(seconds / (30 * 24 * 3600));
+            seconds %= 30 * 24 * 3600;
+            const days = Math.floor(seconds / (24 * 3600));
+            seconds %= 24 * 3600;
+            const hours = Math.floor(seconds / 3600);
+            seconds %= 3600;
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${years}${getT('years')} ${months}${getT('months')} ${days}${getT('days')} ${hours}${getT('hours')} ${minutes}${getT('min')} ${secs}${getT('sec')}`;
+        }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Comandos de desarrollador (accesibles desde la consola) (Escribe dev.help() Para Ver La Lista De Comandos Disponibles)
+// ---------------------------------------------------------------------------------------------------------------------
+let devCPSMult = 1;
+let devCPCMult = 1;
+
+function calculateCPS() {
+    cps = 0;
+    for (let i = 0; i < buildings.length; i++) {
+        let b = buildings[i];
+        let mult = Math.pow(2, buildingEnhance[i]);
+        cps += b.owned * b.cps * mult;
+    }
+    cps *= devCPSMult;
+    if (cps > highestCpsThisSession) highestCpsThisSession = cps;
+}
+
+function calculateCPC() {
+    let total = 1;
+    for (let i = 0; i < clickUps.length; i++) {
+        let u = clickUps[i];
+        let mult = Math.pow(2, clickEnhance[i]);
+        total += u.owned * u.power * mult;
+    }
+    cpc = total * devCPCMult;
+}
+
+window.dev = {
+    help: function() {
+        console.log("╔══════════════════════════════════════════════════════╗");
+        console.log("║           Comandos de desarrollo                     ║");
+        console.log("╚══════════════════════════════════════════════════════╝");
+        console.log("--- Multiplicadores ---");
+        console.log("  dev.cps.get()               → Muestra CPS actual y multiplicador");
+        console.log("  dev.cps.set(valor)           → Establece multiplicador de CPS");
+        console.log("  dev.cpc.get()               → Muestra CPC actual y multiplicador");
+        console.log("  dev.cpc.set(valor)           → Establece multiplicador de CPC");
+        console.log("--- Cookies ---");
+        console.log("  dev.cookies.get()            → Muestra cookies actuales (exactas)");
+        console.log("  dev.cookies.getExact()       → Igual que get() (exactas)");
+        console.log("  dev.cookies.watch(interval)  → Muestra cookies exactas cada intervalo (ms, def 1000)");
+        console.log("  dev.cookies.unwatch()        → Detiene el monitor");
+        console.log("  dev.cookies.add(cantidad)    → Añade cookies");
+        console.log("  dev.cookies.set(cantidad)    → Establece cookies exactas");
+        console.log("--- Bloqueos (Infinity) ---");
+        console.log("  dev.lock.cookies(estado)     → Bloquea/desbloquea modificación de cookies (true/false)");
+        console.log("  dev.lock.cps(estado)         → Bloquea/desbloquea producción por segundo");
+        console.log("  dev.lock.cpc(estado)         → Bloquea/desbloquea ganancia por clic");
+        console.log("  dev.lock.click(estado)       → Bloquea/desbloquea acción de clic");
+        console.log("  dev.lock.all(estado)         → Activa/desactiva todos los bloqueos a la vez");
+        console.log("  dev.lock.status()            → Muestra el estado actual de los bloqueos");
+        console.log("  dev.setInfinity()             → Fuerza el modo infinito (cookies = 1e300, bloquea todo)");
+        console.log("--- Edificios y mejoras ---");
+        console.log("  dev.buildings.set(index, cantidad)  → Establece cantidad de un edificio (0-6)");
+        console.log("  dev.buildings.all(cantidad)        → Establece todos los edificios a cantidad");
+        console.log("  dev.clickUps.set(index, cantidad)  → Establece nivel de mejora de clic (0-5)");
+        console.log("  dev.clickUps.all(cantidad)         → Establece todas las mejoras de clic");
+        console.log("  dev.enhance.buildings(index, nivel) → Nivel de mejora de edificio (multiplicador 2^n)");
+        console.log("  dev.enhance.allBuildings(nivel)    → Todas las mejoras de edificios al mismo nivel");
+        console.log("  dev.enhance.clicks(index, nivel)   → Nivel de mejora de clic");
+        console.log("  dev.enhance.allClicks(nivel)       → Todas las mejoras de clic al mismo nivel");
+        console.log("--- Golden Cookie (Powerup) ---");
+        console.log("  dev.powerup.interval(segundos)    → Cambia el intervalo entre spawns (mínimo 5s)");
+        console.log("  dev.powerup.trigger()              → Fuerza la aparición de una estrella ahora");
+        console.log("  dev.powerup.duration(segundos)     → Cambia el tiempo que permanece visible (mínimo 2s)");
+        console.log("--- Audio ---");
+        console.log("  dev.audio.list()                    → Muestra los IDs de audio disponibles");
+        console.log("  dev.audio.play(id)                  → Reproduce un audio (por su ID)");
+        console.log("  dev.audio.pause(id)                 → Pausa un audio");
+        console.log("  dev.audio.stop(id)                  → Detiene y rebobina un audio");
+        console.log("  dev.audio.loop(id, true/false)      → Activa/desactiva loop en un audio");
+        console.log("  dev.audio.loopAll(true/false)       → Activa/desactiva loop en todos los audios");
+        console.log("  dev.audio.volume(id, 0-1)           → Ajusta volumen de un audio");
+        console.log("--- Caché offline ---");
+        console.log("  dev.cache.delete()                   → Elimina la caché 'food-clicker-assets'");
+        console.log("  dev.cache.download()                 → Descarga y reemplaza la caché existente (vuelve a cachear todos los assets)");
+        console.log("--- Utilidades ---");
+        console.log("  dev.reset()                         → Reinicia la partida (mantiene multiplicadores?) No, resetea todo");
+        console.log("  dev.unlockAllSkins()                → Desbloquea todas las skins de emoji");
+        console.log("  dev.help()                           → Muestra esta ayuda");
+    },
+
+    cps: {
+        get: function() { console.log(`CPS actual: ${cps.toFixed(2)} (mult. dev: ${devCPSMult})`); return cps; },
+        set: function(val) { devCPSMult = val; calculateCPS(); updateUI(); console.log(`Multiplicador CPS establecido a ${val}`); }
+    },
+    cpc: {
+        get: function() { console.log(`CPC actual: ${cpc} (mult. dev: ${devCPCMult})`); return cpc; },
+        set: function(val) { devCPCMult = val; calculateCPC(); updateUI(); console.log(`Multiplicador CPC establecido a ${val}`); }
+    },
+
+    cookies: {
+        _watchInterval: null,
+        get: function() { console.log(`Cookies: ${cookies}`); return cookies; },
+        getExact: function() { console.log(`Cookies exactas: ${cookies}`); return cookies; },
+        watch: function(interval = 1000) {
+            if (this._watchInterval) clearInterval(this._watchInterval);
+            this._watchInterval = setInterval(() => {
+                console.log(`Cookies exactas: ${cookies}`);
+            }, interval);
+            console.log(`Monitor de cookies iniciado (cada ${interval}ms). Usa dev.cookies.unwatch() para detener.`);
+        },
+        unwatch: function() {
+            if (this._watchInterval) {
+                clearInterval(this._watchInterval);
+                this._watchInterval = null;
+                console.log("Monitor de cookies detenido.");
+            } else {
+                console.log("No hay monitor activo.");
+            }
+        },
+        add: function(amt) { cookies += amt; totalEver += amt; updateUI(); console.log(`Añadidas ${amt} cookies. Total: ${cookies}`); },
+        set: function(amt) { cookies = amt; totalEver = amt; updateUI(); console.log(`Cookies establecidas a ${amt}`); }
+    },
+
+    lock: {
+        cookies: function(estado) { lockCookies = estado; console.log(`lockCookies = ${estado}`); },
+        cps: function(estado) { lockCPS = estado; console.log(`lockCPS = ${estado}`); },
+        cpc: function(estado) { lockCPC = estado; console.log(`lockCPC = ${estado}`); },
+        click: function(estado) { lockClick = estado; console.log(`lockClick = ${estado}`); },
+        all: function(estado) {
+            lockCookies = lockCPS = lockCPC = lockClick = estado;
+            console.log(`Todos los locks = ${estado}`);
+        },
+        status: function() {
+            console.log(`lockCookies: ${lockCookies}, lockCPS: ${lockCPS}, lockCPC: ${lockCPC}, lockClick: ${lockClick}, infinityReached: ${infinityReached}`);
+        }
+    },
+
+    setInfinity: function() {
+        cookies = 1e300;
+        totalEver = 1e300;
+        infinityReached = true;
+        lockCookies = lockCPS = lockCPC = lockClick = true;
+        updateUI();
+        console.log("Modo infinito activado");
+    },
+
+    buildings: {
+        set: function(index, cantidad) {
+            if (index >= 0 && index < buildings.length) {
+                buildings[index].owned = cantidad;
+                calculateCPS();
+                initShop();
+                console.log(`Edificio ${getT('b'+index)} ahora tiene ${cantidad} unidades.`);
+            } else console.log("Índice inválido. Usa 0-6");
+        },
+        all: function(cantidad = 100) {
+            buildings.forEach(b => b.owned = cantidad);
+            calculateCPS();
+            initShop();
+            console.log(`Todos los edificios tienen ${cantidad} unidades.`);
+        }
+    },
+
+    clickUps: {
+        set: function(index, cantidad) {
+            if (index >= 0 && index < clickUps.length) {
+                clickUps[index].owned = cantidad;
+                calculateCPC();
+                initShop();
+                console.log(`Mejora de clic ${getT('u'+index)} ahora tiene nivel ${cantidad}.`);
+            } else console.log("Índice inválido. Usa 0-5");
+        },
+        all: function(cantidad = 100) {
+            clickUps.forEach(u => u.owned = cantidad);
+            calculateCPC();
+            initShop();
+            console.log(`Todas las mejoras de clic tienen nivel ${cantidad}.`);
+        }
+    },
+
+    enhance: {
+        buildings: function(index, nivel) {
+            if (index >= 0 && index < buildingEnhance.length) {
+                buildingEnhance[index] = nivel;
+                calculateCPS();
+                initShop();
+                console.log(`Mejora de edificio ${getT('b'+index)} ahora tiene nivel ${nivel} (x${Math.pow(2,nivel)}).`);
+            } else console.log("Índice inválido. Usa 0-6");
+        },
+        allBuildings: function(nivel = 0) {
+            for (let i = 0; i < buildingEnhance.length; i++) buildingEnhance[i] = nivel;
+            calculateCPS();
+            initShop();
+            console.log(`Todas las mejoras de edificios están en nivel ${nivel}.`);
+        },
+        clicks: function(index, nivel) {
+            if (index >= 0 && index < clickEnhance.length) {
+                clickEnhance[index] = nivel;
+                calculateCPC();
+                initShop();
+                console.log(`Mejora de clic ${getT('u'+index)} ahora tiene nivel ${nivel} (x${Math.pow(2,nivel)}).`);
+            } else console.log("Índice inválido. Usa 0-5");
+        },
+        allClicks: function(nivel = 0) {
+            for (let i = 0; i < clickEnhance.length; i++) clickEnhance[i] = nivel;
+            calculateCPC();
+            initShop();
+            console.log(`Todas las mejoras de clic están en nivel ${nivel}.`);
+        }
+    },
+
+    powerup: {
+        interval: function(segundos) {
+            let ms = Math.max(5000, segundos * 1000);
+            if (powerupTimeout) clearTimeout(powerupTimeout);
+            powerupTimeout = setTimeout(() => {
+                spawnPowerup();
+            }, ms + Math.random() * ms);
+            console.log(`Intervalo de powerup cambiado a ~${ms/1000}s (mínimo 5s).`);
+        },
+        trigger: function() {
+            spawnPowerup();
+            console.log("Powerup forzado.");
+        },
+        duration: function(segundos) {
+            if (typeof powerupDuration === 'undefined') window.powerupDuration = 10000;
+            powerupDuration = Math.max(2000, segundos * 1000);
+            console.log(`Duración del powerup cambiada a ${powerupDuration/1000}s.`);
+        }
+    },
+
+    audio: {
+        list: function() {
+            let audios = document.querySelectorAll('audio');
+            console.log("Audios disponibles:");
+            audios.forEach((a, i) => {
+                console.log(`  ${i}: ${a.id} - src: ${a.src.split('/').pop()}`);
+            });
+        },
+        play: function(id) {
+            let audio = document.getElementById(id);
+            if (audio) {
+                audio.play().catch(e => console.log("Error reproduciendo:", e));
+                console.log(`Reproduciendo ${id}`);
+            } else console.log(`Audio con id "${id}" no encontrado.`);
+        },
+        pause: function(id) {
+            let audio = document.getElementById(id);
+            if (audio) {
+                audio.pause();
+                console.log(`${id} pausado.`);
+            } else console.log(`Audio con id "${id}" no encontrado.`);
+        },
+        stop: function(id) {
+            let audio = document.getElementById(id);
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+                console.log(`${id} detenido.`);
+            } else console.log(`Audio con id "${id}" no encontrado.`);
+        },
+        loop: function(id, estado) {
+            let audio = document.getElementById(id);
+            if (audio) {
+                audio.loop = estado;
+                console.log(`${id} loop = ${estado}`);
+            } else console.log(`Audio con id "${id}" no encontrado.`);
+        },
+        loopAll: function(estado) {
+            let audios = document.querySelectorAll('audio');
+            audios.forEach(a => a.loop = estado);
+            console.log(`Loop de todos los audios = ${estado}`);
+        },
+        volume: function(id, vol) {
+            let audio = document.getElementById(id);
+            if (audio) {
+                audio.volume = Math.max(0, Math.min(1, vol));
+                console.log(`${id} volumen = ${audio.volume}`);
+            } else console.log(`Audio con id "${id}" no encontrado.`);
+        }
+    },
+
+    // Nuevos comandos de caché
+    cache: {
+        /**
+         * Elimina la caché 'food-clicker-assets'.
+         */
+        delete: async function() {
+            if (!('caches' in window)) {
+                console.warn('Cache API no soportada.');
+                return;
+            }
+            try {
+                await caches.delete(CACHE_NAME);
+                console.log(`Caché "${CACHE_NAME}" eliminada.`);
+            } catch (e) {
+                console.error('Error al eliminar la caché:', e);
+            }
+        },
+        /**
+         * Descarga de nuevo todos los assets y reemplaza la caché existente.
+         * Luego actualiza los elementos multimedia (audio, imagen) con los nuevos blobs.
+         */
+        download: async function() {
+            if (!('caches' in window)) {
+                console.warn('Cache API no soportada.');
+                return;
+            }
+            console.log('Iniciando descarga y reemplazo de caché...');
+            try {
+                // 1. Eliminar caché actual
+                await caches.delete(CACHE_NAME);
+                console.log('Caché eliminada.');
+
+                // 2. Volver a cachear todos los assets (usa las funciones globales existentes)
+                await ensureAssetsCached();
+                console.log('Assets descargados y almacenados en caché.');
+
+                // 3. Reemplazar las fuentes de audio e imagen con los nuevos blobs
+                await replaceSrcWithCache();
+                console.log('Elementos multimedia actualizados con la nueva caché.');
+            } catch (e) {
+                console.error('Error durante la descarga de caché:', e);
+            }
+        }
+    },
+
+    reset: function() { restartGame(); },
+    unlockAllSkins: function() {
+        skinItems.forEach(item => { if (!ownedSkins.includes(item.emoji)) ownedSkins.push(item.emoji); });
+        initShop();
+        console.log("Todas las skins de emoji desbloqueadas");
+    }
+};
+
+// Reiniciar multiplicadores al resetear (opcional, si quieres mantener la funcionalidad)
+const originalRestart = restartGame;
+restartGame = function() {
+    devCPSMult = 1;
+    devCPCMult = 1;
+    originalRestart();
+};
+
+const originalLoad = loadGame;
+loadGame = function() {
+    devCPSMult = 1;
+    devCPCMult = 1;
+    originalLoad();
+};
+
+// Variable global para duración del powerup y modificación de spawnPowerup
+window.powerupDuration = 10000; // valor por defecto
+const originalSpawn = spawnPowerup;
+spawnPowerup = function() {
+    if (powerupVisible) return;
+    const powerup = document.getElementById('powerup');
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 100);
+    powerup.style.left = x + 'px';
+    powerup.style.top = y + 'px';
+    powerup.style.display = 'flex';
+    powerupVisible = true;
+    if (powerupTimeout) clearTimeout(powerupTimeout);
+    powerupTimeout = setTimeout(() => {
+        powerup.style.display = 'none';
+        powerupVisible = false;
+        schedulePowerup();
+    }, powerupDuration);
+};
+
+// -----------------------------------------------------------------------------------
+// ---------------- FIN DE LA SECCIÓN DE LA CONSOLA DE DESARROYO ---------------------
+// -----------------------------------------------------------------------------------
+
+        // Función para actualizar las estadísticas en la sección de estadísticas
+        function updateStats() {
+            const now = Date.now();
+            const sessionElapsed = Math.floor((now - sessionStartTime) / 1000);
+            const totalPlayTime = accumulatedPlayTime + sessionElapsed;
+
+            let buildingsStr = buildings.map(b => `${getT('b'+b.id)}: ${b.owned}`).join(', ');
+
+            const startMinutes = Math.floor((now - sessionStartTime) / 60000);
+            const startSeconds = Math.floor((now - sessionStartTime) / 1000) % 60;
+            const startTimeStr = `${startMinutes}${getT('min')} ${startSeconds}${getT('sec')}`;
+
+            const statsHtml = `
+                <div><span class="stat-label">${getT('totalCookies')}:</span> <span class="stat-value">${formatStat(cookies)}</span></div>
+                <div><span class="stat-label">${getT('sessionCookies')}:</span> <span class="stat-value">${formatStat(totalEver)}</span></div>
+                <div><span class="stat-label">${getT('totalEverCookies')}:</span> <span class="stat-value">${formatStat(totalEver)}</span></div>
+                <div><span class="stat-label">${getT('startTime')}:</span> <span class="stat-value">${startTimeStr}</span></div>
+                <div><span class="stat-label">${getT('buildingsOwned')}:</span> <span class="stat-value">${buildingsStr}</span></div>
+                <div><span class="stat-label">${getT('cps')}:</span> <span class="stat-value">${formatStat(cps)}</span></div>
+                <div><span class="stat-label">${getT('cpsMultiplier')}:</span> <span class="stat-value">${(cps / (buildings.reduce((acc, b) => acc + (b.owned * b.cps), 0) || 1)).toFixed(2)}x</span></div>
+                <div><span class="stat-label">${getT('rawCps')}:</span> <span class="stat-value">${formatStat(cps)}</span></div>
+                <div><span class="stat-label">${getT('highestCps')}:</span> <span class="stat-value">${formatStat(highestCpsThisSession)}</span></div>
+                <div><span class="stat-label">${getT('cpc')}:</span> <span class="stat-value">${formatStat(cpc)}</span></div>
+                <div><span class="stat-label">${getT('totalClicks')}:</span> <span class="stat-value">${formatStat(totalClicks)}</span></div>
+                <div><span class="stat-label">${getT('manualCookies')}:</span> <span class="stat-value">${formatStat(manualCookies)}</span></div>
+                <div><span class="stat-label">${getT('totalPlayTime')}:</span> <span class="stat-value">${formatTime(totalPlayTime)}</span></div>
+            `;
+            document.getElementById('stats-content').innerHTML = statsHtml;
+        }
+
+    // Función para actualizar los mensajes de abuelas y noticias de edificios (independientes), fue un lio de programación
+ function updateNewsMessage() {
+    const grandmaEl = document.getElementById('grandma-news-message');
+    const buildingEl = document.getElementById('building-news-message');
+    if (!grandmaEl || !buildingEl) return;
+
+    // Si se alcanzó el infinito, mostrar mensajes especiales
+    if (cookies >= 1e300 || !isFinite(cookies)) {
+        grandmaEl.innerText = getT('infinity_grandma');
+        buildingEl.innerText = getT('infinity_news');
+        return;
+    }
+
+    // --- PANEL DE ABUELAS ---
+    if (buildings[0].owned > 0) {
+        let grandmaCount = buildings[0].owned;
+        let listKey = grandmaCount < 50 ? 'grandma_low' : 'grandma_high';
+        let maxIndex = grandmaCount < 50 ? 6 : 7;
+        let index = Math.floor(Math.random() * maxIndex);
+        let key = listKey + '_' + index;
+        grandmaEl.innerText = getT(key);
+    } else {
+        grandmaEl.innerText = ''; // Sin abuelas, se limpia
+    }
+
+    // --- PANEL DE NOTICIAS DE EDIFICIOS (hornos, minas, fábricas) ---
+    let availableNews = [];
+    // Horno (id1) -> noticias oven_*
+    if (buildings[1].owned > 0) {
+        for (let i = 0; i < 5; i++) availableNews.push({ type: 'oven', index: i });
+    }
+    // Mina (id3) -> noticias mine_*
+    if (buildings[3].owned > 0) {
+        for (let i = 0; i < 6; i++) availableNews.push({ type: 'mine', index: i });
+    }
+    // Fábrica (id2) -> noticias factory_*
+    if (buildings[2].owned > 0) {
+        for (let i = 0; i < 5; i++) availableNews.push({ type: 'factory', index: i });
+    }
+
+    if (availableNews.length > 0) {
+        let chosen = availableNews[Math.floor(Math.random() * availableNews.length)];
+        let key = chosen.type + '_' + chosen.index;
+        let msg = getT(key);
+        // Reemplazar {n} en noticias de mina con número aleatorio
+        if (chosen.type === 'mine' && (chosen.index === 0 || chosen.index === 1)) {
+            let n = Math.floor(Math.random() * 1000) + 2; // entre 2 y 1001
+            msg = msg.replace('[{n}]', n);
+        }
+        buildingEl.innerText = msg;
+    } else {
+        buildingEl.innerText = ''; // Sin otros edificios, se limpia
+    }
+}
+
+        // Función Principal Para Actualizar Toda La UI, Se Llama Después De Cualquier Cambio En El Juego, Por Ejemplo, Después De Comprar Algo O Hacer Click
+        function updateUI() {
+            if (cookies >= 1e300 || infinityReached) {
+    document.getElementById('c-count').innerText = "Infinity";
+    // Activar bloqueos automáticamente
+    lockCookies = true;
+    lockCPS = true;
+    lockCPC = true;
+    lockClick = true;
+    infinityReached = true;
+
+    // Ocultar powerup si está visible
+    const powerup = document.getElementById('powerup');
+    powerup.style.display = 'none';
+    powerupVisible = false;
+    if (powerupTimeout) {
+    clearTimeout(powerupTimeout);
+    powerupTimeout = null;
+}
+} else {
+            document.getElementById('c-count').innerText = formatAbbr(cookies);
+}
+            document.getElementById('cps-display').innerText = formatAbbr(cps);
+            document.getElementById('cpc-display').innerText = formatAbbr(cpc);
+
+            document.title = `${formatAbbr(cookies)} ${getT('cookiesLabel')} - ${getT('title')}`;
+
+            
+            updateCounterIcon();
+            updateStats();
+
+             // Actualizar mensaje de hito
+            const skinName = getSkinName(currentSkin);
+            const msgEl = document.getElementById('milestone-message');
+            if (msgEl) {
+                msgEl.innerText = getMilestoneMessage(cookies, skinName);
+            }
+
+            // Actualizar noticias (se llama también en intervalo, pero aquí por si cambia rápido)
+            // No se llama directamente para no sobreescribir el intervalo, pero se puede actualizar si no hay abuelas y cambia algo
+            // Mejor dejarlo al intervalo.
+
+
+            // Actualizar estado de los botones existentes
+            document.querySelectorAll('.btn-buy[data-action="buyBuilding"]').forEach(btn => {
+                let id = btn.dataset.id;
+                let b = buildings[id];
+                btn.disabled = cookies < b.cost;
+                btn.innerText = formatAbbr(b.cost);
+            });
+            document.querySelectorAll('.btn-buy[data-action="buyClick"]').forEach(btn => {
+                let id = btn.dataset.id;
+                let u = clickUps[id];
+                btn.disabled = cookies < u.cost;
+                btn.innerText = formatAbbr(u.cost);
+            });
+            document.querySelectorAll('.btn-buy[data-action="buyBuildingEnhance"]').forEach(btn => {
+                let i = btn.dataset.id;
+                let b = buildings[i];
+                let level = buildingEnhance[i];
+                let cost = Math.floor(b.base * Math.pow(2, level) * 10);
+                btn.disabled = cookies < cost;
+                btn.innerText = formatAbbr(cost);
+            });
+            document.querySelectorAll('.btn-buy[data-action="buyClickEnhance"]').forEach(btn => {
+                let i = btn.dataset.id;
+                let u = clickUps[i];
+                let level = clickEnhance[i];
+                let cost = Math.floor(u.base * Math.pow(2, level) * 10);
+                btn.disabled = cookies < cost;
+                btn.innerText = formatAbbr(cost);
+            });
+            document.querySelectorAll('.btn-buy[data-action="buySkin"]').forEach(btn => {
+                let emoji = btn.dataset.emoji;
+                let cost = parseInt(btn.dataset.cost);
+                let owned = ownedSkins.includes(emoji);
+                btn.disabled = !owned && cookies < cost;
+                btn.innerText = owned ? getT('use') : formatAbbr(cost);
+            });
+
+            checkAch();
+        }
+
+// Permite desb. logros
+        function checkAch() {
+            let newUnlock = false;
+            if (totalEver >= 100 && !unlockedAch.includes(0)) { // precio de desbloqueo = 100 cookies
+                unlockedAch.push(0);
+                newUnlock = true;
+            }
+            if (totalEver >= 1000000 && !unlockedAch.includes(1)) { // 10M
+                unlockedAch.push(1);
+                newUnlock = true;
+            }
+            if (totalEver >= 100000000 && !unlockedAch.includes(2)) { // 100M creo, no me acuerdo bien jaja
+                unlockedAch.push(2);
+                newUnlock = true;
+            }
+
+            if (cookies >= 1e300 && !unlockedAch.includes(3)) { // 1e300 cookies en mano, un numero ridiculo que dudo que alguien alcance sin trucos o la dev console, pero bueno, es un logro secreto xd
+               unlockedAch.push(3);
+               newUnlock = true;
+             }
+
+             // LOGROS TOP SECRET, SOLO PARA HACKERS XD //
+
+             // Logro ultra secreto si se supera el infinito (solo posible con hacks)
+            if (cookies > 1e301 && isFinite(cookies) && !unlockedAch.includes(4)) {
+            unlockedAch.push(4);
+            newUnlock = true;
+             }
+
+             // Logro infinito absoluto (cuando cookies es Infinity segun java)
+             if (!isFinite(cookies) && !unlockedAch.includes(5)) {
+             unlockedAch.push(5);
+             newUnlock = true;
+               }
+
+            if (newUnlock) { // Reproducir Sonido De Logros, wtf a veces escribo todo en mayusculas y sin acento xdddd
+                playSound('arch-sfx');
+                unsavedChanges = true;
+                updateUnsavedWarning();
+            }
+            let aH = "";
+            unlockedAch.forEach(id => aH += `<div class="ach-item">${getT('ach'+id)}</div>`);
+            document.getElementById('ach-list').innerHTML = aH;
+        }
+// Funcion De Cambiar Lenguaje E Idioma
+        function changeLanguage(l) {
+            currentLang = l; // ID De Idioma Default Español = 1
+            document.getElementById('main-title').innerText = getT('title');
+            document.getElementById('label-data').innerText = getT('data');
+            document.getElementById('btn-save').innerText = getT('save');
+            document.getElementById('btn-load').innerText = getT('load');
+            document.getElementById('btn-restart').innerText = getT('restart');
+            document.getElementById('btn-export').innerText = getT('export');
+            document.getElementById('btn-import').innerText = getT('import');
+            document.getElementById('label-sound').innerText = getT('sound');
+            document.getElementById('btn-music').innerText = getT('music');
+            document.getElementById('btn-stop').innerText = getT('stop');
+            document.getElementById('btn-sfx').innerText = getT('sfx');
+            document.getElementById('label-trophies').innerText = getT('trophies');
+            document.getElementById('label-click').innerText = getT('click');
+            document.getElementById('label-click-power').innerText = getT('clickPower');
+            document.getElementById('label-industry').innerText = getT('industry');
+            document.getElementById('label-custom').innerText = getT('custom');
+            document.getElementById('label-quality').innerText = getT('quality');
+            document.getElementById('opt-smooth').innerText = getT('smooth');
+            document.getElementById('opt-pixel').innerText = getT('pixel');
+            document.getElementById('btn-upload').innerText = getT('upload');
+            document.getElementById('label-stats').innerText = getT('stats');
+            document.getElementById('label-upgrades').innerText = getT('upgrades');
+            // Actualizar etiqueta del interruptor de autoguardado
+            document.getElementById('autosave-label').innerText = getT('autosave_toggle');
+            updateUnsavedWarning();
+            initShop();
+            updateNewsMessage(); // actualizar mensaje al cambiar idioma
+        }
+
+        function toggleTheme() {
+            const b = document.body;
+            const isDark = b.getAttribute('data-theme') === 'dark';
+            b.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('theme-toggle').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        function selectSlot(s) { currentSlot = s; [0,1,2].forEach(i => document.getElementById('slot-'+i).classList.toggle('slot-active', i===s)); }
+// Guarda Estos Datos Cuando Guardes Tus Galletas
+        function saveGame(showAlert = true) {
+            const now = Date.now();
+            const sessionElapsed = Math.floor((now - sessionStartTime) / 1000);
+            const totalPlayTime = accumulatedPlayTime + sessionElapsed;
+            const data = { cookies, totalEver, cpc, buildings, clickUps, unlockedAch, ownedSkins, currentSkin, skinType, imgData, totalClicks, manualCookies, accumulatedPlayTime: totalPlayTime, highestCpsThisSession, buildingEnhance, clickEnhance };
+            localStorage.setItem('foodClicker_v45_'+currentSlot, JSON.stringify(data));
+            unsavedChanges = false;
+            updateUnsavedWarning();
+            if (showAlert) alert(getT('saved'));
+        }
+// Auto Guardado Cada 6 Min Como En Minecraft
+        function autosave() {
+            const statusDiv = document.getElementById('autosave-status');
+            if (statusDiv) {
+                statusDiv.innerText = getT('autosave');
+                statusDiv.style.display = 'block';
+            }
+            saveGame(false);
+            setTimeout(() => {
+                if (statusDiv) statusDiv.style.display = 'none';
+            }, 1000);
+        }
+
+        // Variables para controlar el intervalo de autoguardado
+        let autosaveInterval = null;
+
+        function startAutosave() {
+            if (autosaveInterval) clearInterval(autosaveInterval);
+            autosaveInterval = setInterval(autosave, 360000); // 6 minutos
+        }
+
+        function stopAutosave() {
+            if (autosaveInterval) {
+                clearInterval(autosaveInterval);
+                autosaveInterval = null;
+            }
+        }
+
+// Cargar Partida Y Sus Estadisticas
+        function loadGame() {
+            const raw = localStorage.getItem('foodClicker_v45_'+currentSlot);
+            if(raw) {
+                const d = JSON.parse(raw);
+                cookies = d.cookies; totalEver = d.totalEver; cpc = d.cpc;
+                buildings = d.buildings; clickUps = d.clickUps; unlockedAch = d.unlockedAch;
+                ownedSkins = d.ownedSkins; currentSkin = d.currentSkin; skinType = d.skinType; imgData = d.imgData;
+                totalClicks = d.totalClicks || 0;
+                manualCookies = d.manualCookies || 0;
+                accumulatedPlayTime = d.accumulatedPlayTime || 0;
+                highestCpsThisSession = d.highestCpsThisSession || 0;
+                if (d.buildingEnhance) buildingEnhance = d.buildingEnhance; else buildingEnhance = new Array(buildings.length).fill(0);
+                if (d.clickEnhance) clickEnhance = d.clickEnhance; else clickEnhance = new Array(clickUps.length).fill(0);
+                sessionStartTime = Date.now();
+                calculateCPS(); calculateCPC(); applySkin(); initShop();
+                unsavedChanges = false;
+                updateUnsavedWarning();
+                updateNewsMessage(); // actualizar noticias al cargar
+            }
+        }
+// Destruye Tu Universo Reseteando!!
+        function restartGame() {
+            if (confirm(getT('restartConfirm'))) { // Restaura Los Datos Y Estadisticas Mencionadas Abajo
+                cookies = 0; totalEver = 0; cpc = 1;
+                lockCookies = false; // Permite Que Puedas Jugar Sin Bloqueos Despues Del Reinicio (Mantén Estas Reglas Aqui O Sino Es Injugable)
+                lockCPS = false;
+                lockCPC = false;
+                lockClick = false;
+                infinityReached = false;
+                buildings = [
+                    { id: 0, cost: 72, base: 72, owned: 0, cps: 2 },
+                    { id: 1, cost: 500, base: 500, owned: 0, cps: 10 },
+                    { id: 2, cost: 5000, base: 5000, owned: 0, cps: 50 },
+                    { id: 3, cost: 30000, base: 30000, owned: 0, cps: 200 },
+                    { id: 4, cost: 250000, base: 250000, owned: 0, cps: 1000 },
+                    { id: 5, cost: 5000000, base: 5000000, owned: 0, cps: 10000 },
+                    { id: 6, cost: 100000000, base: 100000000, owned: 0, cps: 50000 }
+                ];
+                clickUps = [
+                    { id: 0, cost: 100, base: 100, owned: 0, power: 2 },
+                    { id: 1, cost: 1500, base: 1500, owned: 0, power: 10 },
+                    { id: 2, cost: 15000, base: 15000, owned: 0, power: 100 },
+                    { id: 3, cost: 100000, base: 100000, owned: 0, power: 500 },
+                    { id: 4, cost: 1000000, base: 1000000, owned: 0, power: 1000 },
+                    { id: 5, cost: 20000000, base: 20000000, owned: 0, power: 10000 }
+                ];
+                unlockedAch = [];
+                ownedSkins = ["🍪"];
+                currentSkin = "🍪"; skinType = "emoji"; imgData = "";
+                totalClicks = 0; manualCookies = 0; accumulatedPlayTime = 0; highestCpsThisSession = 0;
+                buildingEnhance = new Array(buildings.length).fill(0);
+                clickEnhance = new Array(clickUps.length).fill(0);
+                sessionStartTime = Date.now();
+                if (powerupTimeout) clearTimeout(powerupTimeout);
+                document.getElementById('powerup').style.display = 'none';
+                powerupVisible = false;
+                schedulePowerup();
+                calculateCPS(); calculateCPC(); applySkin(); initShop();
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                updateNewsMessage(); // reiniciar noticias
+            }
+        }
+// Exporta Tu save Como JSON Y Se Incluyen La Mayoria De Los Datos, Creo...
+        function exportSlot() {
+            const now = Date.now();
+            const sessionElapsed = Math.floor((now - sessionStartTime) / 1000);
+            const totalPlayTime = accumulatedPlayTime + sessionElapsed;
+            const data = { cookies, totalEver, cpc, buildings, clickUps, unlockedAch, ownedSkins, currentSkin, skinType, imgData, totalClicks, manualCookies, accumulatedPlayTime: totalPlayTime, highestCpsThisSession, buildingEnhance, clickEnhance };
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `foodclicker_slot${currentSlot+1}_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+// Leer Que Slot Contiene Info
+        function importSlot(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const d = JSON.parse(e.target.result); // Si El Archivo Esta Corrupto Mostrar Error
+                    if (typeof d.cookies !== 'number' || typeof d.totalEver !== 'number' || !Array.isArray(d.buildings)) {
+                        alert('Archivo no válido');
+                        return;
+                    }
+                    if (confirm(getT('unsaved') + ' ' + getT('restartConfirm'))) {
+                        cookies = d.cookies; totalEver = d.totalEver; cpc = d.cpc;
+                        buildings = d.buildings; clickUps = d.clickUps; unlockedAch = d.unlockedAch;
+                        ownedSkins = d.ownedSkins; currentSkin = d.currentSkin; skinType = d.skinType; imgData = d.imgData;
+                        totalClicks = d.totalClicks || 0; manualCookies = d.manualCookies || 0;
+                        accumulatedPlayTime = d.accumulatedPlayTime || 0; highestCpsThisSession = d.highestCpsThisSession || 0;
+                        buildingEnhance = d.buildingEnhance || new Array(buildings.length).fill(0);
+                        clickEnhance = d.clickEnhance || new Array(clickUps.length).fill(0);
+                        sessionStartTime = Date.now();
+                        calculateCPS(); calculateCPC(); applySkin(); initShop();
+                        unsavedChanges = false;
+                        updateUnsavedWarning();
+                        updateNewsMessage(); // actualizar noticias al importar
+                    }
+                } catch (ex) {
+                    alert('Error al leer archivo');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+// Manejo Del Precio De La Musica. se me olvido el acento pero no lo pondre
+        function handleMusicUpload(e) {
+            if(cookies < 5000) return alert("Necesitas 5k");
+            const file = e.target.files[0];
+            if(file) { 
+                cookies -= 5000;
+                document.getElementById('bg-audio').src = URL.createObjectURL(file);
+                document.getElementById('bg-audio').play().catch(()=>{});
+                triggerFlash(); 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                updateUI();
+            }
+        }
+        function toggleMusic() { 
+            const a = document.getElementById('bg-audio'); 
+            a.paused ? a.play().catch(()=>{}) : a.pause(); 
+        }
+        function stopMusic() { 
+            const a = document.getElementById('bg-audio'); 
+            a.pause(); a.currentTime = 0; 
+        }
+        function handleSfxUpload(e) { 
+            const f = e.target.files[0]; 
+            if(f) document.getElementById('click-sfx').src = URL.createObjectURL(f); 
+        }
+        function handleImageUpload(e) {
+            if(cookies < 1000) return alert("1k requerido");
+            const f = e.target.files[0];
+            if(f) {
+                cookies -= 1000;
+                const reader = new FileReader();
+                reader.onload = (ev) => { imgData = ev.target.result; skinType = "image"; applySkin(); };
+                reader.readAsDataURL(f);
+                triggerFlash(); 
+                unsavedChanges = true;
+                updateUnsavedWarning();
+                updateUI();
+            }
+        }
+        function updateRender() { document.getElementById('main-image').className = document.getElementById('render-mode').value === 'pixel' ? 'render-pixel' : ''; }
+
+        // Event delegation para todos los botones de compra
+        document.addEventListener('click', function(e) {
+            const target = e.target;
+            if (!target.classList.contains('btn-buy')) return;
+            e.preventDefault(); // opcional
+
+            const action = target.dataset.action;
+            const id = target.dataset.id;
+            const emoji = target.dataset.emoji;
+            const cost = target.dataset.cost;
+
+            if (action === 'buyBuilding') {
+                buyBuilding(parseInt(id));
+            } else if (action === 'buyClick') {
+                buyClick(parseInt(id));
+            } else if (action === 'buyBuildingEnhance') {
+                buyBuildingEnhance(parseInt(id));
+            } else if (action === 'buyClickEnhance') {
+                buyClickEnhance(parseInt(id));
+            } else if (action === 'buySkin') {
+                buySkin(emoji, parseInt(cost));
+            }
+        });
+
+        setInterval(() => { 
+            if (!lockCPS && cps > 0) {
+                cookies += (cps/10); 
+                totalEver += (cps/10); 
+                updateUI(); 
+            } 
+        }, 100);
+
+        // Iniciar autoguardado por defecto
+        startAutosave();
+
+        // Manejar el cambio del interruptor de autoguardado
+        document.getElementById('autosave-toggle').addEventListener('change', function(e) {
+            playSound('buy-sfx'); // Reproducir sonido de compra
+            const statusText = document.getElementById('autosave-status-text');
+            if (e.target.checked) {
+                statusText.innerText = 'ON';
+                startAutosave();
+            } else {
+                statusText.innerText = 'OFF';
+                stopAutosave();
+            }
+        });
+
+        schedulePowerup();
+        
+        // Actualizar noticias cada 5 segundos
+        setInterval(updateNewsMessage, 5000);
+
+// Si Es Android o iOS La IU Cambia
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+    // En móviles, inicializar audio con el primer clic en cualquier parte
+    const firstInteraction = () => {
+        initAudio();
+        document.removeEventListener('click', firstInteraction);
+        document.removeEventListener('touchstart', firstInteraction);
+    };
+    document.addEventListener('click', firstInteraction, { once: true });
+    document.addEventListener('touchstart', firstInteraction, { once: true });
+} else {
+    // En escritorio, el audio ya puede reproducirse sin restricciones
+    audioInitialized = true;
+}
+        changeLanguage('es'); // Iniciar En Español Por Defecto
+        calculateCPC(); // Inicializar cpc
+        updateNewsMessage(); // Mostrar mensaje inicial
+
+ // -------------------- OFFLINE CACHE (AUDIOS + IMÁGENES) --------------------
+        const CACHE_NAME = 'food-clicker-assets';
+        const ASSETS_TO_CACHE = [
+            // Audios
+            'https://archive.org/download/foodclicker-archive/assets/mus/bg-music.mp3',
+            'https://archive.org/download/foodclicker-archive/assets/sfx/click.mp3',
+            'https://archive.org/download/foodclicker-archive/assets/sfx/buy.mp3',
+            'https://archive.org/download/foodclicker-archive/assets/sfx/arch.mp3',
+            // Imágenes de iconos sociales
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Octicons-mark-github.svg/960px-Octicons-mark-github.svg.png?_=20180806170715',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/3840px-YouTube_full-color_icon_%282017%29.svg.png'
+        ];
+
+        async function ensureAssetsCached() {
+            if (!navigator.onLine) {
+                console.log('Sin conexión, se usaran los archivos que ya estan en caché, si no, no se intentara cachear.');
+                return;
+            }
+            try {
+                const cache = await caches.open(CACHE_NAME);
+                const requests = ASSETS_TO_CACHE.map(url => new Request(url));
+                const results = await Promise.allSettled(requests.map(req => cache.match(req)));
+                const toAdd = [];
+                results.forEach((res, i) => {
+                    if (res.status === 'fulfilled' && !res.value) {
+                        toAdd.push(ASSETS_TO_CACHE[i]);
+                    }
+                });
+                if (toAdd.length > 0) {
+                    await Promise.allSettled(toAdd.map(url => cache.add(url).catch(e => console.warn('Fallo al añadir a caché', url, e))));
+                    console.log('Recursos añadidos a caché:', toAdd);
+                } else {
+                    console.log('Todos los recursos ya están en caché.');
+                }
+            } catch (e) {
+                console.warn('Error al abrir la caché', e);
+            }
+        }
+
+        async function replaceSrcWithCache() {
+            const cache = await caches.open(CACHE_NAME);
+            // Reemplazar audios
+            document.querySelectorAll('audio').forEach(async (audio) => {
+                const src = audio.src;
+                if (src.startsWith('blob:')) return;
+                const response = await cache.match(src);
+                if (response) {
+                    try {
+                        const blob = await response.blob();
+                        const wasPlaying = !audio.paused;
+                        const currentTime = audio.currentTime;
+                        const url = URL.createObjectURL(blob);
+                        audio.src = url;
+                        if (wasPlaying) {
+                            audio.currentTime = currentTime;
+                            audio.play().catch(() => {});
+                        }
+                    } catch (e) {
+                        console.warn('Error reemplazando audio', src, e);
+                    }
+                }
+            });
+            // Reemplazar imágenes
+            document.querySelectorAll('img').forEach(async (img) => {
+                const src = img.src;
+                if (src.startsWith('blob:')) return;
+                const response = await cache.match(src);
+                if (response) {
+                    try {
+                        const blob = await response.blob();
+                        const url = URL.createObjectURL(blob);
+                        img.src = url;
+                    } catch (e) {
+                        console.warn('Error reemplazando imagen', src, e);
+                    }
+                }
+            });
+        }
+
+        async function setupOfflineAssets() {
+            await ensureAssetsCached();
+            await replaceSrcWithCache();
+        }
+
+        if ('caches' in window) {
+            if (document.readyState === 'complete') {
+                setupOfflineAssets();
+            } else {
+                window.addEventListener('load', setupOfflineAssets);
+            }
+        } else {
+            console.warn('Cache API no soportada, los recursos no funcionarán sin conexión.');
+        }
+    </script>
+</body>
+</html>

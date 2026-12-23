@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Close Tag Checker</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <div class="w-full max-w-3xl bg-white shadow rounded-xl p-6">
+    <h1 class="text-2xl font-bold text-center mb-4">HTML Close Tag Checker</h1>
+
+    <!-- Input area -->
+    <textarea id="htmlInput"
+      class="w-full border rounded-lg p-3 h-64 focus:ring-2 focus:ring-blue-400 outline-none font-mono text-sm leading-5"
+      placeholder="Paste your HTML code here..."></textarea>
+
+    <!-- Button -->
+    <div class="flex justify-center mt-4">
+      <button onclick="checkTags()"
+        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+        Check HTML
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="mt-6 space-y-2"></div>
+  </div>
+
+  <script>
+    function checkTags() {
+      const input = document.getElementById("htmlInput").value;
+      const results = document.getElementById("results");
+      results.innerHTML = "";
+
+      const tagRegex = /<\/?([a-zA-Z0-9-]+)(\s+[^>]*)?>/g;
+      const stack = [];
+      const errors = [];
+
+      const selfClosing = new Set([
+        "area","base","br","col","embed","hr","img","input",
+        "link","meta","param","source","track","wbr"
+      ]);
+
+      let match;
+      while ((match = tagRegex.exec(input)) !== null) {
+        const fullTag = match[0];
+        const tagName = match[1].toLowerCase();
+        const isClosing = fullTag.startsWith("</");
+
+        // Get line number by counting newlines up to index
+        const line = input.slice(0, match.index).split("\n").length;
+
+        if (selfClosing.has(tagName)) continue;
+
+        if (!isClosing) {
+          // Opening tag
+          stack.push({ tag: tagName, index: match.index, line });
+        } else {
+          // Closing tag
+          if (stack.length === 0) {
+            errors.push({ msg: `Unexpected closing tag </${tagName}>`, line, tag: tagName });
+          } else {
+            const last = stack.pop();
+            if (last.tag !== tagName) {
+              errors.push({
+                msg: `Mismatched closing tag: expected </${last.tag}> but found </${tagName}>`,
+                line,
+                expected: last.tag,
+                found: tagName
+              });
+            }
+          }
+        }
+      }
+
+      // Any unclosed tags left in stack
+      while (stack.length > 0) {
+        const unclosed = stack.pop();
+        errors.push({ msg: `Unclosed tag <${unclosed.tag}>`, line: unclosed.line, tag: unclosed.tag });
+      }
+
+      // Display results
+      if (errors.length === 0) {
+        results.innerHTML = `<div class="p-4 bg-green-50 border border-green-300 rounded-lg text-green-700">
+          ✅ No issues found. All tags are properly closed.
+        </div>`;
+      } else {
+        results.innerHTML = errors.map((err, i) => {
+          const details = [];
+          if (err.expected && err.found) {
+            details.push(`<div class="text-sm text-gray-600 ml-2">Expected: &lt;/${err.expected}&gt;</div>`);
+            details.push(`<div class="text-sm text-gray-600 ml-2">Found: &lt;/${err.found}&gt;</div>`);
+          }
+          if (err.tag && !err.expected) {
+            details.push(`<div class="text-sm text-gray-600 ml-2">Tag: &lt;${err.tag}&gt;</div>`);
+          }
+          return `
+            <div class="p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 cursor-pointer"
+              onclick="highlightLine(${err.line})">
+              ⚠️ Line ${err.line}: ${err.msg}
+              ${details.join("")}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function highlightLine(lineNumber) {
+      const textarea = document.getElementById("htmlInput");
+      const lines = textarea.value.split("\n");
+
+      let start = 0;
+      for (let i = 0; i < lineNumber - 1; i++) {
+        start += lines[i].length + 1;
+      }
+      const end = start + lines[lineNumber - 1].length;
+
+      textarea.focus();
+      textarea.setSelectionRange(start, end);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "АРКАДА — 17 браузерных игр",
+  "short_name": "АРКАДА",
+  "description": "17 браузерных игр: бильярд 3D, шахматы, шашки, аркады и игры на двоих.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon.svg?v=8",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

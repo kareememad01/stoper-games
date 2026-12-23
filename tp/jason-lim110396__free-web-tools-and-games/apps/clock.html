@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realtime Clock Themes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    .theme-modern { background: linear-gradient(to right, #667eea, #764ba2); color: white; font-family: sans-serif; }
+    .theme-pixel { background: black; color: limegreen; font-family: 'Press Start 2P', monospace; }
+    .theme-neon { background: #0f0f0f; color: #ff00ff; text-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff; font-family: monospace; }
+    .theme-retro { background: #f4e1d2; color: #2b2b2b; font-family: 'Courier New', monospace; }
+    .theme-ocean { background: linear-gradient(to bottom, #1e3c72, #2a5298); color: #e0f7fa; font-family: 'Arial Black', sans-serif; }
+    .theme-fire { background: linear-gradient(to bottom, #ff512f, #dd2476); color: yellow; text-shadow: 0 0 10px orange, 0 0 20px red; font-family: Impact, sans-serif; }
+    .theme-matrix { background: black; color: #00ff00; font-family: monospace; text-shadow: 0 0 5px #00ff00; }
+    .theme-sunset { background: linear-gradient(to right, #ff7e5f, #feb47b); color: #fff; font-family: sans-serif; }
+    .theme-forest { background: linear-gradient(to bottom, #0b6623, #3d9140); color: #d4edda; font-family: 'Courier New', monospace; }
+    .theme-sky { background: linear-gradient(to bottom, #87ceeb, #4682b4); color: #fff; font-family: 'Arial', sans-serif; }
+    .theme-space { background: linear-gradient(to right, #000000, #434343); color: #f0f0f0; font-family: monospace; }
+    .theme-candy { background: linear-gradient(to right, #ff9a9e, #fad0c4); color: #000; font-family: 'Comic Sans MS', cursive; }
+    .theme-gold { background: linear-gradient(to right, #d4af37, #ffd700); color: #000; font-family: serif; }
+    .theme-ice { background: linear-gradient(to bottom, #e0f7fa, #b2ebf2); color: #00796b; font-family: 'Arial', sans-serif; }
+    .theme-moon { background: #2c3e50; color: #ecf0f1; font-family: 'Courier New', monospace; }
+    .theme-lava { background: linear-gradient(to right, #ff4500, #ff6347); color: #fff; font-family: Impact, sans-serif; }
+    body, #app { transition: all 0.5s ease; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center theme-modern" id="app">
+  <!-- Date -->
+  <div class="text-2xl md:text-4xl mb-4" id="date"></div>
+  <!-- Clock -->
+  <div class="text-8xl md:text-9xl lg:text-[10rem] font-bold text-center" id="clock"></div>
+
+  <!-- Bottom controls -->
+  <div class="absolute bottom-5 flex gap-6 items-center">
+    <button id="themeBtn" class="px-4 py-2 bg-white/20 rounded-lg hover:bg-white/40 transition">🔄 Theme</button>
+    <button id="fullscreenBtn" class="px-4 py-2 bg-white/20 rounded-lg hover:bg-white/40 transition">⛶ Fullscreen</button>
+  </div>
+
+  <script>
+    const clock = document.getElementById('clock');
+    const dateEl = document.getElementById('date');
+    const app = document.getElementById('app');
+    const themeBtn = document.getElementById('themeBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    const themes = ['theme-modern','theme-pixel','theme-neon','theme-retro','theme-ocean','theme-fire','theme-matrix','theme-sunset','theme-forest','theme-sky','theme-space','theme-candy','theme-gold','theme-ice','theme-moon','theme-lava'];
+    let currentThemeIndex = 0;
+
+    function updateClock(){
+      const now = new Date();
+      const time = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const date = now.toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+      clock.textContent = time;
+      dateEl.textContent = date;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchTheme(){
+      app.classList.remove(...themes);
+      currentThemeIndex = (currentThemeIndex+1)%themes.length;
+      app.classList.add(themes[currentThemeIndex]);
+    }
+
+    themeBtn.addEventListener('click', switchTheme);
+
+    fullscreenBtn.addEventListener('click', ()=>{
+      if(!document.fullscreenElement){
+        app.requestFullscreen().catch(err=>alert(`Error: ${err.message}`));
+      }else{
+        document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>

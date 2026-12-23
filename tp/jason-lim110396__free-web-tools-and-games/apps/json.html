@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JSON Reader</title>
+  <script src="tailwind.css"></script>
+
+
+  <style>
+    .tree ul {
+      list-style-type: none;
+      padding-left: 1rem;
+      border-left: 1px solid #ccc;
+    }
+    .tree li {
+      margin: 0.25rem 0;
+      position: relative;
+    }
+    .tree-toggle {
+      cursor: pointer;
+      user-select: none;
+      margin-right: 0.3rem;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+  <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-4xl">
+    <h1 class="text-2xl font-bold mb-4 text-center">📄 JSON Tree Viewer & Validator</h1>
+
+    <label for="jsonInput" class="block font-medium mb-2">Paste your JSON:</label>
+    <textarea id="jsonInput" rows="10" class="w-full p-3 border rounded font-mono text-sm mb-4" placeholder='{"name": "ChatGPT", "type": "AI"}'></textarea>
+
+    <button id="validateBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full mb-4">
+      Validate & View JSON
+    </button>
+
+    <div id="output" class="text-sm font-mono text-gray-800 whitespace-pre-wrap overflow-x-auto"></div>
+  </div>
+
+  <script>
+    const jsonInput = document.getElementById("jsonInput");
+    const output = document.getElementById("output");
+    const validateBtn = document.getElementById("validateBtn");
+
+    validateBtn.addEventListener("click", () => {
+      const input = jsonInput.value.trim();
+      output.innerHTML = '';
+      try {
+        const parsed = JSON.parse(input);
+        output.classList.remove("text-red-600");
+        output.classList.add("text-green-700");
+        output.classList.add("tree");
+        output.appendChild(buildTree(parsed));
+      } catch (e) {
+        const match = e.message.match(/position (\d+)/);
+        let lineMessage = "";
+        if (match) {
+          const pos = parseInt(match[1]);
+          const lines = input.substring(0, pos).split("\n");
+          const errorLine = lines.length;
+          lineMessage = `Error at line ${errorLine}: `;
+        }
+        output.innerText = `${lineMessage}${e.message}`;
+        output.classList.remove("text-green-700");
+        output.classList.add("text-red-600");
+        output.classList.remove("tree");
+      }
+    });
+
+    function buildTree(obj) {
+      const ul = document.createElement('ul');
+      for (const key in obj) {
+        const li = document.createElement('li');
+        if (typeof obj[key] === 'object' && obj[key] !== null) {
+          const toggle = document.createElement('span');
+          toggle.textContent = '▶';
+          toggle.className = 'tree-toggle';
+          toggle.onclick = () => {
+            const visible = nested.style.display !== 'none';
+            nested.style.display = visible ? 'none' : 'block';
+            toggle.textContent = visible ? '▶' : '▼';
+          };
+          const label = document.createElement('span');
+          label.textContent = ` "${key}": ${Array.isArray(obj[key]) ? '[...]' : '{...}'}`;
+          const nested = buildTree(obj[key]);
+          nested.style.display = 'none';
+          li.appendChild(toggle);
+          li.appendChild(label);
+          li.appendChild(nested);
+        } else {
+          li.textContent = `"${key}": ${JSON.stringify(obj[key])}`;
+        }
+        ul.appendChild(li);
+      }
+      return ul;
+    }
+  </script>
+</body>
+</html>

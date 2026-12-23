@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced CSS Gradient Generator</title>
+  <script src="tailwind.css"></script>
+
+
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <style>
+    #preview-box {
+      transition: background 0.4s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-4xl bg-white rounded-xl shadow-xl p-6">
+    <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">🎨 Advanced CSS Gradient Generator</h1>
+
+    <!-- Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div>
+        <label class="block text-gray-700 mb-2 font-medium">Color 1</label>
+        <input type="color" id="color1" class="w-full h-12 rounded border" value="#ff7e5f" onchange="updateGradient()">
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2 font-medium">Color 2</label>
+        <input type="color" id="color2" class="w-full h-12 rounded border" value="#feb47b" onchange="updateGradient()">
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2 font-medium">Color 3 (optional)</label>
+        <input type="color" id="color3" class="w-full h-12 rounded border" value="#ffffff" onchange="updateGradient()">
+      </div>
+      <div>
+        <label class="block text-gray-700 mb-2 font-medium">Direction</label>
+        <select id="direction" class="w-full border rounded p-2" onchange="updateGradient()">
+          <option value="to right">To Right →</option>
+          <option value="to left">To Left ←</option>
+          <option value="to bottom">To Bottom ↓</option>
+          <option value="to top">To Top ↑</option>
+          <option value="135deg">Diagonal ↘</option>
+          <option value="45deg">Diagonal ↗</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap gap-4 mb-6 justify-center">
+      <button onclick="randomizeGradient()" class="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700">🎲 Random Gradient</button>
+      <button onclick="downloadImage()" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">🖼 Export as Image</button>
+      <button onclick="copyCSS()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">📋 Copy CSS</button>
+    </div>
+
+    <!-- Preview -->
+    <div id="preview-box" class="w-full h-48 rounded-xl mb-6 shadow-inner border"></div>
+
+    <!-- CSS Output -->
+    <div class="bg-gray-50 p-4 rounded border text-sm">
+      <strong class="text-gray-700">CSS:</strong>
+      <code id="css-output" class="text-gray-800 break-words"></code>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    function updateGradient() {
+      const color1 = document.getElementById("color1").value;
+      const color2 = document.getElementById("color2").value;
+      const color3 = document.getElementById("color3").value;
+      const direction = document.getElementById("direction").value;
+
+      const useThirdColor = color3.toLowerCase() !== "#ffffff";
+      const gradient = useThirdColor
+        ? `linear-gradient(${direction}, ${color1}, ${color2}, ${color3})`
+        : `linear-gradient(${direction}, ${color1}, ${color2})`;
+
+      document.getElementById("preview-box").style.background = gradient;
+      document.getElementById("css-output").textContent = `background: ${gradient};`;
+    }
+
+    function copyCSS() {
+      const css = document.getElementById("css-output").textContent;
+      navigator.clipboard.writeText(css).then(() => {
+        alert("CSS copied to clipboard!");
+      });
+    }
+
+    function randomHex() {
+      return "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+    }
+
+    function randomizeGradient() {
+      document.getElementById("color1").value = randomHex();
+      document.getElementById("color2").value = randomHex();
+      document.getElementById("color3").value = randomHex();
+      const directions = ["to right", "to left", "to bottom", "to top", "135deg", "45deg"];
+      document.getElementById("direction").value = directions[Math.floor(Math.random() * directions.length)];
+      updateGradient();
+    }
+
+    function downloadImage() {
+      html2canvas(document.getElementById("preview-box")).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'gradient-preview.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+
+    // Init
+    window.onload = updateGradient;
+  </script>
+
+</body>
+</html>

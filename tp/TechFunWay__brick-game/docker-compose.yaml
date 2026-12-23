@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  brick-game:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: techfunway-brick-game
+    ports:
+      - "8908:8908"
+    environment:
+      # 日志模式：release 或 debug
+      - ENV=release
+    restart: unless-stopped

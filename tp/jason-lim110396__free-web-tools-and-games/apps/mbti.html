@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MBTI Personality Quiz</title>
+  <script src="tailwind.css"></script>
+
+
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="bg-white p-6 rounded-lg shadow-md max-w-xl w-full">
+    <h1 class="text-2xl font-bold text-center text-indigo-600 mb-4">🧠 8 Quiz MBTI Personality Test</h1>
+
+    <form id="quizForm">
+      <div id="questionContainer" class="space-y-6"></div>
+
+      <div class="flex justify-between mt-6">
+        <button type="button" id="prevBtn" class="bg-gray-300 text-black px-4 py-2 rounded hidden">Previous</button>
+        <button type="button" id="nextBtn" class="bg-indigo-600 text-white px-4 py-2 rounded">Next</button>
+      </div>
+    </form>
+
+    <div id="resultContainer" class="text-center mt-6 hidden">
+      <h2 class="text-xl font-semibold mb-2">Your MBTI Type is:</h2>
+      <div id="mbtiResult" class="text-3xl font-bold mb-2"></div>
+      <!-- <img id="mbtiImage" src="" alt="MBTI Image" class="mx-auto mt-4 rounded shadow w-48 h-48 object-cover"/> -->
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "You prefer to focus on the outer world?", dimension: "EI", value: "E" },
+      { text: "You gain energy from being alone?", dimension: "EI", value: "I" },
+      { text: "You rely on your senses for facts?", dimension: "SN", value: "S" },
+      { text: "You trust your gut and intuition?", dimension: "SN", value: "N" },
+      { text: "You make decisions based on logic?", dimension: "TF", value: "T" },
+      { text: "You consider others’ feelings in decisions?", dimension: "TF", value: "F" },
+      { text: "You prefer structure and planning?", dimension: "JP", value: "J" },
+      { text: "You like to be spontaneous and flexible?", dimension: "JP", value: "P" },
+    ];
+
+    const emojiMap = {
+      ISTJ: "📘 The Inspector",
+      ISFJ: "🛡️ The Protector",
+      INFJ: "🔮 The Advocate",
+      INTJ: "🧠 The Architect",
+      ISTP: "🛠️ The Virtuoso",
+      ISFP: "🎨 The Composer",
+      INFP: "🌈 The Mediator",
+      INTP: "🔬 The Thinker",
+      ESTP: "🎯 The Dynamo",
+      ESFP: "🎉 The Performer",
+      ENFP: "🔥 The Campaigner",
+      ENTP: "🧪 The Debater",
+      ESTJ: "📊 The Executive",
+      ESFJ: "🤝 The Consul",
+      ENFJ: "🌟 The Protagonist",
+      ENTJ: "🏆 The Commander"
+    };
+
+    const imageMap = {
+      ISTJ: "https://i.ibb.co/0CXfs3B/inspector.jpg",
+      ISFJ: "https://i.ibb.co/JHyrdSy/protector.jpg",
+      INFJ: "https://i.ibb.co/5jWYjB7/advocate.jpg",
+      INTJ: "https://i.ibb.co/7Cp7w9r/architect.jpg",
+      ISTP: "https://i.ibb.co/ZVP3KKH/virtuoso.jpg",
+      ISFP: "https://i.ibb.co/LvGMdHD/composer.jpg",
+      INFP: "https://i.ibb.co/8NNk0zp/mediator.jpg",
+      INTP: "https://i.ibb.co/xgRT79C/thinker.jpg",
+      ESTP: "https://i.ibb.co/vPfGVq2/dynamo.jpg",
+      ESFP: "https://i.ibb.co/SNxGpYg/performer.jpg",
+      ENFP: "https://i.ibb.co/CKhNRg0/campaigner.jpg",
+      ENTP: "https://i.ibb.co/NK8cDNC/debater.jpg",
+      ESTJ: "https://i.ibb.co/yYR4vCh/executive.jpg",
+      ESFJ: "https://i.ibb.co/jb9xDLv/consul.jpg",
+      ENFJ: "https://i.ibb.co/wdYb53v/protagonist.jpg",
+      ENTJ: "https://i.ibb.co/Fs93b4G/commander.jpg"
+    };
+
+    let currentPage = 0;
+    const perPage = 4;
+    const answers = {};
+
+    const questionContainer = document.getElementById("questionContainer");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const resultContainer = document.getElementById("resultContainer");
+    const mbtiResult = document.getElementById("mbtiResult");
+    const mbtiImage = document.getElementById("mbtiImage");
+
+    function renderQuestions() {
+      questionContainer.innerHTML = "";
+      const start = currentPage * perPage;
+      const end = Math.min(start + perPage, questions.length);
+
+      for (let i = start; i < end; i++) {
+        const q = questions[i];
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-2";
+
+        const label = document.createElement("label");
+        label.className = "block font-medium text-gray-700";
+        label.textContent = `${i + 1}. ${q.text}`;
+
+        const radioWrapper = document.createElement("div");
+        radioWrapper.className = "flex items-center gap-4";
+
+        const yesInput = document.createElement("input");
+        yesInput.type = "radio";
+        yesInput.name = `question${i}`;
+        yesInput.value = q.value;
+        yesInput.checked = answers[i] === q.value;
+        yesInput.onchange = () => answers[i] = q.value;
+
+        const yesLabel = document.createElement("label");
+        yesLabel.textContent = "Yes";
+
+        const noInput = document.createElement("input");
+        noInput.type = "radio";
+        noInput.name = `question${i}`;
+        noInput.value = "";
+        noInput.checked = answers[i] === "";
+        noInput.onchange = () => answers[i] = "";
+
+        const noLabel = document.createElement("label");
+        noLabel.textContent = "No";
+
+        radioWrapper.appendChild(yesInput);
+        radioWrapper.appendChild(yesLabel);
+        radioWrapper.appendChild(noInput);
+        radioWrapper.appendChild(noLabel);
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(radioWrapper);
+        questionContainer.appendChild(wrapper);
+      }
+
+      prevBtn.classList.toggle("hidden", currentPage === 0);
+      nextBtn.textContent = (currentPage + 1) * perPage >= questions.length ? "Submit" : "Next";
+    }
+
+    nextBtn.onclick = () => {
+      const start = currentPage * perPage;
+      const end = Math.min(start + perPage, questions.length);
+
+      for (let i = start; i < end; i++) {
+        if (!answers.hasOwnProperty(i)) {
+          alert("Please answer all questions before continuing.");
+          return;
+        }
+      }
+
+      if ((currentPage + 1) * perPage >= questions.length) {
+        showResult();
+      } else {
+        currentPage++;
+        renderQuestions();
+      }
+    };
+
+    prevBtn.onclick = () => {
+      if (currentPage > 0) {
+        currentPage--;
+        renderQuestions();
+      }
+    };
+
+    function showResult() {
+      const dimensionScores = { EI: {}, SN: {}, TF: {}, JP: {} };
+      questions.forEach((q, i) => {
+        const answer = answers[i];
+        if (answer) {
+          dimensionScores[q.dimension][answer] = (dimensionScores[q.dimension][answer] || 0) + 1;
+        }
+      });
+
+      const ei = (dimensionScores.EI.E || 0) >= (dimensionScores.EI.I || 0) ? "E" : "I";
+      const sn = (dimensionScores.SN.S || 0) >= (dimensionScores.SN.N || 0) ? "S" : "N";
+      const tf = (dimensionScores.TF.T || 0) >= (dimensionScores.TF.F || 0) ? "T" : "F";
+      const jp = (dimensionScores.JP.J || 0) >= (dimensionScores.JP.P || 0) ? "J" : "P";
+
+      const mbti = ei + sn + tf + jp;
+      const emoji = emojiMap[mbti] || "🤔 Unknown";
+      const image = imageMap[mbti] || "https://i.ibb.co/gm2c2Wp/question.png";
+
+      resultContainer.classList.remove("hidden");
+      mbtiResult.innerHTML = `<strong>${mbti}</strong> - ${emoji}`;
+      // mbtiImage.src = image;
+
+      questionContainer.innerHTML = "";
+      nextBtn.classList.add("hidden");
+      prevBtn.classList.add("hidden");
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>

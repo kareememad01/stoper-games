@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Media Compressor</title>
+  <script src="coi-serviceworker.js"></script>
+  <script src="tailwind.css"></script>
+
+
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .tab-button.active { 
+      background-color: #3b82f6;
+      color: white;
+    }
+    #progressBar {
+      transition: width 0.3s ease;
+    }
+  </style>
+  <script>
+    (function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('embed') === 'true') {
+        const style = document.createElement('style');
+        style.textContent = `
+          .bg-blue-500.text-white.p-4.text-center, header, .header, h1 { display: none !important; }
+          body { padding-top: 0 !important; margin-top: 0 !important; }
+        `;
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+  <div class="max-w-md mx-auto bg-white rounded-lg shadow-md overflow-hidden">
+    <!-- Header -->
+    <div class="bg-blue-500 text-white p-4 text-center">
+      <h1 class="text-2xl font-bold">Media Compressor</h1>
+      <p class="text-sm">Compress images and audio files</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex border-b">
+      <button class="tab-button active flex-1 py-2 px-4 font-medium" onclick="switchTab('image')">
+        Image Compressor
+      </button>
+      <button class="tab-button flex-1 py-2 px-4 font-medium" onclick="switchTab('audio')">
+        Audio Compressor
+      </button>
+    </div>
+
+    <!-- Image Compressor Tab -->
+    <div id="image-tab" class="tab-content active p-4">
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1">Select Image</label>
+        <input type="file" id="imageInput" accept="image/*" class="w-full p-2 border rounded">
+      </div>
+      
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1">Quality (0-100)</label>
+        <input type="range" id="imageQuality" min="0" max="100" value="80" class="w-full">
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>Low</span>
+          <span id="imageQualityValue">80</span>
+          <span>High</span>
+        </div>
+      </div>
+      
+      <button id="compressImageBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded mb-4">
+        Compress Image
+      </button>
+      
+      <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+        <div id="imageProgressBar" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+      </div>
+      
+      <div id="imageStatusText" class="text-sm text-center mb-4">Ready to compress</div>
+      
+      <div class="flex justify-between mb-4">
+        <div class="w-1/2 pr-2">
+          <p class="text-sm font-medium text-center">Original</p>
+          <img id="originalImage" class="max-h-40 mx-auto border" style="display: none;">
+        </div>
+        <div class="w-1/2 pl-2">
+          <p class="text-sm font-medium text-center">Compressed</p>
+          <img id="compressedImage" class="max-h-40 mx-auto border" style="display: none;">
+        </div>
+      </div>
+      
+      <div id="imageInfo" class="text-xs text-gray-500 text-center mb-2"></div>
+      
+      <a id="downloadImageLink" class="hidden w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded text-center block">
+        Download Compressed Image
+      </a>
+    </div>
+
+    <!-- Audio Compressor Tab -->
+    <div id="audio-tab" class="tab-content p-4">
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1">Select Audio File</label>
+        <input type="file" id="audioInput" accept="audio/*" class="w-full p-2 border rounded">
+      </div>
+      
+      <div class="mb-4">
+        <label class="block text-sm font-medium mb-1">Quality</label>
+        <select id="audioQuality" class="w-full p-2 border rounded">
+          <option value="64">Low (64kbps)</option>
+          <option value="96" selected>Medium (96kbps)</option>
+          <option value="128">High (128kbps)</option>
+        </select>
+      </div>
+      
+      <button id="compressAudioBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded mb-4">
+        Compress Audio
+      </button>
+      
+      <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+        <div id="audioProgressBar" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+      </div>
+      
+      <div id="audioStatusText" class="text-sm text-center mb-4">Ready to compress</div>
+      
+      <audio id="audioPreview" controls class="w-full mb-4"></audio>
+      
+      <div id="audioInfo" class="text-xs text-gray-500 text-center mb-2"></div>
+      
+      <a id="downloadAudioLink" class="hidden w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded text-center block">
+        Download Compressed Audio
+      </a>
+    </div>
+  </div>
+
+  <!-- Using FFmpeg for audio compression -->
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.10.1/dist/ffmpeg.min.js"></script>
+  <script>
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active');
+      });
+      
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+      document.querySelector(`.tab-button[onclick="switchTab('${tabName}')"]`).classList.add('active');
+    }
+
+    // Initialize FFmpeg for audio
+    const { createFFmpeg, fetchFile } = FFmpeg;
+    const ffmpeg = createFFmpeg({ 
+      log: true,
+      corePath: 'https://unpkg.com/@ffmpeg/core@0.10.0/dist/ffmpeg-core.js'
+    });
+
+    // Image quality slider
+    document.getElementById('imageQuality').addEventListener('input', function() {
+      document.getElementById('imageQualityValue').textContent = this.value;
+    });
+
+    // Image compression
+    document.getElementById('compressImageBtn').addEventListener('click', compressImage);
+    
+    async function compressImage() {
+      const fileInput = document.getElementById('imageInput');
+      const quality = document.getElementById('imageQuality').value;
+      const originalImage = document.getElementById('originalImage');
+      const compressedImage = document.getElementById('compressedImage');
+      const downloadLink = document.getElementById('downloadImageLink');
+      const statusText = document.getElementById('imageStatusText');
+      const progressBar = document.getElementById('imageProgressBar');
+      const infoText = document.getElementById('imageInfo');
+      
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('Please select an image first.');
+        return;
+      }
+
+      // Reset UI
+      originalImage.style.display = 'none';
+      compressedImage.style.display = 'none';
+      downloadLink.classList.add('hidden');
+      infoText.textContent = '';
+      statusText.textContent = 'Processing...';
+      progressBar.style.width = '0%';
+
+      try {
+        // Show original image
+        const originalUrl = URL.createObjectURL(file);
+        originalImage.src = originalUrl;
+        originalImage.style.display = 'block';
+        
+        progressBar.style.width = '30%';
+        statusText.textContent = 'Compressing image...';
+        
+        // Simple image compression using canvas
+        const img = new Image();
+        img.src = originalUrl;
+        
+        await new Promise((resolve) => {
+          img.onload = resolve;
+        });
+        
+        progressBar.style.width = '60%';
+        
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        // Convert to JPEG with specified quality
+        const compressedBlob = await new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality / 100);
+        });
+        
+        progressBar.style.width = '90%';
+        
+        const compressedUrl = URL.createObjectURL(compressedBlob);
+        compressedImage.src = compressedUrl;
+        compressedImage.style.display = 'block';
+        
+        downloadLink.href = compressedUrl;
+        downloadLink.download = `compressed_${file.name.split('.')[0]}.jpg`;
+        downloadLink.classList.remove('hidden');
+        
+        infoText.textContent = `Original: ${(file.size / 1024).toFixed(1)}KB | Compressed: ${(compressedBlob.size / 1024).toFixed(1)}KB (${Math.round((1 - compressedBlob.size/file.size) * 100)}% smaller)`;
+        
+        statusText.textContent = 'Compression complete!';
+        progressBar.style.width = '100%';
+        
+      } catch (err) {
+        console.error('Error:', err);
+        statusText.textContent = 'Error: ' + err.message;
+        progressBar.style.width = '0%';
+      }
+    }
+
+    // Audio compression
+    document.getElementById('compressAudioBtn').addEventListener('click', compressAudio);
+    
+    async function compressAudio() {
+      const fileInput = document.getElementById('audioInput');
+      const quality = document.getElementById('audioQuality').value;
+      const audioPreview = document.getElementById('audioPreview');
+      const downloadLink = document.getElementById('downloadAudioLink');
+      const statusText = document.getElementById('audioStatusText');
+      const progressBar = document.getElementById('audioProgressBar');
+      const infoText = document.getElementById('audioInfo');
+      
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('Please select an audio file first.');
+        return;
+      }
+
+      // Reset UI
+      audioPreview.src = '';
+      downloadLink.classList.add('hidden');
+      infoText.textContent = '';
+      statusText.textContent = 'Loading FFmpeg...';
+      progressBar.style.width = '0%';
+
+      try {
+        if (!ffmpeg.isLoaded()) {
+          ffmpeg.setProgress(({ ratio }) => {
+            progressBar.style.width = `${ratio * 100}%`;
+            statusText.textContent = `Loading: ${Math.round(ratio * 100)}%`;
+          });
+          await ffmpeg.load();
+        }
+
+        const inputName = `input_${Date.now()}.${file.name.split('.').pop()}`;
+        const outputName = `compressed_${Date.now()}.mp3`;
+        
+        statusText.textContent = 'Compressing audio...';
+        
+        // Write file to FFmpeg's virtual filesystem
+        ffmpeg.FS('writeFile', inputName, await fetchFile(file));
+        
+        // Run compression
+        await ffmpeg.run(
+          '-y', '-i', inputName,
+          '-codec:a', 'libmp3lame',
+          '-b:a', `${quality}k`,
+          '-map_metadata', '0',
+          outputName
+        );
+
+        // Read compressed file
+        const data = ffmpeg.FS('readFile', outputName);
+        const blob = new Blob([data.buffer], { type: 'audio/mp3' });
+        const url = URL.createObjectURL(blob);
+
+        // Update UI
+        audioPreview.src = url;
+        downloadLink.href = url;
+        downloadLink.download = outputName;
+        downloadLink.classList.remove('hidden');
+        
+        infoText.textContent = `Original: ${(file.size / 1024).toFixed(1)}KB | Compressed: ${(blob.size / 1024).toFixed(1)}KB (${Math.round((1 - blob.size/file.size) * 100)}% smaller)`;
+        
+        statusText.textContent = 'Compression complete!';
+        progressBar.style.width = '100%';
+
+        // Clean up
+        ffmpeg.FS('unlink', inputName);
+        ffmpeg.FS('unlink', outputName);
+        
+      } catch (err) {
+        console.error('Error:', err);
+        statusText.textContent = 'Error: ' + err.message;
+        progressBar.style.width = '0%';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Formatter</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <div class="w-full max-w-4xl bg-white shadow rounded-xl p-6">
+    <h1 class="text-2xl font-bold text-center mb-4">HTML Formatter</h1>
+
+    <!-- Input -->
+    <textarea id="htmlInput"
+      class="w-full border rounded-lg p-3 h-56 focus:ring-2 focus:ring-blue-400 outline-none font-mono text-sm leading-5"
+      placeholder="Paste your unformatted HTML here..."></textarea>
+
+    <!-- Buttons -->
+    <div class="flex justify-center gap-4 mt-4">
+      <button onclick="formatHTML()"
+        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+        Format HTML
+      </button>
+      <button onclick="clearAll()"
+        class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600">
+        Clear
+      </button>
+    </div>
+
+    <!-- Output -->
+    <div class="mt-6">
+      <h2 class="text-lg font-semibold mb-2">Formatted HTML:</h2>
+      <textarea id="htmlOutput"
+        class="w-full border rounded-lg p-3 h-56 bg-gray-50 focus:ring-2 focus:ring-green-400 outline-none font-mono text-sm leading-5"
+        readonly></textarea>
+    </div>
+  </div>
+
+  <script>
+    function formatHTML() {
+      const input = document.getElementById("htmlInput").value;
+      if (!input.trim()) {
+        document.getElementById("htmlOutput").value = "⚠️ Please paste HTML to format.";
+        return;
+      }
+      const formatted = beautifyHTML(input);
+      document.getElementById("htmlOutput").value = formatted;
+    }
+
+    function beautifyHTML(html) {
+      const tab = "  ";
+      let result = "";
+      let indent = 0;
+
+      // Split tags and text
+      html = html.replace(/>\s+</g, "><").trim();
+      const tokens = html.split(/(<[^>]+>)/g).filter(t => t.trim().length);
+
+      tokens.forEach(token => {
+        if (token.match(/^<\/\w/)) {
+          // Closing tag
+          indent = Math.max(indent - 1, 0);
+          result += tab.repeat(indent) + token.trim() + "\n";
+        } else if (token.match(/^<\w/)) {
+          // Opening or self-closing
+          result += tab.repeat(indent) + token.trim() + "\n";
+          if (!token.endsWith("/>") && !token.match(/^(<\!|\<meta|\<link|\<img|\<br|\<hr|\<input)/i)) {
+            indent++;
+          }
+        } else {
+          // Text node
+          result += tab.repeat(indent) + token.trim() + "\n";
+        }
+      });
+
+      return result.trim();
+    }
+
+    function clearAll() {
+      document.getElementById("htmlInput").value = "";
+      document.getElementById("htmlOutput").value = "";
+    }
+  </script>
+</body>
+</html>

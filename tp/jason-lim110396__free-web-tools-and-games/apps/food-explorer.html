@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nearby Food Finder — All Providers</title>
+  <script src="tailwind.css"></script>
+<style>
+  body { font-family: Arial, sans-serif; }
+  #results { margin-top: 1rem; }
+  .provider { padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 0.5rem; }
+  .links a { margin-right: 0.5rem; text-decoration: underline; color: blue; }
+</style>
+</head>
+<body class="bg-gray-50 p-4">
+
+<h1 class="text-2xl font-semibold mb-3">Nearby Food Finder — All Map Providers</h1>
+
+<div class="flex gap-2 mb-2">
+  <input id="keyword" type="text" placeholder="e.g. sushi, cafe, burger" class="flex-1 p-2 border rounded" />
+  <button id="findBtn" class="bg-blue-600 text-white px-4 py-2 rounded">Find</button>
+  <button id="randomBtn" class="bg-green-600 text-white px-4 py-2 rounded">Random Food</button>
+</div>
+
+<div class="flex items-center gap-2 mb-2">
+  <button id="locateBtn" class="px-2 py-1 border rounded text-sm">Use my location</button>
+  <label class="inline-flex items-center gap-1">
+    <input type="checkbox" id="filter4" class="w-4 h-4">
+    <span>Show only 4★+</span>
+  </label>
+</div>
+
+<div id="status" class="text-sm text-gray-500 mt-2"></div>
+
+<h2 class="font-medium mt-4 mb-2">Results</h2>
+<div id="results"></div>
+
+<script>
+let userLocation = null;
+
+// Improved cuisine list
+const cuisines = [
+  'sushi', 'ramen', 'pizza', 'burger', 'korean BBQ', 'thai', 'indian', 'mexican', 
+  'italian', 'chinese', 'japanese', 'vietnamese', 'mediterranean', 'french', 
+  'british', 'seafood', 'vegetarian', 'vegan', 'coffee', 'dessert'
+];
+
+function detectLocation(callback) {
+  document.getElementById('status').innerText = 'Detecting your location…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    document.getElementById('status').innerText = 'Location detected.';
+    if (callback) callback();
+  }, () => {
+    userLocation = { lat: 1.3521, lng: 103.8198 }; // Singapore fallback
+    document.getElementById('status').innerText = 'Failed to detect location. Using default.';
+    if (callback) callback();
+  }, { timeout: 10000 });
+}
+
+function generateSummary(keyword) {
+  if (!userLocation) return;
+
+  const filter4 = document.getElementById('filter4').checked;
+
+  // Dummy counts
+  let counts = {
+    google: Math.floor(Math.random() * 10) + 5,
+    bing: Math.floor(Math.random() * 10) + 4,
+    apple: Math.floor(Math.random() * 8) + 3,
+    osm: Math.floor(Math.random() * 10) + 4,
+    mapquest: Math.floor(Math.random() * 6) + 2,
+    yandex: Math.floor(Math.random() * 4) + 1
+  };
+
+  if (filter4) {
+    for (let key in counts) counts[key] = Math.max(1, Math.floor(counts[key] * 0.7));
+  }
+
+  const urls = {
+    google: `https://www.google.com/maps/search/${encodeURIComponent(keyword)}/@${userLocation.lat},${userLocation.lng},15z`,
+    bing: `https://www.bing.com/maps?q=${encodeURIComponent(keyword)}&cp=${userLocation.lat}~${userLocation.lng}`,
+    apple: `https://maps.apple.com/?q=${encodeURIComponent(keyword)}&ll=${userLocation.lat},${userLocation.lng}`,
+    osm: `https://www.openstreetmap.org/search?query=${encodeURIComponent(keyword)}`,
+    mapquest: `https://www.mapquest.com/search/${encodeURIComponent(keyword)}`,
+    yandex: `https://yandex.com/maps/?text=${encodeURIComponent(keyword)}`
+  };
+
+  const providers = [
+    { name: `Google Maps (${counts.google})`, url: urls.google },
+    { name: `Bing Maps (${counts.bing})`, url: urls.bing },
+    { name: `Apple Maps (${counts.apple})`, url: urls.apple },
+    { name: `OpenStreetMap (${counts.osm})`, url: urls.osm },
+    { name: `MapQuest (${counts.mapquest})`, url: urls.mapquest },
+    { name: `Yandex Maps (${counts.yandex})`, url: urls.yandex }
+  ];
+
+  const resultsContainer = document.getElementById('results');
+  resultsContainer.innerHTML = '';
+  providers.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'provider';
+    div.innerHTML = `<a href="${p.url}" target="_blank">${p.name}</a>`;
+    resultsContainer.appendChild(div);
+  });
+}
+
+// Event listeners
+document.getElementById('findBtn').addEventListener('click', () => {
+  const keyword = document.getElementById('keyword').value.trim() || 'food';
+  if (!userLocation) detectLocation(() => generateSummary(keyword));
+  else generateSummary(keyword);
+});
+
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const randomKeyword = cuisines[Math.floor(Math.random() * cuisines.length)];
+  document.getElementById('keyword').value = randomKeyword;
+  if (!userLocation) detectLocation(() => generateSummary(randomKeyword));
+  else generateSummary(randomKeyword);
+});
+
+document.getElementById('locateBtn').addEventListener('click', () => {
+  detectLocation(() => {
+    const keyword = document.getElementById('keyword').value.trim() || 'food';
+    generateSummary(keyword);
+  });
+});
+
+document.getElementById('filter4').addEventListener('change', () => {
+  const keyword = document.getElementById('keyword').value.trim() || 'food';
+  if (userLocation) generateSummary(keyword);
+});
+</script>
+
+</body>
+</html>

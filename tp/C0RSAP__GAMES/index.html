@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>АРКАДА — 17 бесплатных браузерных игр онлайн и офлайн (Бильярд 3D, Шахматы, На двоих)</title>
+  <meta name="description" content="Сборник из 17 бесплатных браузерных игр на чистом JavaScript и HTML5 Canvas: Бильярд 3D 8-ball, Шахматы, Русские шашки, Аэрохоккей, Морской бой, Пэкмен, Сапёр, Wordle и игры на 2–4 игроков за одним ПК. Работает офлайн (PWA).">
+  <meta name="keywords" content="браузерные игры, игры онлайн бесплатно, бильярд 3d, шахматы онлайн, шашки, аэрохоккей, морской бой, игры на двоих на одном пк, html5 canvas games, vanilla js games, local multiplayer, offline pwa games">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://c0rsap.github.io/GAMES/">
+  <meta name="theme-color" content="#090b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="АРКАДА">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="https://c0rsap.github.io/GAMES/">
+  <meta property="og:title" content="АРКАДА — 17 браузерных игр онлайн и офлайн">
+  <meta property="og:description" content="Бильярд 3D 8-ball, Шахматы, Русские шашки, Аэрохоккей, Морской бой, Пэкмен, Сапёр, Wordle и игры для 2–4 игроков за одним экраном. Без рекламы и зависимостей.">
+  <meta property="og:image" content="https://c0rsap.github.io/GAMES/assets/banner.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="АРКАДА — 17 браузерных игр онлайн и офлайн">
+  <meta name="twitter:description" content="Бильярд 3D 8-ball, Шахматы, Русские шашки, Аэрохоккей, Морской бой, Пэкмен, Сапёр, Wordle и игры на 1–4 игроков за одним ПК. Без рекламы и установки.">
+  <meta name="twitter:image" content="https://c0rsap.github.io/GAMES/assets/banner.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "АРКАДА — 17 браузерных игр",
+    "url": "https://c0rsap.github.io/GAMES/",
+    "image": "https://c0rsap.github.io/GAMES/assets/banner.jpg",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Любой браузер (ПК, телефон, офлайн PWA)",
+    "inLanguage": "ru",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "RUB"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "C0RSAP",
+      "url": "https://github.com/C0RSAP"
+    },
+    "description": "Сборник из 17 бесплатных браузерных игр на чистом JavaScript и HTML5 Canvas: Бильярд 3D 8-ball, Шахматы, Русские шашки, Аэрохоккей, Морской бой, Пэкмен, Сапёр, Wordle, Понг+, Сумо, Флаппи, Гонка, Виселица, Крестики-нолики, Дуэль и Слоты."
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="icon.svg?v=8" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script defer src="js/engine.js?v=8"></script>
+  <script defer src="js/catalog-art.js?v=8"></script>
+  <script defer src="js/main.js?v=8"></script>
+</head>
+<body>
+  <div id="lobby">
+    <header class="top-shell">
+      <div class="top wrap">
+        <a class="brand" href="#lobby">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="6"/>
+              <path d="M6 12h4M8 10v4"/>
+              <circle cx="15.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/>
+              <circle cx="18" cy="13" r="1.1" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="brand-text">АРКАДА</span>
+          <span class="brand-pill">17</span>
+        </a>
+
+        <label class="header-search">
+          <span class="sr-only">Поиск игры</span>
+          <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="8.5" cy="8.5" r="5.5"/>
+            <path d="M13 13l4 4" stroke-linecap="round"/>
+          </svg>
+          <input id="search" type="search" placeholder="Найти игру…" autocomplete="off" spellcheck="false">
+          <kbd class="search-hint" aria-hidden="true">/</kbd>
+        </label>
+
+        <div class="tools">
+          <span id="total-stats" class="stats-pill" hidden></span>
+          <button id="sound" class="utility" type="button" aria-pressed="true">Звук: вкл</button>
+          <button id="fullscreen" class="utility hide-xs" type="button">Полный экран</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="bento-hero" aria-labelledby="feature-title">
+        <article class="hero-main">
+          <canvas id="feature-art" width="860" height="420" aria-hidden="true"></canvas>
+          <div class="hero-main-content">
+            <div class="hero-tags">
+              <span class="hero-tag hero-tag-accent">Флагман 3D</span>
+              <span class="hero-tag">1–2 игрока</span>
+              <span class="hero-tag">С роботом</span>
+            </div>
+            <h1 id="feature-title">Бильярд 3D</h1>
+            <p class="feature-description">Американский пул 8-ball с видом от кия, реалистичной физикой и тремя камерами. Сразись с роботом или другом за одним экраном.</p>
+            <div class="feature-actions">
+              <button id="featured" class="primary" type="button">
+                <span>Играть сейчас</span>
+                <span class="btn-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div class="hero-side">
+          <button id="spot-card" class="bento-card bento-spot" type="button">
+            <canvas id="spot-art" width="540" height="220" aria-hidden="true"></canvas>
+            <div class="bento-overlay">
+              <span id="spot-eyebrow" class="bento-eyebrow">Рекомендуем</span>
+              <strong id="spot-title" class="bento-title">Шахматы</strong>
+              <span id="spot-sub" class="bento-sub">Полные правила · умный ИИ</span>
+            </div>
+          </button>
+
+          <button id="random-game" class="bento-card bento-random" type="button">
+            <div class="random-copy">
+              <span class="bento-eyebrow">Быстрый старт</span>
+              <strong class="bento-title">Мне повезёт</strong>
+              <span class="bento-sub">Запустить случайную игру из каталога</span>
+            </div>
+            <span class="random-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="4" y="4" width="24" height="24" rx="6"/>
+                <circle cx="11" cy="11" r="2" fill="currentColor" stroke="none"/>
+                <circle cx="21" cy="11" r="2" fill="currentColor" stroke="none"/>
+                <circle cx="16" cy="16" r="2" fill="currentColor" stroke="none"/>
+                <circle cx="11" cy="21" r="2" fill="currentColor" stroke="none"/>
+                <circle cx="21" cy="21" r="2" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section id="recent-bar" class="recent-bar" aria-label="Недавние игры" hidden>
+        <span class="recent-label">Недавние</span>
+        <div id="recent-list" class="recent-list"></div>
+      </section>
+
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-head">
+          <div class="catalog-title">
+            <h2 id="catalog-title">Каталог</h2>
+            <span id="game-count" aria-label="Количество игр"></span>
+          </div>
+          <div class="filters" role="toolbar" aria-label="Категории игр">
+            <button type="button" data-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-filter="arcade" aria-pressed="false">Аркады</button>
+            <button type="button" data-filter="logic" aria-pressed="false">Логика</button>
+            <button type="button" data-filter="ai" aria-pressed="false">С роботом</button>
+            <button type="button" data-filter="local" aria-pressed="false">На двоих</button>
+          </div>
+        </div>
+        <p id="load-status" role="status" hidden></p>
+        <p id="empty-search" class="empty-search" hidden>По такому запросу игр не нашлось. Попробуй сбросить поиск или выбрать другую вкладку.</p>
+        <div class="game-grid" id="game-grid"></div>
+      </section>
+    </main>
+
+    <footer class="wrap footer">
+      <span>АРКАДА · Работает мгновенно в браузере и офлайн</span>
+      <span class="footer-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> выбор <kbd>Enter</kbd> старт <kbd>/</kbd> поиск <kbd>M</kbd> звук</span>
+      <span class="footer-touch">Выбери любую карточку, чтобы начать игру</span>
+    </footer>
+  </div>
+
+  <div id="play" hidden>
+    <header class="play-bar">
+      <button id="back" class="utility" type="button" aria-label="Назад (Escape)">← <span class="back-label">В каталог</span></button>
+      <span class="play-title" id="play-title"></span>
+      <div class="tools">
+        <a class="utility" id="open-pool" href="billiards-3d.html" hidden>Отдельно ↗</a>
+        <button id="pool-camera" class="utility" type="button" aria-label="Сменить ракурс (V)" aria-keyshortcuts="V" hidden>Ракурс <kbd>V</kbd></button>
+        <button id="play-pause" class="utility icon-btn" type="button" aria-label="Пауза">⏸</button>
+        <button id="play-sound" class="utility icon-btn" type="button" aria-pressed="true" aria-label="Звук">🔊</button>
+        <button id="play-fullscreen" class="utility icon-btn" type="button" aria-label="На весь экран">⛶</button>
+      </div>
+    </header>
+    <div class="play-area"><canvas id="game" tabindex="-1" aria-label="Игровое поле"></canvas></div>
+    <div id="touch-deck" class="touch-deck" hidden></div>
+  </div>
+</body>
+</html>

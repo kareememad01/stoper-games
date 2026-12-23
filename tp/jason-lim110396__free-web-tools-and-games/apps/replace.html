@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Custom Text Replacer</title>
+  <script src="tailwind.css"></script>
+
+
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-6">
+  <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-2xl">
+    <h1 class="text-2xl font-bold mb-4 text-center">🔁 Custom Text Replacer</h1>
+
+    <!-- Input Text -->
+    <label class="block font-semibold mb-2">Enter Text:</label>
+    <textarea id="inputText" rows="6" placeholder="Type something here..." class="w-full p-3 border rounded mb-4"></textarea>
+
+    <!-- Word to Replace -->
+    <label class="block font-semibold mb-1">Word to Replace:</label>
+    <input id="targetWord" type="text" placeholder="e.g. hello" class="w-full p-2 border rounded mb-4" />
+
+    <!-- Replacement Word -->
+    <label class="block font-semibold mb-1">Replace With:</label>
+    <input id="replacementWord" type="text" placeholder="e.g. hi" class="w-full p-2 border rounded mb-4" />
+
+    <!-- Replace Button -->
+    <button id="replaceBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full">
+      Replace Text
+    </button>
+
+    <!-- Output -->
+    <label class="block font-semibold mt-6 mb-2">Output:</label>
+    <textarea id="outputText" readonly rows="6" class="w-full p-3 border rounded bg-gray-50 text-gray-800 mb-2"></textarea>
+
+    <!-- Copy Button -->
+    <button id="copyBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full">
+      Copy Output
+    </button>
+  </div>
+
+  <script>
+    const inputText = document.getElementById("inputText");
+    const outputText = document.getElementById("outputText");
+    const replaceBtn = document.getElementById("replaceBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const targetWord = document.getElementById("targetWord");
+    const replacementWord = document.getElementById("replacementWord");
+
+    replaceBtn.addEventListener("click", () => {
+      const text = inputText.value;
+      const target = targetWord.value;
+      const replacement = replacementWord.value;
+
+      if (!target) {
+        alert("Please enter the word you want to replace.");
+        return;
+      }
+
+      const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escapedTarget, 'gi');
+      const replaced = text.replace(regex, replacement);
+
+      outputText.value = replaced;
+    });
+
+    copyBtn.addEventListener("click", () => {
+      outputText.select();
+      outputText.setSelectionRange(0, 99999); // For mobile
+      document.execCommand("copy");
+      // alert("Output copied to clipboard!");
+    });
+  </script>
+</body>
+</html>

@@ -399,6 +399,27 @@
   "cat": "أركيد"
  },
  {
+  "title": "Edwarly999plus Food Clicker Ultra Legend",
+  "author": "@edwarly999plus",
+  "license": "MIT",
+  "source": "https://github.com/edwarly999plus/Food-Clicker-Ultra-Legend",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Casse-briques en HTML5 et JavaScript.",
+  "author": "@phredreeck",
+  "license": "MIT",
+  "source": "https://github.com/phredreeck/breakoutchrono",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Nn0z Word Strike",
+  "author": "@nn0z",
+  "license": "MIT",
+  "source": "https://github.com/nn0z/Word-Strike",
+  "cat": "كلمات"
+ },
+ {
   "title": "Pure Javascript Asteroids",
   "author": "@dmcinnes",
   "license": "MIT",
@@ -523,6 +544,34 @@
   "license": "MIT",
   "source": "https://github.com/zby-zy/nostalgic-snake-game",
   "cat": "أركيد"
+ },
+ {
+  "title": "Intfai Monster Quest",
+  "author": "@intfai",
+  "license": "MIT",
+  "source": "https://github.com/intfai/monster-quest",
+  "cat": "أركيد"
+ },
+ {
+  "title": "Riteshporiya JavascriptCanvasBouncyGame",
+  "author": "@riteshporiya",
+  "license": "MIT",
+  "source": "https://github.com/riteshporiya/javascriptCanvasBouncyGame",
+  "cat": "أركيد"
+ },
+ {
+  "title": "TechFunWay Brick Game",
+  "author": "@TechFunWay",
+  "license": "MIT",
+  "source": "https://github.com/TechFunWay/brick-game",
+  "cat": "أركيد"
+ },
+ {
+  "title": "single file  chess board",
+  "author": "@vadimcx",
+  "license": "MIT",
+  "source": "https://github.com/vadimcx/chessframejs",
+  "cat": "ذكاء"
  },
  {
   "title": "Gravity Golf",

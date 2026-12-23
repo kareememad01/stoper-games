@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custom Resume Builder</title>
+  <script src="tailwind.css"></script>
+  <script src="coker.js"></script>
+
+  <script src="https://unpkg.com/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    @import url(https://fonts.googleapis.com/css?family=Lato:300italic);
+.hidden-copy-input {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  opacity: 0;
+}
+    /* Portfolio Carousel Styles */
+    #portfolioCarousel {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+    .portfolio-slide {
+      flex: 0 0 100%;
+      max-width: 100%;
+      position: relative;
+    }
+    .portfolio-slide img {
+      width: 400px;
+      height: 180px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    
+    /* Popup Styles */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .popup-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .popup-content {
+      width: 80%;
+      height: 80%;
+      position: relative;
+    }
+    .popup-carousel {
+      display: flex;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+    .popup-slide {
+      flex: 0 0 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .popup-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .popup-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.5);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .popup-prev {
+      left: 10px;
+    }
+    .popup-next {
+      right: 10px;
+    }
+    .popup-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255,255,255,0.5);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .popup-indicators {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      z-index: 10;
+    }
+    .popup-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      cursor: pointer;
+    }
+    .popup-indicator.active {
+      background: white;
+    }
+    
+    /* Theme Color Options */
+    .theme-option {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .theme-option.selected {
+      border-color: #000;
+    }
+    .bg-preview {
+      width: 100%;
+      height: 60px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .bg-preview.selected {
+      border-color: #000;
+    }
+    #previewName, .btn,
+    .text-border {  
+      -webkit-text-stroke: 1px #ddd4d4;
+    }
+    
+    /* Skill and Language Bars */
+    .skill-bar-container, .language-bar-container {
+      width: 100%;
+      background-color: #e0e0e0;
+      border-radius: 5px;
+      margin-top: 5px;
+    }
+    .skill-bar, .language-bar {
+      height: 10px;
+      border-radius: 5px;
+    }
+    .skill-bar.red, .language-bar.red {
+      background-color: #ff6b6b;
+      width: 33%;
+    }
+    .skill-bar.yellow, .language-bar.yellow {
+      background-color: #ffd166;
+      width: 66%;
+    }
+    .skill-bar.green, .language-bar.green {
+      background-color: #06d6a0;
+      width: 100%;
+    }
+    
+    /* Share Modal Styles */
+    .share-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .share-modal.active {
+      display: flex;
+    }
+    .share-modal-content {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+    }
+    .share-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    
+    /* Portfolio Item Styles */
+    .portfolio-item {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .portfolio-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .portfolio-item-title {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 5px;
+      font-size: 12px;
+      text-align: center;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+    
+    /* Section Styles */
+    .resume-section {
+      margin-bottom: 20px;
+      padding: 15px;
+      background-color: rgba(255,255,255,0.8);
+      border-radius: 8px;
+    }
+    .section-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 5px;
+    }
+    
+    /* Employment and Education Item Styles */
+    .employment-item, .education-item {
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed #ddd;
+    }
+    .employment-item:last-child, .education-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .employment-title, .education-title {
+      font-weight: bold;
+    }
+    .employment-company, .education-institution {
+      font-style: italic;
+    }
+    .employment-duration, .education-duration {
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-gray-700 to-gray-500 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+    <!-- Edit Screen -->
+    <div id="editScreen" class="p-6">
+      <h2 class="text-xl font-bold mb-4 text-center">Build Your Resume</h2>
+      
+      <label class="block mb-2">Full Name</label>
+      <input id="nameInput" class="w-full border p-2 rounded mb-4" placeholder="Your full name" />
+      
+      <label class="block mb-2">Job Title</label>
+      <input id="jobTitleInput" class="w-full border p-2 rounded mb-4" placeholder="Your professional title" />
+      
+      <label class="block mb-2">Professional Summary</label>
+      <textarea id="summaryText" rows="3" class="w-full border p-2 rounded mb-4" placeholder="Write your professional summary..."></textarea>
+
+      <label class="block mb-2">Profile Image</label>
+      <input type="file" id="imageInput" accept="image/*" class="mb-4" />
+      <p class="text-xs text-gray-500 mb-4">Max 2MB</p>
+
+      <label class="block mb-2">Address</label>
+<input id="addressInput" class="w-full border p-2 rounded mb-4" placeholder="Your address" />
+
+      <!-- Portfolio Section -->
+      <div class="mb-4" id="pme">
+        <label class="block mb-2">Portfolio (1-3 items)</label>
+        <div class="border-2 border-dashed rounded-lg p-4">
+          <input type="file" id="portfolioInput" accept="image/*" multiple class="hidden" />
+          <button onclick="document.getElementById('portfolioInput').click()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded mb-2">
+            <i class="fas fa-plus mr-2"></i>Add Portfolio Items
+          </button>
+          <p class="text-xs text-gray-500 mb-2">Select 1-3 images (max 2MB each)</p>
+          <div id="portfolioPreview" class="grid grid-cols-3 gap-2 mt-2"></div>
+          <p id="portfolioError" class="text-xs text-red-500 hidden"></p>
+        </div>
+      </div>
+
+      <!-- Skills Section -->
+      <div class="mb-4 p-4 border rounded-lg bg-gray-50">
+        <label class="block font-medium mb-2">Skills (max 20)</label>
+        <div id="skillsContainer">
+          <!-- Skills will be added here -->
+        </div>
+        <button onclick="addSkill()" class="mt-2 text-sm text-blue-500 flex items-center">
+          <i class="fas fa-plus mr-1"></i> Add Skill
+        </button>
+      </div>
+
+      <!-- Employment History Section -->
+      <div class="mb-4 p-4 border rounded-lg bg-gray-50">
+        <label class="block font-medium mb-2">Employment History (max 10)</label>
+        <div id="employmentContainer">
+          <!-- Employment items will be added here -->
+        </div>
+        <button onclick="addEmployment()" class="mt-2 text-sm text-blue-500 flex items-center">
+          <i class="fas fa-plus mr-1"></i> Add Employment
+        </button>
+      </div>
+
+      <!-- Education Section -->
+      <div class="mb-4 p-4 border rounded-lg bg-gray-50">
+        <label class="block font-medium mb-2">Education (max 10)</label>
+        <div id="educationContainer">
+          <!-- Education items will be added here -->
+        </div>
+        <button onclick="addEducation()" class="mt-2 text-sm text-blue-500 flex items-center">
+          <i class="fas fa-plus mr-1"></i> Add Education
+        </button>
+      </div>
+
+      <!-- Languages Section -->
+      <div class="mb-4 p-4 border rounded-lg bg-gray-50">
+        <label class="block font-medium mb-2">Languages (max 10)</label>
+        <div id="languagesContainer">
+          <!-- Languages will be added here -->
+        </div>
+        <button onclick="addLanguage()" class="mt-2 text-sm text-blue-500 flex items-center">
+          <i class="fas fa-plus mr-1"></i> Add Language
+        </button>
+      </div>
+
+      <label class="block mb-2">Email</label>
+      <input id="emailInput" class="w-full border p-2 rounded mb-4" placeholder="your@email.com" />
+
+      <label class="block mb-2">Phone</label>
+      <input id="phoneInput" class="w-full border p-2 rounded mb-4" placeholder="+1234567890" />
+
+      <!-- Theme Customization Section -->
+      <div class="mb-4 p-4 border rounded-lg bg-gray-50">
+        <label class="block font-medium mb-2">Theme Customization</label>
+        
+        <div class="mb-3">
+          <label class="block text-sm mb-2">Choose Theme Color:</label>
+          <div class="flex gap-2 mb-4">
+            <div class="theme-option bg-gradient-to-b from-yellow-100 to-green-100 selected" 
+                 onclick="selectTheme('gradient-yellow-green', this)"></div>
+            <div class="theme-option bg-gradient-to-b from-blue-100 to-purple-100" 
+                 onclick="selectTheme('gradient-blue-purple', this)"></div>
+            <div class="theme-option bg-gradient-to-b from-pink-100 to-red-100" 
+                 onclick="selectTheme('gradient-pink-red', this)"></div>
+            <div class="theme-option bg-gradient-to-b from-gray-100 to-blue-200" 
+                 onclick="selectTheme('gradient-gray-blue', this)"></div>
+          </div>
+          
+          <div id="pme">
+            <label class="block text-sm mb-2">Or Upload Background Image:</label>
+            <input type="file" id="bgImageInput" accept="image/*" class="hidden" />
+            <button onclick="document.getElementById('bgImageInput').click()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 px-4 rounded mb-2">
+              <i class="fas fa-image mr-2"></i> Choose Background Image
+            </button>
+            <p class="text-xs text-gray-500 mb-2">Max 2MB</p>
+            
+            <div id="bgImagePreviewContainer" class="hidden">
+              <label class="block text-sm mb-2">Preview:</label>
+              <div id="bgImagePreview" class="bg-preview"></div>
+              <button onclick="removeBgImage()" class="mt-2 text-sm text-red-500 flex items-center">
+                <i class="fas fa-times mr-1"></i> Remove Background Image
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="saveAndPreview()" class="w-full bg-blue-500 text-white p-2 rounded">Save & Preview</button>
+    </div>
+
+    <!-- Preview Screen -->
+    <div id="previewScreen" class="hidden p-6 relative" style="box-shadow: 0px 2px 5px black;">
+      <div class="flex justify-between">
+        <button onclick="backToEdit()" id="edit-btn" class="font-bold text-sm">Edit ✏️</button>
+        <button onclick="share()" id="share-btn" class=" font-bold text-sm">Share 🔗</button>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <img id="previewImage" class="object-cover w-24 h-24 rounded-full border-4 border-white shadow mb-2" src="" />
+        <h2 id="previewName" class="font-bold text-xl">Name</h2>
+        <h3 id="previewJobTitle" class="text-lg text-gray-600 font-semibold">Job Title</h3>
+        <p id="previewSummary" class="previewSummary text-center text-gray-800 mt-2 px-4 text-sm"></p>
+
+        <div class="flex flex-wrap justify-center gap-4 mt-4">
+          <a id="emailLink" href="#" class="inline-block"><img src="/images/email.png"/></a>
+          <a id="phoneLink" href="#" class="inline-block"><img src="/images/phone.png"/></a>
+        </div>
+
+        <!-- Resume Sections -->
+        <div class="w-full mt-2">
+
+          <!-- Address Section -->
+          <div id="addressPreview" class="w-full my-4 text-center hidden">
+            <div class="inline-flex items-center bg-white bg-opacity-70 px-4 py-2 rounded-full mb-1">
+              <i class="fas fa-map-marker-alt mr-2"></i>
+              <span id="previewAddress"></span>
+            </div>
+            <!-- <iframe id="mapPreview" class="rounded-xl w-full h-48 border-2 border-gray-200 shadow" style="display: none;"></iframe> -->
+          </div>
+
+          <!-- Portfolio Section -->
+          <div id="portfolioCarouselContainer" class="resume-section hidden">
+            <div class="section-title">Portfolio</div>
+            <div class="relative overflow-hidden rounded-xl border-2 border-gray-200 shadow">
+              <div id="portfolioCarousel" class="flex"></div>
+              <div id="portfolioIndicators" class="absolute bottom-2 left-0 right-0 flex justify-center gap-1"></div>
+            </div>
+          </div>
+
+          <!-- Skills Section -->
+          <div id="skillsPreview" class="resume-section hidden">
+            <div class="section-title">Skills</div>
+            <div id="skillsList"></div>
+          </div>
+
+          <!-- Employment History Section -->
+          <div id="employmentPreview" class="resume-section hidden">
+            <div class="section-title">Employment History</div>
+            <div id="employmentList"></div>
+          </div>
+
+          <!-- Education Section -->
+          <div id="educationPreview" class="resume-section hidden">
+            <div class="section-title">Education</div>
+            <div id="educationList"></div>
+          </div>
+
+          <!-- Languages Section -->
+          <div id="languagesPreview" class="resume-section hidden">
+            <div class="section-title">Languages</div>
+            <div id="languagesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Popup -->
+  <div id="imagePopup" class="popup-overlay">
+    <div class="popup-content">
+      <button class="popup-close" onclick="closePopup()">
+        <i class="fas fa-times"></i>
+      </button>
+      <div id="popupCarousel" class="popup-carousel"></div>
+      <button class="popup-nav popup-prev" onclick="prevPopupSlide()">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="popup-nav popup-next" onclick="nextPopupSlide()">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <div id="popupIndicators" class="popup-indicators"></div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="share-modal">
+   <div class="share-modal-content relative">
+      <button class="share-modal-close" onclick="closeShareModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      <h3 class="text-lg font-bold mb-4">Share Your Resume</h3>
+      <div class="mb-4">
+        <input type="text" id="link-share" class="hidden-copy-input w-full border p-2 rounded" readonly>
+      </div>
+
+      <div class=" text-center mt-4">QR</div>
+      <div id="qr-result" class="mb-6 flex justify-center">
+        <!-- QR code will appear here -->
+      </div>
+
+      <div id="qr-btn" class="">
+      </div>
+
+      <button onclick="copyShare()" class="w-full bg-blue-500 text-white p-2 rounded">Copy Link</button>
+
+      <button onclick="shareLink()" class="w-full bg-green-500 text-white p-2 rounded mt-2">Share Now</button>
+
+      <p id="shareError" class="text-xs text-red-500 mt-2 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+  const _0x32ee2f=_0x3035;(function(_0x5ed0da,_0x5f9de3){const _0x9b1ae1=_0x3035,_0x5929ef=_0x5ed0da();while(!![]){try{const _0x4ce96f=parseInt(_0x9b1ae1(0x1ca))/0x1*(parseInt(_0x9b1ae1(0x151))/0x2)+-parseInt(_0x9b1ae1(0x12b))/0x3*(-parseInt(_0x9b1ae1(0x190))/0x4)+-parseInt(_0x9b1ae1(0x1f5))/0x5*(parseInt(_0x9b1ae1(0x183))/0x6)+parseInt(_0x9b1ae1(0x18f))/0x7+-parseInt(_0x9b1ae1(0x147))/0x8+-parseInt(_0x9b1ae1(0xff))/0x9+parseInt(_0x9b1ae1(0x1a8))/0xa;if(_0x4ce96f===_0x5f9de3)break;else _0x5929ef['push'](_0x5929ef['shift']());}catch(_0x3933f1){_0x5929ef['push'](_0x5929ef['shift']());}}}(_0x56a1,0x73961));let uploadedImage='',portfolioItems=[],currentPortfolioIndex=0x0,currentPopupIndex=0x0,autoSlideInterval=null;function _0x56a1(){const _0x42badb=['bgImage','summary','C:/','token','bgImage\x20res','info','setTime','button','imagekit\x20result','Invalid\x20resume\x20data','https://api.imgbb.com/1/upload','fileName','returnValue','parse','success','Failed\x20to\x20parse\x20resume\x20data:','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','DOMContentLoaded','now',',\x20\x27degree\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Institution\x22\x20class=\x22border\x20p-2\x20rounded\x20education-institution\x22\x20value=\x22','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','Unnamed','constructor','previewImage','5561272PmOZNQ','backgroundPosition','setSelectionRange','change','file','touchstart','=;\x20Path=/;\x20Expires=Thu,\x2001\x20Jan\x201970\x2000:00:01\x20GMT;','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</a>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','previewSummary','edit-btn','2vcteYL','editScreen','size','58da7dd3d845ecdb5b6106b9ba923f002c48a10a','=============','gradient-gray-blue','gradient-blue-purple','files','getContext','href','backgroundRepeat','div','removeItem','touches','>Fluent</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22yellow\x22\x20','emailInput','url','Both\x20imgbb\x20and\x20ImageKit\x20failed','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22education-institution\x22>','employment-item\x20mb-3','2331419c7996c7b7ed65f116b61633e8','remove','_self','bgImagePreview','Failed\x20to\x20save\x20your\x20data.\x20Please\x20try\x20again.','link','previewScreen','http','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20items-center\x20flex-col\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span>','backgroundImage','public_+P+xpcDZPRFDnh17l2D9So2PdrY=','oncontextmenu','skillsContainer','nameInput','>Beginner</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</select>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20onclick=\x22removeSkill(','mt-1','onClose','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22employment-duration\x22>','value','shareModal','employment','Maximum\x20of\x2020\x20skills\x20reached','length','classList','add','indexOf','querySelectorAll','employment-item','skills','className','430704oeNDOH','\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20flex-col\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Skill\x20name\x22\x20class=\x22w-full\x20border\x20p-2\x20rounded\x20flex-1\x20skill-name\x22\x20value=\x22','\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateEmployment(','emailLink','Client-ID\x20d70305e7c3ac5c6','res','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','addressInput','album\x20res','Failed\x20to\x20fetch\x20ImageKit\x20auth','yellow','dataset','3836651kvDuRE','46516JHYlFC','portfolio','from-pink-100','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<a\x20href=\x22','src','mini-app','bgImageInput','portfolioIndicators','Error\x20compressing\x20image:','level','image','split','touchend','\x22\x20target=\x22_blank\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<img\x20src=\x22','onload','qr-result','languagesPreview','publicKey',',\x20\x27name\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<select\x20class=\x22border\x20p-2\x20rounded\x20language-level\x20w-full\x22\x20onchange=\x22updateLanguage(','red','phone','addressPreview','getElementById','portfolio-slide','7198920bLmHbd','cover','Error:','canvas','upload.jpg','from-yellow-100','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22education-duration\x22>','previewAddress','https://upload.imagekit.io/api/v1/files/upload','</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22employment-company\x22>','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<img\x20src=\x22','width','init','mb-3','Console\x20is\x20closed','educationPreview','portfolioCarouselContainer','border\x20border-gray-300\x20rounded\x20shadow-md','setItem','signature','active','education-item','previewName','addEventListener','abs',',\x20\x27duration\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20onclick=\x22removeEducation(','institution','log','from-blue-100','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22education-title\x22>','</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22language-bar-container\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22language-bar\x20','employmentList','portfolio-item','\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22portfolio-item-title\x22>','522053sfjDGa','textContent','join','beforeunload','location','p-2','tel:','userAgent','#popupIndicators\x20.popup-indicator','bgImagePreviewContainer','charAt','address','from','languagesContainer','\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22grid\x20grid-cols-1\x20gap-2\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Job\x20title\x22\x20class=\x22border\x20p-2\x20rounded\x20employment-title\x22\x20value=\x22',',\x20this.parentElement.parentElement)\x22\x20class=\x22text-red-500\x20text-sm\x20flex\x20items-center\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-times\x20mr-1\x22></i>\x20Remove\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20','Some\x20images\x20exceed\x202MB\x20limit\x20(','from-gray-100','Title\x20is\x20required\x20for\x20portfolio\x20items','bg-white','Maximum\x20of\x2010\x20languages\x20reached','imgbb\x20failed,\x20trying\x20ImageKit...','Profile\x20image\x20exceeds\x202MB\x20limit','changedTouches','to-green-100','mailto:','createElement','height','clear','toUTCString','copy','callee','portfolioInput','employmentContainer','toString','then','name','summaryText','none','\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20','phoneInput','clientX','json','20BgQTWx','appendChild','click',',\x20\x27level\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22green\x22\x20','%REACT_APP_BLOCK_INSPECT%','Bearer\x20',',\x20\x27name\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<select\x20class=\x22w-full\x20border\x20p-2\x20rounded\x20skill-level\x22\x20onchange=\x22updateSkill(','w-2\x20h-2\x20rounded-full\x20bg-white\x20bg-opacity-50','select','\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateEducation(','shareError','img','defineProperty','<img\x20src=\x22','target','\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20items-center\x20flex-col\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Language\x22\x20class=\x22border\x20p-2\x20rounded\x20flex-1\x20language-name\x20w-full\x22\x20value=\x22','append','transform','Link\x20copied\x20to\x20clipboard!','onkeyup','about:blank','https://corsproxy.io/?','email',',\x20\x27duration\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20onclick=\x22removeEmployment(','Firefox','readAsDataURL','filter','degree','educationList','company','open','skillsList','portfolioCarousel','rounded','style','link-share',',\x20\x27institution\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Duration\x20(e.g.,\x202018-2020)\x22\x20class=\x22border\x20p-2\x20rounded\x20education-duration\x22\x20value=\x22','\x22\x20alt=\x22','to-purple-100','skill-item\x20mb-3','imgbb\x20upload\x20failed','substring','error','education','languages','Professional','application/x-www-form-urlencoded','get',';\x20expires=','languagesList','forEach','https://cleanuri.com/api/v1/shorten','Short\x20link\x20copied:\x20','>Intermediate</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22red\x22\x20','.theme-option.bg-','employmentPreview','stringify','Please\x20select\x20between\x201-3\x20items','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22employment-title\x22>','onOpen','result','url(','Console\x20is\x20opened','index','translateX(-','imagePopup','Error\x20compressing\x20profile\x20image:','debugger','application/json','\x20files)','backgroundSize','getTime',',\x20this.parentElement.parentElement)\x22\x20class=\x22text-red-500\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-times\x22></i>\x20Remove\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20','title','ImageKit\x20upload\x20failed','image/jpeg','find','result_url','display','resumeData','push','\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<img\x20src=\x22','includes','caller','portfolioError','6357870cNQakk','educationContainer','text','Console\x20is\x20closed!','Enter\x20a\x20URL\x20for\x20this\x20portfolio\x20item\x20(optional):','selected','language-item\x20mb-3','to-red-100','Decompression\x20failed:','green','gradient-yellow-green','onkeypress','.theme-option','center','</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22skill-bar-container\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22skill-bar\x20','theme','previewJobTitle','search','imageInput','to-blue-200','data','Error\x20compressing\x20background\x20image:','popup-slide','jobTitleInput','expire','drawImage','inline-block','Enter\x20a\x20title\x20for\x20this\x20portfolio\x20item:','cookie','duration','event','toDataURL','innerHTML',',\x20\x27company\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Duration\x20(e.g.,\x202018-2020)\x22\x20class=\x22border\x20p-2\x20rounded\x20employment-duration\x22\x20value=\x22','portfolioPreview','POST','bg-gradient-to-b','jobTitle','>Expert</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22yellow\x22\x20','popupCarousel','children','alt','no-repeat','hidden','96gnfucC','bg-opacity-100','Maximum\x20of\x2010\x20employment\x20items\x20reached','https://api-ssl.bitly.com/v4/shorten'];_0x56a1=function(){return _0x42badb;};return _0x56a1();}const MAX_IMAGE_SIZE=0x2*0x400*0x400,MAX_BG_IMAGE_SIZE=0x2*0x400*0x400,MAX_URL_LENGTH=0x7d0;let touchStartX=0x0,touchEndX=0x0,skills=[],employmentHistory=[],educationHistory=[],languages=[],selectedTheme=_0x32ee2f(0x109),bgImage=null;async function uploadToImgur(_0x31a2e8,_0x49055b=0x0){const _0x4db6b3=_0x32ee2f;console[_0x4db6b3(0x1c3)]('before\x20',_0x31a2e8);let _0x4d2ae3=_0x31a2e8;if(_0x49055b>0x5)return _0x4d2ae3;switch(_0x49055b){case 0x0:try{const _0x51605f=_0x4db6b3(0x165),_0x203365=new FormData();_0x203365['append']('key',_0x51605f),_0x203365[_0x4db6b3(0x205)](_0x4db6b3(0x19a),_0x31a2e8[_0x4db6b3(0x19b)](',')[0x1]);const _0x4d9466=await fetch(_0x4db6b3(0x139),{'method':_0x4db6b3(0x122),'body':_0x203365}),_0x57048e=await _0x4d9466[_0x4db6b3(0x1f4)]();console[_0x4db6b3(0x1c3)]('imgbb\x20result',_0x57048e);if(_0x57048e[_0x4db6b3(0x13d)]&&_0x57048e['data']?.['url']){_0x4d2ae3=_0x57048e[_0x4db6b3(0x113)]['url'];break;}throw new Error(_0x4db6b3(0xd2));}catch(_0x403c41){console['warn'](_0x4db6b3(0x1df),_0x403c41);try{const _0x5f220d=_0x31a2e8[_0x4db6b3(0x19b)](',')[0x1],_0x37c206=_0x4db6b3(0x16f),_0x206f14='https://ik.imagekit.io/p8mnnjgg8',_0x14a0c0=await fetch(_0x206f14);if(!_0x14a0c0['ok'])throw new Error(_0x4db6b3(0x18c));const _0x56774d=await _0x14a0c0['json'](),_0x89ac08=new FormData();_0x89ac08['append'](_0x4db6b3(0x14b),'data:image/jpeg;base64,'+_0x5f220d),_0x89ac08['append'](_0x4db6b3(0x13a),_0x4db6b3(0x1ac)),_0x89ac08[_0x4db6b3(0x205)](_0x4db6b3(0x1a1),_0x37c206),_0x89ac08[_0x4db6b3(0x205)](_0x4db6b3(0x1bb),_0x56774d[_0x4db6b3(0x1bb)]),_0x89ac08['append'](_0x4db6b3(0x117),_0x56774d[_0x4db6b3(0x117)]),_0x89ac08[_0x4db6b3(0x205)]('token',_0x56774d[_0x4db6b3(0x132)]);const _0x12d605=await fetch(_0x4db6b3(0x1b0),{'method':_0x4db6b3(0x122),'body':_0x89ac08}),_0x4679c0=await _0x12d605[_0x4db6b3(0x1f4)]();console[_0x4db6b3(0x1c3)](_0x4db6b3(0x137),_0x4679c0);if(_0x4679c0['url']){_0x4d2ae3=_0x4679c0[_0x4db6b3(0x161)];break;}throw new Error(_0x4db6b3(0xf4));}catch(_0x31b26d){console[_0x4db6b3(0xd4)](_0x4db6b3(0x162),_0x31b26d),_0x4d2ae3=_0x31a2e8;}}break;case 0x1:case 0x2:case 0x3:const _0x50afe9=await fetch('https://api.imgur.com/3/image',{'method':_0x4db6b3(0x122),'headers':{'Authorization':_0x4db6b3(0x187),'Content-Type':_0x4db6b3(0xee)},'body':JSON[_0x4db6b3(0xe2)]({'image':_0x31a2e8[_0x4db6b3(0x19b)](',')[0x1]})}),_0x4cc74e=await _0x50afe9[_0x4db6b3(0x1f4)]();_0x4d2ae3=_0x4cc74e[_0x4db6b3(0x113)]?.[_0x4db6b3(0x16a)];break;default:_0x4d2ae3=_0x31a2e8;break;}_0x49055b++,console[_0x4db6b3(0x1c3)](_0x49055b,_0x4d2ae3);if(!_0x4d2ae3)return _0x4d2ae3=_0x31a2e8,console[_0x4db6b3(0x1c3)](_0x4db6b3(0x155),_0x49055b),await uploadToImgur(_0x4d2ae3,_0x49055b);if(_0x4d2ae3&&_0x4d2ae3?.['includes'](_0x4db6b3(0x16c)))return _0x4d2ae3;return _0x4d2ae3;}async function compressImage(_0x1471f2,_0x16c1a2=0x320,_0x42f11f=0.7){return new Promise(_0x4f6d5a=>{const _0x3d0346=new FileReader();_0x3d0346['onload']=function(_0x40a584){const _0x188b46=_0x3035,_0x301a0b=new Image();_0x301a0b['onload']=function(){const _0x4d1690=_0x3035,_0xff30cb=document[_0x4d1690(0x1e4)](_0x4d1690(0x1ab)),_0x5ccf51=_0xff30cb[_0x4d1690(0x159)]('2d');let _0x2647e6=_0x301a0b[_0x4d1690(0x1b3)],_0x13fb40=_0x301a0b[_0x4d1690(0x1e5)];_0x2647e6>_0x16c1a2&&(_0x13fb40=_0x13fb40*_0x16c1a2/_0x2647e6,_0x2647e6=_0x16c1a2);_0xff30cb[_0x4d1690(0x1b3)]=_0x2647e6,_0xff30cb[_0x4d1690(0x1e5)]=_0x13fb40,_0x5ccf51[_0x4d1690(0x118)](_0x301a0b,0x0,0x0,_0x2647e6,_0x13fb40);const _0x5a1c12=_0xff30cb[_0x4d1690(0x11e)](_0x4d1690(0xf5),_0x42f11f);_0x4f6d5a(_0x5a1c12);},_0x301a0b[_0x188b46(0x194)]=_0x40a584[_0x188b46(0x203)]['result'];},_0x3d0346['readAsDataURL'](_0x1471f2);});}document[_0x32ee2f(0x1a6)](_0x32ee2f(0x1ea))['addEventListener']('change',async function(_0x156876){const _0xbdcda=_0x32ee2f,_0x496a31=Array[_0xbdcda(0x1d6)](_0x156876[_0xbdcda(0x203)]['files']),_0xe55e82=document['getElementById'](_0xbdcda(0x121)),_0x2cd089=document['getElementById'](_0xbdcda(0xfe));_0xe55e82[_0xbdcda(0x11f)]='',_0x2cd089[_0xbdcda(0x17c)][_0xbdcda(0x17d)](_0xbdcda(0x12a));if(_0x496a31[_0xbdcda(0x17b)]<0x1||_0x496a31['length']>0x3){_0x2cd089[_0xbdcda(0x1cb)]=_0xbdcda(0xe3),_0x2cd089['classList']['remove'](_0xbdcda(0x12a));return;}const _0x38a925=_0x496a31[_0xbdcda(0xc4)](_0x26140b=>_0x26140b[_0xbdcda(0x153)]>MAX_IMAGE_SIZE);if(_0x38a925[_0xbdcda(0x17b)]>0x0){_0x2cd089[_0xbdcda(0x1cb)]=_0xbdcda(0x1da)+_0x38a925['length']+_0xbdcda(0xef),_0x2cd089[_0xbdcda(0x17c)][_0xbdcda(0x166)]('hidden');return;}portfolioItems=[];let _0x25ce75=0x0;for(const _0x3b00cd of _0x496a31){if(_0x25ce75<0x3)try{let _0x28db9e=await compressImage(_0x3b00cd);await uploadToImgur(_0x28db9e)[_0xbdcda(0x1ed)](_0x5c1420=>{const _0x1b4b83=_0xbdcda;_0x28db9e=_0x5c1420,console[_0x1b4b83(0x1c3)](_0x1b4b83(0x18b),_0x5c1420);});const _0x394b80=prompt(_0xbdcda(0x11a)),_0x2ab30e=prompt(_0xbdcda(0x103));if(!_0x394b80){alert(_0xbdcda(0x1dc));continue;}portfolioItems[_0xbdcda(0xfa)]({'image':_0x28db9e,'title':_0x394b80,'url':_0x2ab30e||'#'});const _0x93cf82=document[_0xbdcda(0x1e4)](_0xbdcda(0x15c));_0x93cf82['className']='portfolio-item',_0x93cf82[_0xbdcda(0x11f)]=_0xbdcda(0xfb)+_0x28db9e+_0xbdcda(0xcf)+_0x394b80+'\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22portfolio-item-title\x22>'+_0x394b80+_0xbdcda(0x13f),_0xe55e82[_0xbdcda(0x1f6)](_0x93cf82),_0x25ce75++;}catch(_0x445ca2){console[_0xbdcda(0xd4)](_0xbdcda(0x198),_0x445ca2);const _0x461c94=new FileReader();_0x461c94[_0xbdcda(0x19e)]=function(_0xe15d00){const _0x5e5d9e=_0xbdcda,_0x225f59=prompt(_0x5e5d9e(0x11a)),_0x136fb4=prompt(_0x5e5d9e(0x103));if(!_0x225f59){alert(_0x5e5d9e(0x1dc));return;}portfolioItems[_0x5e5d9e(0xfa)]({'image':_0xe15d00[_0x5e5d9e(0x203)][_0x5e5d9e(0xe6)],'title':_0x225f59,'url':_0x136fb4||'#'});const _0x419a29=document['createElement']('div');_0x419a29['className']='portfolio-item',_0x419a29[_0x5e5d9e(0x11f)]=_0x5e5d9e(0x1b2)+_0xe15d00[_0x5e5d9e(0x203)][_0x5e5d9e(0xe6)]+_0x5e5d9e(0xcf)+_0x225f59+_0x5e5d9e(0x1c9)+_0x225f59+_0x5e5d9e(0x143),_0xe55e82[_0x5e5d9e(0x1f6)](_0x419a29),_0x25ce75++;},_0x461c94[_0xbdcda(0xc3)](_0x3b00cd);}}}),document[_0x32ee2f(0x1a6)](_0x32ee2f(0x111))[_0x32ee2f(0x1bf)](_0x32ee2f(0x14a),async function(_0x28f216){const _0x281c67=_0x32ee2f,_0x467368=_0x28f216[_0x281c67(0x203)]['files'][0x0];if(!_0x467368)return;if(_0x467368[_0x281c67(0x153)]>MAX_IMAGE_SIZE){alert(_0x281c67(0x1e0)),this[_0x281c67(0x177)]='';return;}try{uploadedImage=await compressImage(_0x467368,0x190,0.8),await uploadToImgur(uploadedImage)['then'](_0x257e59=>{const _0x1b5178=_0x281c67;uploadedImage=_0x257e59,console[_0x1b5178(0x1c3)](_0x1b5178(0x188),_0x257e59);});}catch(_0x3858c4){console[_0x281c67(0xd4)](_0x281c67(0xec),_0x3858c4);const _0x44fa8f=new FileReader();_0x44fa8f[_0x281c67(0x19e)]=function(_0x832498){const _0x312277=_0x281c67;uploadedImage=_0x832498[_0x312277(0x203)]['result'];},_0x44fa8f['readAsDataURL'](_0x467368);}}),document['getElementById'](_0x32ee2f(0x196))['addEventListener']('change',async function(_0x5b69bb){const _0x656b4=_0x32ee2f,_0x2e085c=_0x5b69bb[_0x656b4(0x203)][_0x656b4(0x158)][0x0];if(!_0x2e085c)return;if(_0x2e085c['size']>MAX_BG_IMAGE_SIZE){alert('Background\x20image\x20exceeds\x202MB\x20limit'),this[_0x656b4(0x177)]='';return;}try{bgImage=await compressImage(_0x2e085c,0x4b0,0.7),await uploadToImgur(bgImage)['then'](_0x3c5388=>{const _0xcec2d6=_0x656b4;bgImage=_0x3c5388,console[_0xcec2d6(0x1c3)](_0xcec2d6(0x133),_0x3c5388);}),document[_0x656b4(0x1a6)]('bgImagePreview')[_0x656b4(0xcc)][_0x656b4(0x16e)]='url('+bgImage+')',document[_0x656b4(0x1a6)](_0x656b4(0x1d3))[_0x656b4(0x17c)][_0x656b4(0x166)](_0x656b4(0x12a)),document['querySelectorAll'](_0x656b4(0x10b))[_0x656b4(0xdc)](_0x563e39=>{const _0x104dda=_0x656b4;_0x563e39[_0x104dda(0x17c)]['remove']('selected');});}catch(_0x26307a){console['error'](_0x656b4(0x114),_0x26307a);const _0x2df713=new FileReader();_0x2df713[_0x656b4(0x19e)]=function(_0xbf46b9){const _0x3e5bd8=_0x656b4;bgImage=_0xbf46b9[_0x3e5bd8(0x203)][_0x3e5bd8(0xe6)],document['getElementById'](_0x3e5bd8(0x168))[_0x3e5bd8(0xcc)]['backgroundImage']=_0x3e5bd8(0xe7)+bgImage+')',document[_0x3e5bd8(0x1a6)](_0x3e5bd8(0x1d3))[_0x3e5bd8(0x17c)]['remove'](_0x3e5bd8(0x12a)),document[_0x3e5bd8(0x17f)](_0x3e5bd8(0x10b))['forEach'](_0x1066b=>{_0x1066b['classList']['remove']('selected');});},_0x2df713[_0x656b4(0xc3)](_0x2e085c);}});function removeBgImage(){const _0x522eda=_0x32ee2f;bgImage=null,document[_0x522eda(0x1a6)](_0x522eda(0x196))[_0x522eda(0x177)]='',document[_0x522eda(0x1a6)](_0x522eda(0x1d3))[_0x522eda(0x17c)][_0x522eda(0x17d)](_0x522eda(0x12a));}function selectTheme(_0x541a7c,_0x55ffd3){const _0x3104cf=_0x32ee2f;selectedTheme=_0x541a7c,bgImage=null,document[_0x3104cf(0x1a6)](_0x3104cf(0x196))[_0x3104cf(0x177)]='',document[_0x3104cf(0x1a6)]('bgImagePreviewContainer')['classList'][_0x3104cf(0x17d)](_0x3104cf(0x12a)),document[_0x3104cf(0x17f)](_0x3104cf(0x10b))[_0x3104cf(0xdc)](_0x591aa6=>{const _0x1e5df3=_0x3104cf;_0x591aa6[_0x1e5df3(0x17c)]['remove'](_0x1e5df3(0x104));}),_0x55ffd3[_0x3104cf(0x17c)][_0x3104cf(0x17d)](_0x3104cf(0x104));}function share(){const _0x13459a=_0x32ee2f;document[_0x13459a(0x1a6)](_0x13459a(0x178))[_0x13459a(0x17c)][_0x13459a(0x17d)]('active'),document['getElementById'](_0x13459a(0x1ff))[_0x13459a(0x17c)]['add'](_0x13459a(0x12a));const _0x24bf03=getCurrentProfileData(),_0x2f21b5=compressData(_0x24bf03);if(!_0x2f21b5){document[_0x13459a(0x1a6)](_0x13459a(0x1ff))[_0x13459a(0x1cb)]='Failed\x20to\x20prepare\x20resume\x20data\x20for\x20sharing',document[_0x13459a(0x1a6)]('shareError')[_0x13459a(0x17c)][_0x13459a(0x166)](_0x13459a(0x12a));return;}const _0x5450b2='https://mini-app-5dae2.web.app?app=resume&d='+encodeURIComponent(_0x2f21b5);document['getElementById'](_0x13459a(0xcd))['value']=_0x5450b2;const _0x485691='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(_0x5450b2),_0x36d0bd=document['getElementById'](_0x13459a(0x19f));_0x36d0bd['innerHTML']='';const _0xcc0ecf=document[_0x13459a(0x1e4)](_0x13459a(0x200));_0xcc0ecf[_0x13459a(0x194)]=_0x485691,_0xcc0ecf[_0x13459a(0x128)]='QR\x20Code',_0xcc0ecf['className']=_0x13459a(0x1b9),_0x36d0bd['appendChild'](_0xcc0ecf),shortenUrl(_0x5450b2)[_0x13459a(0x1ed)](_0x26b4b4=>{const _0x51481d=_0x13459a;_0x26b4b4?(document[_0x51481d(0x1a6)]('link-share')[_0x51481d(0x177)]=_0x26b4b4,console[_0x51481d(0x1c3)](_0x51481d(0xde)+_0x26b4b4)):console[_0x51481d(0x1c3)]('Failed\x20to\x20shorten\x20the\x20link.');});}async function shortenUrl(_0x2e0b03,_0x2d3e8e=0x0){const _0x15044e=_0x32ee2f;let _0x363605=_0x2e0b03;if(_0x2d3e8e>0x5)return _0x363605;try{switch(_0x2d3e8e){case 0x0:const _0x22bb3b=_0x15044e(0x20a),_0x4d78b4=_0x15044e(0xdd),_0x2f211c=new URLSearchParams();_0x2f211c[_0x15044e(0x205)](_0x15044e(0x161),_0x2e0b03);const _0x55c8ae=await fetch(_0x22bb3b+encodeURIComponent(_0x4d78b4),{'method':_0x15044e(0x122),'headers':{'Content-Type':_0x15044e(0xd8)},'body':_0x2f211c}),_0x12767d=await _0x55c8ae[_0x15044e(0x101)](),_0x2d15e3=JSON[_0x15044e(0x13c)](_0x12767d);_0x2d15e3[_0x15044e(0xf7)]&&(_0x363605=_0x2d15e3['result_url']);break;case 0x1:case 0x2:case 0x3:const _0x148baf=_0x15044e(0x154),_0x5240ce=await fetch(_0x15044e(0x12e),{'method':_0x15044e(0x122),'headers':{'Authorization':_0x15044e(0x1fa)+_0x148baf,'Content-Type':_0x15044e(0xee)},'body':JSON[_0x15044e(0xe2)]({'long_url':_0x2e0b03})}),_0x14a7ac=await _0x5240ce[_0x15044e(0x1f4)]();_0x14a7ac[_0x15044e(0x16a)]&&(_0x363605=_0x14a7ac[_0x15044e(0x16a)]);break;default:_0x363605=_0x2e0b03;break;}if(_0x363605===_0x2e0b03)return await shortenUrl(_0x2e0b03,_0x2d3e8e+0x1);if(_0x363605[_0x15044e(0xfc)](_0x15044e(0x195))){}return _0x363605;}catch(_0x282f57){return console[_0x15044e(0xd4)](_0x15044e(0x1aa),_0x282f57),await shortenUrl(_0x2e0b03,_0x2d3e8e+0x1);}}function closeShareModal(){const _0x5b7a82=_0x32ee2f;document[_0x5b7a82(0x1a6)](_0x5b7a82(0x178))[_0x5b7a82(0x17c)][_0x5b7a82(0x166)](_0x5b7a82(0x1bc));}function copyShare(){const _0x5ff2a3=_0x32ee2f,_0xa105eb=document[_0x5ff2a3(0x1a6)](_0x5ff2a3(0xcd));_0xa105eb[_0x5ff2a3(0x1fd)](),_0xa105eb[_0x5ff2a3(0x149)](0x0,0x1869f),document['execCommand'](_0x5ff2a3(0x1e8)),closeShareModal(),alert(_0x5ff2a3(0x207));}function compressData(_0x343c92){const _0x5d5e48=_0x32ee2f;try{const _0x8c83e0=JSON['stringify'](_0x343c92);return btoa(_0x8c83e0);}catch(_0x4b60d6){return console[_0x5d5e48(0xd4)]('Compression\x20failed:',_0x4b60d6),null;}}function decompressData(_0x2ef6d7){const _0x229a37=_0x32ee2f;try{const _0x161895=atob(_0x2ef6d7);return JSON[_0x229a37(0x13c)](_0x161895);}catch(_0x5c9858){return console[_0x229a37(0xd4)](_0x229a37(0x107),_0x5c9858),null;}}function getCurrentProfileData(){const _0x4c0ca2=_0x32ee2f;return{'name':document[_0x4c0ca2(0x1a6)](_0x4c0ca2(0x172))['value'],'jobTitle':document[_0x4c0ca2(0x1a6)](_0x4c0ca2(0x116))[_0x4c0ca2(0x177)],'summary':document['getElementById'](_0x4c0ca2(0x1ef))[_0x4c0ca2(0x177)],'image':uploadedImage,'address':document['getElementById'](_0x4c0ca2(0x18a))[_0x4c0ca2(0x177)],'portfolio':portfolioItems,'skills':[...skills]['filter'](_0x2eb98d=>_0x2eb98d[_0x4c0ca2(0x1ee)]),'employment':[...employmentHistory][_0x4c0ca2(0xc4)](_0x533910=>_0x533910[_0x4c0ca2(0xf3)]&&_0x533910['company']),'education':[...educationHistory]['filter'](_0x255937=>_0x255937[_0x4c0ca2(0xc5)]&&_0x255937[_0x4c0ca2(0x1c2)]),'languages':[...languages]['filter'](_0x91c028=>_0x91c028['name']),'email':document[_0x4c0ca2(0x1a6)](_0x4c0ca2(0x160))[_0x4c0ca2(0x177)],'phone':document[_0x4c0ca2(0x1a6)]('phoneInput')['value'],'theme':selectedTheme,'bgImage':bgImage};}function addSkill(_0x3bab7c='',_0x3387d2=_0x32ee2f(0x108)){const _0x2bf4b3=_0x32ee2f;if(skills[_0x2bf4b3(0x17b)]>=0x14){alert(_0x2bf4b3(0x17a));return;}const _0x2862ed=Date[_0x2bf4b3(0x141)]();skills[_0x2bf4b3(0xfa)]({'id':_0x2862ed,'name':_0x3bab7c,'level':_0x3387d2});const _0x2fca3a=document['createElement'](_0x2bf4b3(0x15c));_0x2fca3a[_0x2bf4b3(0x182)]=_0x2bf4b3(0xd1),_0x2fca3a['innerHTML']=_0x2bf4b3(0x184)+_0x3bab7c+'\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateSkill('+_0x2862ed+_0x2bf4b3(0x1fb)+_0x2862ed+',\x20\x27level\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<option\x20value=\x22green\x22\x20'+(_0x3387d2===_0x2bf4b3(0x108)?'selected':'')+_0x2bf4b3(0x125)+(_0x3387d2===_0x2bf4b3(0x18d)?_0x2bf4b3(0x104):'')+_0x2bf4b3(0xdf)+(_0x3387d2===_0x2bf4b3(0x1a3)?_0x2bf4b3(0x104):'')+_0x2bf4b3(0x173)+_0x2862ed+_0x2bf4b3(0xf2),document[_0x2bf4b3(0x1a6)](_0x2bf4b3(0x171))[_0x2bf4b3(0x1f6)](_0x2fca3a);}function updateSkill(_0x5ea5c0,_0x235a64,_0x4ad59d){const _0x2b3a07=skills['find'](_0x1e89ac=>_0x1e89ac['id']===_0x5ea5c0);_0x2b3a07&&(_0x2b3a07[_0x235a64]=_0x4ad59d);}function removeSkill(_0x1db477,_0x51cf82){const _0x129c99=_0x32ee2f;skills=skills[_0x129c99(0xc4)](_0x39fd8b=>_0x39fd8b['id']!==_0x1db477),_0x51cf82[_0x129c99(0x166)]();}function addEmployment(_0x30bafc='',_0x27725d='',_0x4aae26=''){const _0x1fcf59=_0x32ee2f;if(employmentHistory['length']>=0xa){alert(_0x1fcf59(0x12d));return;}const _0xf9f51f=Date['now']();employmentHistory[_0x1fcf59(0xfa)]({'id':_0xf9f51f,'title':_0x30bafc,'company':_0x27725d,'duration':_0x4aae26});const _0x3a93e7=document[_0x1fcf59(0x1e4)](_0x1fcf59(0x15c));_0x3a93e7['className']=_0x1fcf59(0x164),_0x3a93e7[_0x1fcf59(0x11f)]=_0x1fcf59(0x1d8)+_0x30bafc+_0x1fcf59(0x185)+_0xf9f51f+',\x20\x27title\x27,\x20this.value)\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Company\x22\x20class=\x22border\x20p-2\x20rounded\x20employment-company\x22\x20value=\x22'+_0x27725d+_0x1fcf59(0x185)+_0xf9f51f+_0x1fcf59(0x120)+_0x4aae26+'\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateEmployment('+_0xf9f51f+_0x1fcf59(0xc1)+_0xf9f51f+',\x20this.parentElement.parentElement)\x22\x20class=\x22text-red-500\x20text-sm\x20flex\x20items-center\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22fas\x20fa-times\x20mr-1\x22></i>\x20Remove\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20',document[_0x1fcf59(0x1a6)](_0x1fcf59(0x1eb))[_0x1fcf59(0x1f6)](_0x3a93e7);}function updateEmployment(_0x27b1bc,_0x49874b,_0x167a26){const _0x177ffc=_0x32ee2f,_0x3f6e87=employmentHistory[_0x177ffc(0xf6)](_0x16248c=>_0x16248c['id']===_0x27b1bc);_0x3f6e87&&(_0x3f6e87[_0x49874b]=_0x167a26);}function removeEmployment(_0x3015ac,_0x73fbbe){const _0x178274=_0x32ee2f;employmentHistory=employmentHistory['filter'](_0x1bc42b=>_0x1bc42b['id']!==_0x3015ac),_0x73fbbe[_0x178274(0x166)]();}function addEducation(_0x2d4f22='',_0x1e8ed7='',_0x1c94df=''){const _0x2c9979=_0x32ee2f;if(educationHistory[_0x2c9979(0x17b)]>=0xa){alert('Maximum\x20of\x2010\x20education\x20items\x20reached');return;}const _0x3c6fe2=Date['now']();educationHistory[_0x2c9979(0xfa)]({'id':_0x3c6fe2,'degree':_0x2d4f22,'institution':_0x1e8ed7,'duration':_0x1c94df});const _0x11e096=document[_0x2c9979(0x1e4)](_0x2c9979(0x15c));_0x11e096[_0x2c9979(0x182)]='education-item\x20mb-3',_0x11e096[_0x2c9979(0x11f)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22grid\x20grid-cols-1\x20gap-2\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<input\x20type=\x22text\x22\x20placeholder=\x22Degree\x22\x20class=\x22border\x20p-2\x20rounded\x20education-degree\x22\x20value=\x22'+_0x2d4f22+'\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateEducation('+_0x3c6fe2+_0x2c9979(0x142)+_0x1e8ed7+_0x2c9979(0x1fe)+_0x3c6fe2+_0x2c9979(0xce)+_0x1c94df+'\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateEducation('+_0x3c6fe2+_0x2c9979(0x1c1)+_0x3c6fe2+_0x2c9979(0x1d9),document[_0x2c9979(0x1a6)](_0x2c9979(0x100))[_0x2c9979(0x1f6)](_0x11e096);}function updateEducation(_0x3b94f3,_0x5ae1d0,_0x382e1b){const _0x185751=_0x32ee2f,_0x1203f=educationHistory[_0x185751(0xf6)](_0x3d665b=>_0x3d665b['id']===_0x3b94f3);_0x1203f&&(_0x1203f[_0x5ae1d0]=_0x382e1b);}function removeEducation(_0x385f0d,_0x593c5e){const _0x5bfb58=_0x32ee2f;educationHistory=educationHistory[_0x5bfb58(0xc4)](_0x20b56=>_0x20b56['id']!==_0x385f0d),_0x593c5e[_0x5bfb58(0x166)]();}function addLanguage(_0x1c360b='',_0x49bcbc=_0x32ee2f(0x108)){const _0x2903d3=_0x32ee2f;if(languages['length']>=0xa){alert(_0x2903d3(0x1de));return;}const _0x887e7f=Date['now']();languages['push']({'id':_0x887e7f,'name':_0x1c360b,'level':_0x49bcbc});const _0x612823=document[_0x2903d3(0x1e4)]('div');_0x612823[_0x2903d3(0x182)]=_0x2903d3(0x105),_0x612823['innerHTML']=_0x2903d3(0x204)+_0x1c360b+'\x22\x20\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20onchange=\x22updateLanguage('+_0x887e7f+_0x2903d3(0x1a2)+_0x887e7f+_0x2903d3(0x1f8)+(_0x49bcbc==='green'?_0x2903d3(0x104):'')+_0x2903d3(0x15f)+(_0x49bcbc===_0x2903d3(0x18d)?_0x2903d3(0x104):'')+_0x2903d3(0xdf)+(_0x49bcbc===_0x2903d3(0x1a3)?_0x2903d3(0x104):'')+'>Basic</option>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</select>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20onclick=\x22removeLanguage('+_0x887e7f+_0x2903d3(0xf2),document[_0x2903d3(0x1a6)](_0x2903d3(0x1d7))[_0x2903d3(0x1f6)](_0x612823);}function updateLanguage(_0x52639e,_0x1ea96c,_0xd54047){const _0x38183f=_0x32ee2f,_0x138ccd=languages[_0x38183f(0xf6)](_0x1b715f=>_0x1b715f['id']===_0x52639e);_0x138ccd&&(_0x138ccd[_0x1ea96c]=_0xd54047);}function removeLanguage(_0x503113,_0x554ac2){languages=languages['filter'](_0x5a3e23=>_0x5a3e23['id']!==_0x503113),_0x554ac2['remove']();}function setCookie(_0x23c1aa,_0x40d762,_0x1a063f){const _0x37e324=_0x32ee2f;let _0x3bc74f='';if(_0x1a063f){const _0x9abbf7=new Date();_0x9abbf7[_0x37e324(0x135)](_0x9abbf7[_0x37e324(0xf1)]()+_0x1a063f*0x18*0x3c*0x3c*0x3e8),_0x3bc74f=_0x37e324(0xda)+_0x9abbf7[_0x37e324(0x1e7)]();}document[_0x37e324(0x11b)]=_0x23c1aa+'='+(_0x40d762||'')+_0x3bc74f+';\x20path=/';}function getCookie(_0x19e15f){const _0x4c6b12=_0x32ee2f,_0x585402=_0x19e15f+'=',_0x3677f5=document[_0x4c6b12(0x11b)]['split'](';');for(let _0x154a1b=0x0;_0x154a1b<_0x3677f5[_0x4c6b12(0x17b)];_0x154a1b++){let _0x2114c5=_0x3677f5[_0x154a1b];while(_0x2114c5[_0x4c6b12(0x1d4)](0x0)==='\x20')_0x2114c5=_0x2114c5[_0x4c6b12(0xd3)](0x1);if(_0x2114c5['indexOf'](_0x585402)===0x0)return _0x2114c5[_0x4c6b12(0xd3)](_0x585402[_0x4c6b12(0x17b)]);}return null;}function eraseCookie(_0x4bbabd){const _0x4995e8=_0x32ee2f;document[_0x4995e8(0x11b)]=_0x4bbabd+_0x4995e8(0x14d);}async function saveAndPreview(){const _0x2b28df=_0x32ee2f;if(portfolioItems[_0x2b28df(0x17b)]>0x0&&(portfolioItems[_0x2b28df(0x17b)]<0x1||portfolioItems[_0x2b28df(0x17b)]>0x3)){document[_0x2b28df(0x1a6)](_0x2b28df(0xfe))[_0x2b28df(0x1cb)]=_0x2b28df(0xe3),document[_0x2b28df(0x1a6)]('portfolioError')['classList'][_0x2b28df(0x166)](_0x2b28df(0x12a));return;}const _0xe2ef42=getCurrentProfileData(),_0x337e73=compressData(_0xe2ef42);if(!_0x337e73){alert(_0x2b28df(0x169));return;}try{localStorage[_0x2b28df(0x1ba)](_0x2b28df(0xf9),_0x337e73);}catch(_0x3365ac){setCookie(_0x2b28df(0xf9),_0x337e73,0x1e);}renderPreview(_0xe2ef42),document[_0x2b28df(0x1a6)](_0x2b28df(0x152))[_0x2b28df(0x17c)][_0x2b28df(0x17d)](_0x2b28df(0x12a)),document['getElementById'](_0x2b28df(0x16b))[_0x2b28df(0x17c)]['remove'](_0x2b28df(0x12a));}function loadFromStorage(){const _0x2344b7=_0x32ee2f;let _0x3253ed=localStorage['getItem']('resumeData')||getCookie('resumeData');if(!_0x3253ed)return null;try{const _0x5d2051=decompressData(_0x3253ed);if(!_0x5d2051)return localStorage[_0x2344b7(0x15d)](_0x2344b7(0xf9)),eraseCookie(_0x2344b7(0xf9)),null;if(_0x5d2051[_0x2344b7(0x191)]&&_0x5d2051['portfolio'][_0x2344b7(0x17b)]>0x0){portfolioItems=_0x5d2051[_0x2344b7(0x191)];const _0x1187f1=document[_0x2344b7(0x1a6)]('portfolioPreview');_0x1187f1[_0x2344b7(0x11f)]='',portfolioItems[_0x2344b7(0xdc)](_0x210b8c=>{const _0x5189d4=_0x2344b7,_0x2f0083=document[_0x5189d4(0x1e4)](_0x5189d4(0x15c));_0x2f0083[_0x5189d4(0x182)]=_0x5189d4(0x1c8),_0x2f0083[_0x5189d4(0x11f)]='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<img\x20src=\x22'+_0x210b8c[_0x5189d4(0x19a)]+_0x5189d4(0xcf)+_0x210b8c[_0x5189d4(0xf3)]+'\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22portfolio-item-title\x22>'+_0x210b8c[_0x5189d4(0xf3)]+_0x5189d4(0x13f),_0x1187f1[_0x5189d4(0x1f6)](_0x2f0083);});}if(_0x5d2051['skills']&&_0x5d2051[_0x2344b7(0x181)]['length']>0x0){skills=[];const _0x129f2e=document[_0x2344b7(0x1a6)](_0x2344b7(0x171));_0x129f2e[_0x2344b7(0x11f)]='',_0x5d2051[_0x2344b7(0x181)][_0x2344b7(0xdc)](_0x21a5a7=>{const _0x5a2c98=_0x2344b7;addSkill(_0x21a5a7[_0x5a2c98(0x1ee)],_0x21a5a7[_0x5a2c98(0x199)]);});}if(_0x5d2051[_0x2344b7(0x179)]&&_0x5d2051['employment'][_0x2344b7(0x17b)]>0x0){employmentHistory=[];const _0xebbfa8=document['getElementById'](_0x2344b7(0x1eb));_0xebbfa8[_0x2344b7(0x11f)]='',_0x5d2051[_0x2344b7(0x179)][_0x2344b7(0xdc)](_0x5d3735=>{const _0x5e7673=_0x2344b7;addEmployment(_0x5d3735[_0x5e7673(0xf3)],_0x5d3735['company'],_0x5d3735[_0x5e7673(0x11c)]);});}if(_0x5d2051[_0x2344b7(0xd5)]&&_0x5d2051['education']['length']>0x0){educationHistory=[];const _0x553694=document[_0x2344b7(0x1a6)](_0x2344b7(0x100));_0x553694[_0x2344b7(0x11f)]='',_0x5d2051[_0x2344b7(0xd5)][_0x2344b7(0xdc)](_0xbcc309=>{const _0x4a9aea=_0x2344b7;addEducation(_0xbcc309[_0x4a9aea(0xc5)],_0xbcc309['institution'],_0xbcc309['duration']);});}if(_0x5d2051[_0x2344b7(0xd6)]&&_0x5d2051['languages'][_0x2344b7(0x17b)]>0x0){languages=[];const _0x5b7c1b=document[_0x2344b7(0x1a6)]('languagesContainer');_0x5b7c1b[_0x2344b7(0x11f)]='',_0x5d2051[_0x2344b7(0xd6)]['forEach'](_0x453429=>{const _0x5163ab=_0x2344b7;addLanguage(_0x453429[_0x5163ab(0x1ee)],_0x453429[_0x5163ab(0x199)]);});}if(_0x5d2051[_0x2344b7(0x10e)]){selectedTheme=_0x5d2051[_0x2344b7(0x10e)],document[_0x2344b7(0x17f)](_0x2344b7(0x10b))[_0x2344b7(0xdc)](_0x11040f=>{const _0x548f76=_0x2344b7;_0x11040f[_0x548f76(0x17c)][_0x548f76(0x166)](_0x548f76(0x104));});const _0x1afabe=document[_0x2344b7(0x17f)]('.theme-option.bg-'+_0x5d2051['theme'][_0x2344b7(0x19b)]('-')[_0x2344b7(0x1cc)]('-'));_0x1afabe[_0x2344b7(0x17b)]>0x0&&_0x1afabe[0x0][_0x2344b7(0x17c)][_0x2344b7(0x17d)](_0x2344b7(0x104));}return _0x5d2051['bgImage']&&(bgImage=_0x5d2051['bgImage'],document[_0x2344b7(0x1a6)]('bgImagePreview')[_0x2344b7(0xcc)][_0x2344b7(0x16e)]=_0x2344b7(0xe7)+bgImage+')',document[_0x2344b7(0x1a6)](_0x2344b7(0x1d3))[_0x2344b7(0x17c)][_0x2344b7(0x166)](_0x2344b7(0x12a))),_0x5d2051;}catch(_0x788acc){return console[_0x2344b7(0xd4)](_0x2344b7(0x13e),_0x788acc),localStorage[_0x2344b7(0x15d)](_0x2344b7(0xf9)),eraseCookie(_0x2344b7(0xf9)),null;}}function applyTheme(_0x48145e,_0x3f3556,_0x226bf2){const _0x4e86c1=_0x32ee2f,_0x2efbda=document[_0x4e86c1(0x1a6)](_0x4e86c1(0x16b));_0x2efbda[_0x4e86c1(0x17c)][_0x4e86c1(0x166)](_0x4e86c1(0x123),'from-yellow-100','to-green-100',_0x4e86c1(0x1c4),_0x4e86c1(0xd0),_0x4e86c1(0x192),_0x4e86c1(0x106),_0x4e86c1(0x1db),_0x4e86c1(0x112));if(_0x3f3556)_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0x16e)]=_0x4e86c1(0xe7)+_0x3f3556+')',_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0xf0)]=_0x4e86c1(0x1a9),_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0x148)]=_0x4e86c1(0x10c),_0x2efbda['style']['backgroundRepeat']=_0x4e86c1(0x129),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x150))[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1dd)),document['getElementById'](_0x4e86c1(0x150))[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1cf)),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x150))[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0xcb)),document[_0x4e86c1(0x1a6)]('share-btn')[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1dd)),document['getElementById']('share-btn')['classList'][_0x4e86c1(0x17d)]('p-2'),document[_0x4e86c1(0x1a6)]('share-btn')[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0xcb)),_0x226bf2&&(document[_0x4e86c1(0x1a6)](_0x4e86c1(0x14f))[_0x4e86c1(0x17c)]['add'](_0x4e86c1(0x1dd)),document[_0x4e86c1(0x1a6)]('previewSummary')[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1cf)),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x14f))[_0x4e86c1(0x17c)]['add'](_0x4e86c1(0xcb)),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x14f))['classList'][_0x4e86c1(0x166)](_0x4e86c1(0x14f))),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x10f))&&(document[_0x4e86c1(0x1a6)](_0x4e86c1(0x10f))['classList'][_0x4e86c1(0x17d)](_0x4e86c1(0x174)),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x10f))[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1dd)),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x10f))[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)]('p-2'),document[_0x4e86c1(0x1a6)](_0x4e86c1(0x10f))['classList']['add'](_0x4e86c1(0xcb)));else{_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0x16e)]='',_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0xf0)]='',_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0x148)]='',_0x2efbda[_0x4e86c1(0xcc)][_0x4e86c1(0x15b)]='',_0x2efbda['classList'][_0x4e86c1(0x17d)](_0x4e86c1(0x123));switch(_0x48145e){case _0x4e86c1(0x157):_0x2efbda[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1c4),'to-purple-100');break;case'gradient-pink-red':_0x2efbda[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x192),'to-red-100');break;case _0x4e86c1(0x156):_0x2efbda[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)]('from-gray-100',_0x4e86c1(0x112));break;default:_0x2efbda[_0x4e86c1(0x17c)][_0x4e86c1(0x17d)](_0x4e86c1(0x1ad),_0x4e86c1(0x1e2));}}}function renderPreview(_0x329aad){const _0x5410e2=_0x32ee2f;applyTheme(_0x329aad[_0x5410e2(0x10e)]||_0x5410e2(0x109),_0x329aad[_0x5410e2(0x12f)],_0x329aad[_0x5410e2(0x130)]),document[_0x5410e2(0x1a6)](_0x5410e2(0x1be))['textContent']=_0x329aad[_0x5410e2(0x1ee)]||_0x5410e2(0x144),document[_0x5410e2(0x1a6)](_0x5410e2(0x10f))[_0x5410e2(0x1cb)]=_0x329aad[_0x5410e2(0x124)]||_0x5410e2(0xd7),document[_0x5410e2(0x1a6)]('previewSummary')['textContent']=_0x329aad['summary']||'',document['getElementById'](_0x5410e2(0x146))['src']=_0x329aad[_0x5410e2(0x19a)]||'';const _0x1a8270=document['getElementById'](_0x5410e2(0x186)),_0x58b036=document[_0x5410e2(0x1a6)]('phoneLink');_0x329aad[_0x5410e2(0x20b)]?(_0x1a8270['style'][_0x5410e2(0xf8)]=_0x5410e2(0x119),_0x1a8270[_0x5410e2(0x15a)]=_0x5410e2(0x1e3)+_0x329aad[_0x5410e2(0x20b)]):_0x1a8270[_0x5410e2(0xcc)]['display']='none';_0x329aad[_0x5410e2(0x1a4)]?(_0x58b036[_0x5410e2(0xcc)][_0x5410e2(0xf8)]=_0x5410e2(0x119),_0x58b036[_0x5410e2(0x15a)]=_0x5410e2(0x1d0)+_0x329aad[_0x5410e2(0x1a4)]):_0x58b036['style'][_0x5410e2(0xf8)]=_0x5410e2(0x1f0);const _0x4068c5=document['getElementById'](_0x5410e2(0x1b8)),_0x225db1=document[_0x5410e2(0x1a6)](_0x5410e2(0xca)),_0x3c8156=document[_0x5410e2(0x1a6)](_0x5410e2(0x197)),_0x367865=document[_0x5410e2(0x1a6)](_0x5410e2(0x1a5)),_0x30589d=document[_0x5410e2(0x1a6)](_0x5410e2(0x1af));_0x329aad['address']?(_0x367865[_0x5410e2(0x17c)][_0x5410e2(0x166)](_0x5410e2(0x12a)),_0x30589d[_0x5410e2(0x1cb)]=_0x329aad[_0x5410e2(0x1d5)]):_0x367865['classList'][_0x5410e2(0x17d)](_0x5410e2(0x12a));_0x225db1[_0x5410e2(0x11f)]='',_0x3c8156['innerHTML']='';_0x329aad['portfolio']&&_0x329aad['portfolio']['length']>0x0?(_0x4068c5[_0x5410e2(0x17c)]['remove']('hidden'),_0x329aad[_0x5410e2(0x191)][_0x5410e2(0xdc)]((_0x1c48f9,_0xd35ab7)=>{const _0x18fd6e=_0x5410e2,_0x3317be=document[_0x18fd6e(0x1e4)](_0x18fd6e(0x15c));_0x3317be['className']=_0x18fd6e(0x1a7),_0x3317be[_0x18fd6e(0x11f)]=_0x18fd6e(0x193)+_0x1c48f9['url']+_0x18fd6e(0x19d)+_0x1c48f9[_0x18fd6e(0x19a)]+_0x18fd6e(0xcf)+_0x1c48f9[_0x18fd6e(0xf3)]+_0x18fd6e(0x14e),_0x225db1['appendChild'](_0x3317be);const _0x1e56e9=document[_0x18fd6e(0x1e4)](_0x18fd6e(0x136));_0x1e56e9[_0x18fd6e(0x182)]=_0x18fd6e(0x1fc),_0x1e56e9[_0x18fd6e(0x18e)][_0x18fd6e(0xe9)]=_0xd35ab7,_0x1e56e9[_0x18fd6e(0x1bf)]('click',()=>{goToPortfolioSlide(_0xd35ab7);}),_0x3c8156[_0x18fd6e(0x1f6)](_0x1e56e9);}),updatePortfolioIndicators(),_0x225db1[_0x5410e2(0xcc)][_0x5410e2(0x1b3)]=_0x329aad[_0x5410e2(0x191)][_0x5410e2(0x17b)]*0x64+'%',_0x225db1[_0x5410e2(0x1bf)](_0x5410e2(0x14c),handleTouchStart,![]),_0x225db1[_0x5410e2(0x1bf)](_0x5410e2(0x19c),handleTouchEnd,![]),startAutoSlide()):_0x4068c5[_0x5410e2(0x17c)]['add']('hidden');const _0x39a9dc=document[_0x5410e2(0x1a6)]('skillsPreview'),_0x182ccc=document[_0x5410e2(0x1a6)](_0x5410e2(0xc9));_0x182ccc[_0x5410e2(0x11f)]='';_0x329aad[_0x5410e2(0x181)]&&_0x329aad[_0x5410e2(0x181)]['length']>0x0?(_0x39a9dc['classList'][_0x5410e2(0x166)](_0x5410e2(0x12a)),_0x329aad[_0x5410e2(0x181)][_0x5410e2(0xdc)](_0x46cb05=>{const _0x152cda=_0x5410e2,_0x26f053=document[_0x152cda(0x1e4)](_0x152cda(0x15c));_0x26f053[_0x152cda(0x182)]=_0x152cda(0x1b5),_0x26f053[_0x152cda(0x11f)]=_0x152cda(0x16d)+_0x46cb05[_0x152cda(0x1ee)]+_0x152cda(0x10d)+_0x46cb05[_0x152cda(0x199)]+_0x152cda(0x1f1),_0x182ccc[_0x152cda(0x1f6)](_0x26f053);})):_0x39a9dc[_0x5410e2(0x17c)][_0x5410e2(0x17d)](_0x5410e2(0x12a));const _0x70819d=document[_0x5410e2(0x1a6)](_0x5410e2(0xe1)),_0x44b5ca=document['getElementById'](_0x5410e2(0x1c7));_0x44b5ca[_0x5410e2(0x11f)]='';_0x329aad[_0x5410e2(0x179)]&&_0x329aad['employment'][_0x5410e2(0x17b)]>0x0?(_0x70819d['classList'][_0x5410e2(0x166)]('hidden'),_0x329aad[_0x5410e2(0x179)]['forEach'](_0x3a2d3a=>{const _0x3f1b39=_0x5410e2,_0x44d2ed=document[_0x3f1b39(0x1e4)](_0x3f1b39(0x15c));_0x44d2ed[_0x3f1b39(0x182)]=_0x3f1b39(0x180),_0x44d2ed[_0x3f1b39(0x11f)]=_0x3f1b39(0xe4)+_0x3a2d3a[_0x3f1b39(0xf3)]+_0x3f1b39(0x1b1)+_0x3a2d3a[_0x3f1b39(0xc7)]+_0x3f1b39(0x176)+_0x3a2d3a[_0x3f1b39(0x11c)]+_0x3f1b39(0x189),_0x44b5ca[_0x3f1b39(0x1f6)](_0x44d2ed);})):_0x70819d[_0x5410e2(0x17c)][_0x5410e2(0x17d)](_0x5410e2(0x12a));const _0x6c036e=document['getElementById'](_0x5410e2(0x1b7)),_0x45188c=document['getElementById'](_0x5410e2(0xc6));_0x45188c[_0x5410e2(0x11f)]='';_0x329aad[_0x5410e2(0xd5)]&&_0x329aad[_0x5410e2(0xd5)][_0x5410e2(0x17b)]>0x0?(_0x6c036e[_0x5410e2(0x17c)][_0x5410e2(0x166)](_0x5410e2(0x12a)),_0x329aad[_0x5410e2(0xd5)][_0x5410e2(0xdc)](_0x58cc02=>{const _0x343586=_0x5410e2,_0x1355f6=document[_0x343586(0x1e4)](_0x343586(0x15c));_0x1355f6[_0x343586(0x182)]=_0x343586(0x1bd),_0x1355f6[_0x343586(0x11f)]=_0x343586(0x1c5)+_0x58cc02['degree']+_0x343586(0x163)+_0x58cc02[_0x343586(0x1c2)]+_0x343586(0x1ae)+_0x58cc02[_0x343586(0x11c)]+_0x343586(0x189),_0x45188c[_0x343586(0x1f6)](_0x1355f6);})):_0x6c036e[_0x5410e2(0x17c)][_0x5410e2(0x17d)](_0x5410e2(0x12a));const _0xa242cc=document[_0x5410e2(0x1a6)](_0x5410e2(0x1a0)),_0x59d88c=document['getElementById'](_0x5410e2(0xdb));_0x59d88c['innerHTML']='',_0x329aad[_0x5410e2(0xd6)]&&_0x329aad[_0x5410e2(0xd6)][_0x5410e2(0x17b)]>0x0?(_0xa242cc[_0x5410e2(0x17c)]['remove'](_0x5410e2(0x12a)),_0x329aad[_0x5410e2(0xd6)][_0x5410e2(0xdc)](_0x4a85bd=>{const _0x50e0d9=_0x5410e2,_0x1772f8=document[_0x50e0d9(0x1e4)](_0x50e0d9(0x15c));_0x1772f8[_0x50e0d9(0x182)]=_0x50e0d9(0x1b5),_0x1772f8['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22flex\x20justify-between\x20items-center\x20\x20flex-col\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span>'+_0x4a85bd[_0x50e0d9(0x1ee)]+_0x50e0d9(0x1c6)+_0x4a85bd[_0x50e0d9(0x199)]+'\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20',_0x59d88c[_0x50e0d9(0x1f6)](_0x1772f8);})):_0xa242cc[_0x5410e2(0x17c)][_0x5410e2(0x17d)](_0x5410e2(0x12a));}function goToPortfolioSlide(_0x59e14f){const _0xd003cf=_0x32ee2f,_0x572f6d=document[_0xd003cf(0x1a6)]('portfolioCarousel');currentPortfolioIndex=_0x59e14f,_0x572f6d[_0xd003cf(0xcc)][_0xd003cf(0x206)]=_0xd003cf(0xea)+currentPortfolioIndex*0x64+'%)',updatePortfolioIndicators();}function updatePortfolioIndicators(){const _0x1ef7ff=_0x32ee2f,_0x55f2bd=document[_0x1ef7ff(0x17f)]('#portfolioIndicators\x20button');_0x55f2bd[_0x1ef7ff(0xdc)]((_0x22987b,_0x27f9d0)=>{const _0x4b1dca=_0x1ef7ff;_0x27f9d0===currentPortfolioIndex?_0x22987b[_0x4b1dca(0x17c)]['add'](_0x4b1dca(0x12c)):_0x22987b[_0x4b1dca(0x17c)]['remove'](_0x4b1dca(0x12c));});}function handleTouchStart(_0x95fc){const _0x178916=_0x32ee2f;stopAutoSlide(),touchStartX=_0x95fc[_0x178916(0x1f3)]||_0x95fc[_0x178916(0x15e)][0x0][_0x178916(0x1f3)];}function handleTouchEnd(_0x18d08){const _0x470832=_0x32ee2f;touchEndX=_0x18d08[_0x470832(0x1f3)]||_0x18d08[_0x470832(0x1e1)]&&_0x18d08[_0x470832(0x1e1)][0x0][_0x470832(0x1f3)],touchEndX&&Math[_0x470832(0x1c0)](touchEndX-touchStartX)>0x32&&(touchEndX<touchStartX?nextPortfolioSlide():prevPortfolioSlide()),startAutoSlide();}function nextPortfolioSlide(){const _0x4ebdbd=_0x32ee2f,_0x43c3ea=document[_0x4ebdbd(0x1a6)](_0x4ebdbd(0xca)),_0x5b88eb=_0x43c3ea['children'];currentPortfolioIndex=(currentPortfolioIndex+0x1)%_0x5b88eb[_0x4ebdbd(0x17b)],_0x43c3ea[_0x4ebdbd(0xcc)][_0x4ebdbd(0x206)]=_0x4ebdbd(0xea)+currentPortfolioIndex*0x64+'%)',updatePortfolioIndicators();}function prevPortfolioSlide(){const _0x2890e4=_0x32ee2f,_0x1d8ce0=document[_0x2890e4(0x1a6)](_0x2890e4(0xca)),_0x46b291=_0x1d8ce0[_0x2890e4(0x127)];currentPortfolioIndex=(currentPortfolioIndex-0x1+_0x46b291[_0x2890e4(0x17b)])%_0x46b291[_0x2890e4(0x17b)],_0x1d8ce0[_0x2890e4(0xcc)][_0x2890e4(0x206)]=_0x2890e4(0xea)+currentPortfolioIndex*0x64+'%)',updatePortfolioIndicators();}function startAutoSlide(){const _0x3f38a6=_0x32ee2f;stopAutoSlide();const _0x321498=document['getElementById'](_0x3f38a6(0xca));_0x321498&&_0x321498[_0x3f38a6(0x127)][_0x3f38a6(0x17b)]>0x1&&(autoSlideInterval=setInterval(()=>{nextPortfolioSlide();},0xbb8));}function stopAutoSlide(){autoSlideInterval&&(clearInterval(autoSlideInterval),autoSlideInterval=null);}function openPopup(_0x58cbf7){const _0x53be86=_0x32ee2f,_0x2b4f53=document['getElementById'](_0x53be86(0xeb)),_0x33917e=document[_0x53be86(0x1a6)](_0x53be86(0x126)),_0x1c3d5f=document[_0x53be86(0x1a6)]('popupIndicators');currentPopupIndex=_0x58cbf7,_0x33917e[_0x53be86(0x11f)]='',_0x1c3d5f[_0x53be86(0x11f)]='',portfolioItems[_0x53be86(0xdc)]((_0x557ac7,_0x2c0664)=>{const _0x310c3f=_0x53be86,_0x1eef6c=document['createElement']('div');_0x1eef6c[_0x310c3f(0x182)]=_0x310c3f(0x115),_0x1eef6c['innerHTML']=_0x310c3f(0x202)+_0x557ac7['image']+_0x310c3f(0xcf)+_0x557ac7[_0x310c3f(0xf3)]+'\x22>',_0x33917e[_0x310c3f(0x1f6)](_0x1eef6c);const _0x5a57f9=document[_0x310c3f(0x1e4)](_0x310c3f(0x15c));_0x5a57f9['className']='popup-indicator';if(_0x2c0664===_0x58cbf7)_0x5a57f9[_0x310c3f(0x17c)][_0x310c3f(0x17d)]('active');_0x5a57f9['addEventListener'](_0x310c3f(0x1f7),()=>goToPopupSlide(_0x2c0664)),_0x1c3d5f[_0x310c3f(0x1f6)](_0x5a57f9);}),_0x33917e[_0x53be86(0xcc)][_0x53be86(0x206)]='translateX(-'+_0x58cbf7*0x64+'%)',_0x2b4f53[_0x53be86(0x17c)]['add'](_0x53be86(0x1bc)),_0x33917e[_0x53be86(0x1bf)](_0x53be86(0x14c),handlePopupTouchStart),_0x33917e[_0x53be86(0x1bf)](_0x53be86(0x19c),handlePopupTouchEnd);}function closePopup(){const _0x44c929=_0x32ee2f;document['getElementById'](_0x44c929(0xeb))['classList'][_0x44c929(0x166)]('active');}function goToPopupSlide(_0x2eaa25){const _0x1de429=_0x32ee2f,_0x3e196d=document['getElementById'](_0x1de429(0x126)),_0x3959ae=document[_0x1de429(0x17f)](_0x1de429(0x1d2));currentPopupIndex=_0x2eaa25,_0x3e196d['style'][_0x1de429(0x206)]=_0x1de429(0xea)+_0x2eaa25*0x64+'%)',_0x3959ae['forEach']((_0x49673f,_0x358800)=>{const _0x23bc9d=_0x1de429;_0x358800===_0x2eaa25?_0x49673f[_0x23bc9d(0x17c)][_0x23bc9d(0x17d)](_0x23bc9d(0x1bc)):_0x49673f[_0x23bc9d(0x17c)][_0x23bc9d(0x166)](_0x23bc9d(0x1bc));});}function nextPopupSlide(){const _0x8348b9=_0x32ee2f,_0x2e2bce=document[_0x8348b9(0x1a6)](_0x8348b9(0x126)),_0x170fa5=_0x2e2bce[_0x8348b9(0x127)];currentPopupIndex=(currentPopupIndex+0x1)%_0x170fa5[_0x8348b9(0x17b)],_0x2e2bce[_0x8348b9(0xcc)][_0x8348b9(0x206)]=_0x8348b9(0xea)+currentPopupIndex*0x64+'%)',updatePopupIndicators();}function prevPopupSlide(){const _0x593b3b=_0x32ee2f,_0x814bb6=document['getElementById'](_0x593b3b(0x126)),_0x4fc3d5=_0x814bb6[_0x593b3b(0x127)];currentPopupIndex=(currentPopupIndex-0x1+_0x4fc3d5[_0x593b3b(0x17b)])%_0x4fc3d5[_0x593b3b(0x17b)],_0x814bb6[_0x593b3b(0xcc)][_0x593b3b(0x206)]=_0x593b3b(0xea)+currentPopupIndex*0x64+'%)',updatePopupIndicators();}function updatePopupIndicators(){const _0x5f2cf4=_0x32ee2f,_0x2e8b18=document['querySelectorAll'](_0x5f2cf4(0x1d2));_0x2e8b18[_0x5f2cf4(0xdc)]((_0xc2c88f,_0x2324cc)=>{const _0x52644f=_0x5f2cf4;_0x2324cc===currentPopupIndex?_0xc2c88f['classList'][_0x52644f(0x17d)]('active'):_0xc2c88f[_0x52644f(0x17c)][_0x52644f(0x166)](_0x52644f(0x1bc));});}function handlePopupTouchStart(_0x477e9a){const _0x146a50=_0x32ee2f;touchStartX=_0x477e9a[_0x146a50(0x15e)][0x0][_0x146a50(0x1f3)];}function handlePopupTouchEnd(_0x11e560){const _0x321102=_0x32ee2f;touchEndX=_0x11e560[_0x321102(0x1e1)][0x0][_0x321102(0x1f3)],Math[_0x321102(0x1c0)](touchEndX-touchStartX)>0x32&&(touchEndX<touchStartX?nextPopupSlide():prevPopupSlide());}function _0x3035(_0x341748,_0x557d71){const _0x56a169=_0x56a1();return _0x3035=function(_0x3035b3,_0x1a7b02){_0x3035b3=_0x3035b3-0xc1;let _0x5aba4c=_0x56a169[_0x3035b3];return _0x5aba4c;},_0x3035(_0x341748,_0x557d71);}function backToEdit(){const _0x23174e=_0x32ee2f;stopAutoSlide(),document[_0x23174e(0x1a6)](_0x23174e(0x152))[_0x23174e(0x17c)]['remove'](_0x23174e(0x12a)),document[_0x23174e(0x1a6)]('previewScreen')[_0x23174e(0x17c)]['add']('hidden');}window[_0x32ee2f(0x1bf)](_0x32ee2f(0x1cd),function(){stopAutoSlide();}),window[_0x32ee2f(0x19e)]=function(){const _0x4dbfeb=_0x32ee2f,_0x5ab8c7=new URLSearchParams(window[_0x4dbfeb(0x1ce)][_0x4dbfeb(0x110)]),_0x286601=_0x5ab8c7[_0x4dbfeb(0xd9)]('d'),_0x3dba85=_0x5ab8c7['get']('eddata');_0x3dba85&&(document['getElementById']('edit-btn')[_0x4dbfeb(0xcc)]['display']=_0x4dbfeb(0x1f0));if(_0x286601)try{const _0x20ddab=decompressData(_0x286601);if(!_0x20ddab)throw new Error(_0x4dbfeb(0x138));document[_0x4dbfeb(0x1a6)]('nameInput')['value']=_0x20ddab[_0x4dbfeb(0x1ee)]||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x116))[_0x4dbfeb(0x177)]=_0x20ddab[_0x4dbfeb(0x124)]||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x1ef))[_0x4dbfeb(0x177)]=_0x20ddab[_0x4dbfeb(0x130)]||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x160))[_0x4dbfeb(0x177)]=_0x20ddab[_0x4dbfeb(0x20b)]||'',document['getElementById'](_0x4dbfeb(0x1f2))[_0x4dbfeb(0x177)]=_0x20ddab[_0x4dbfeb(0x1a4)]||'',uploadedImage=_0x20ddab[_0x4dbfeb(0x19a)]||'';if(_0x20ddab[_0x4dbfeb(0x191)]&&_0x20ddab[_0x4dbfeb(0x191)][_0x4dbfeb(0x17b)]>0x0){portfolioItems=_0x20ddab['portfolio'];const _0x4602b2=document[_0x4dbfeb(0x1a6)]('portfolioPreview');_0x4602b2[_0x4dbfeb(0x11f)]='',portfolioItems[_0x4dbfeb(0xdc)](_0xff768=>{const _0x5c0d62=_0x4dbfeb,_0x50022d=document[_0x5c0d62(0x1e4)](_0x5c0d62(0x15c));_0x50022d[_0x5c0d62(0x182)]=_0x5c0d62(0x1c8),_0x50022d[_0x5c0d62(0x11f)]=_0x5c0d62(0x1b2)+_0xff768[_0x5c0d62(0x19a)]+'\x22\x20alt=\x22'+_0xff768[_0x5c0d62(0xf3)]+_0x5c0d62(0x1c9)+_0xff768[_0x5c0d62(0xf3)]+_0x5c0d62(0x143),_0x4602b2['appendChild'](_0x50022d);});}if(_0x20ddab[_0x4dbfeb(0x181)]&&_0x20ddab[_0x4dbfeb(0x181)][_0x4dbfeb(0x17b)]>0x0){skills=[];const _0x252dcb=document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x171));_0x252dcb[_0x4dbfeb(0x11f)]='',_0x20ddab['skills'][_0x4dbfeb(0xdc)](_0x53f618=>{const _0xbcd5e4=_0x4dbfeb;addSkill(_0x53f618['name'],_0x53f618[_0xbcd5e4(0x199)]);});}if(_0x20ddab['employment']&&_0x20ddab['employment'][_0x4dbfeb(0x17b)]>0x0){employmentHistory=[];const _0x4efb68=document['getElementById'](_0x4dbfeb(0x1eb));_0x4efb68[_0x4dbfeb(0x11f)]='',_0x20ddab[_0x4dbfeb(0x179)][_0x4dbfeb(0xdc)](_0x39b906=>{const _0xf682dc=_0x4dbfeb;addEmployment(_0x39b906['title'],_0x39b906['company'],_0x39b906[_0xf682dc(0x11c)]);});}if(_0x20ddab[_0x4dbfeb(0xd5)]&&_0x20ddab[_0x4dbfeb(0xd5)][_0x4dbfeb(0x17b)]>0x0){educationHistory=[];const _0x2fe5cf=document[_0x4dbfeb(0x1a6)]('educationContainer');_0x2fe5cf[_0x4dbfeb(0x11f)]='',_0x20ddab['education'][_0x4dbfeb(0xdc)](_0x3de5cb=>{const _0x5ba9e9=_0x4dbfeb;addEducation(_0x3de5cb[_0x5ba9e9(0xc5)],_0x3de5cb[_0x5ba9e9(0x1c2)],_0x3de5cb[_0x5ba9e9(0x11c)]);});}if(_0x20ddab['languages']&&_0x20ddab['languages']['length']>0x0){languages=[];const _0x172fd7=document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x1d7));_0x172fd7[_0x4dbfeb(0x11f)]='',_0x20ddab[_0x4dbfeb(0xd6)][_0x4dbfeb(0xdc)](_0x3d0c91=>{addLanguage(_0x3d0c91['name'],_0x3d0c91['level']);});}if(_0x20ddab[_0x4dbfeb(0x10e)]){selectedTheme=_0x20ddab[_0x4dbfeb(0x10e)],document['querySelectorAll'](_0x4dbfeb(0x10b))['forEach'](_0x8faeea=>{const _0x311152=_0x4dbfeb;_0x8faeea[_0x311152(0x17c)][_0x311152(0x166)](_0x311152(0x104));});const _0xb5775d=document[_0x4dbfeb(0x17f)](_0x4dbfeb(0xe0)+_0x20ddab[_0x4dbfeb(0x10e)][_0x4dbfeb(0x19b)]('-')[_0x4dbfeb(0x1cc)]('-'));_0xb5775d[_0x4dbfeb(0x17b)]>0x0&&_0xb5775d[0x0][_0x4dbfeb(0x17c)]['add'](_0x4dbfeb(0x104));}_0x20ddab[_0x4dbfeb(0x12f)]&&(bgImage=_0x20ddab['bgImage'],document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x168))[_0x4dbfeb(0xcc)]['backgroundImage']=_0x4dbfeb(0xe7)+_0x20ddab[_0x4dbfeb(0x12f)]+')',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x1d3))['classList'][_0x4dbfeb(0x166)](_0x4dbfeb(0x12a))),renderPreview(_0x20ddab),document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x152))['classList'][_0x4dbfeb(0x17d)](_0x4dbfeb(0x12a)),document['getElementById'](_0x4dbfeb(0x16b))[_0x4dbfeb(0x17c)][_0x4dbfeb(0x166)]('hidden');}catch(_0x367f8c){console[_0x4dbfeb(0xd4)]('Error\x20loading\x20shared\x20resume:',_0x367f8c);const _0x278ef8=loadFromStorage();_0x278ef8&&(renderPreview(_0x278ef8),document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x152))['classList'][_0x4dbfeb(0x17d)](_0x4dbfeb(0x12a)),document['getElementById'](_0x4dbfeb(0x16b))[_0x4dbfeb(0x17c)][_0x4dbfeb(0x166)](_0x4dbfeb(0x12a)));}else{const _0x1d5f51=loadFromStorage();_0x1d5f51&&(document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x172))[_0x4dbfeb(0x177)]=_0x1d5f51['name']||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x116))[_0x4dbfeb(0x177)]=_0x1d5f51['jobTitle']||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x1ef))[_0x4dbfeb(0x177)]=_0x1d5f51[_0x4dbfeb(0x130)]||'',document[_0x4dbfeb(0x1a6)](_0x4dbfeb(0x160))[_0x4dbfeb(0x177)]=_0x1d5f51['email']||'',document['getElementById'](_0x4dbfeb(0x1f2))['value']=_0x1d5f51[_0x4dbfeb(0x1a4)]||'',uploadedImage=_0x1d5f51[_0x4dbfeb(0x19a)]||'',renderPreview(_0x1d5f51),document['getElementById'](_0x4dbfeb(0x152))['classList'][_0x4dbfeb(0x17d)]('hidden'),document['getElementById'](_0x4dbfeb(0x16b))[_0x4dbfeb(0x17c)][_0x4dbfeb(0x166)](_0x4dbfeb(0x12a)));}},window[_0x32ee2f(0x1bf)](_0x32ee2f(0x140),_0x5a8630=>{addSkill(),addEmployment(),addEducation(),addLanguage();});const blockInspect=_0x32ee2f(0x1f9);if(window[_0x32ee2f(0x1ce)][_0x32ee2f(0x15a)][_0x32ee2f(0x17e)](_0x32ee2f(0x131))===-0x1&&blockInspect!=='OFF'){document[_0x32ee2f(0x170)]=function(){return![];},document['onkeydown']=document[_0x32ee2f(0x208)]=document[_0x32ee2f(0x10a)]=function(_0x2b62ff){const _0x1c0e1a=_0x32ee2f;let _0x3d3864=_0x2b62ff||window[_0x1c0e1a(0x11d)]||arguments[_0x1c0e1a(0x1e9)][_0x1c0e1a(0xfd)]['arguments'][0x0];if(_0x3d3864&&_0x3d3864['keyCode']==0x7b)return _0x3d3864[_0x1c0e1a(0x13b)]=![],![];};let userAgent=navigator[_0x32ee2f(0x1d1)];if(userAgent[_0x32ee2f(0x17e)](_0x32ee2f(0xc2))>-0x1){let checkStatus,devtools=/./;devtools[_0x32ee2f(0x1ec)]=function(){checkStatus='on';},setInterval(function(){const _0xf5e268=_0x32ee2f;checkStatus='off',console[_0xf5e268(0x1c3)](devtools),console[_0xf5e268(0x1c3)](checkStatus),console[_0xf5e268(0x1e6)]();if(checkStatus==='on')try{window[_0xf5e268(0xc8)](_0xf5e268(0x209),_0xf5e268(0x167));}catch(_0x2ecf00){let _0x66ee84=document[_0xf5e268(0x1e4)]('button');_0x66ee84['onclick']=function(){const _0x29650c=_0xf5e268;window[_0x29650c(0xc8)]('about:blank','_self');},_0x66ee84[_0xf5e268(0x1f7)]();}},0xc8);}else{let ConsoleManager={'onOpen':function(){const _0x3f12d5=_0x32ee2f;alert(_0x3f12d5(0xe8));},'onClose':function(){const _0x252c63=_0x32ee2f;alert(_0x252c63(0x1b6));},'init':function(){const _0x1490cb=_0x32ee2f;let _0x49b8fe=this,_0x2c7bc6=document['createElement']('div'),_0x69526a=![],_0x1f13fd=![];Object[_0x1490cb(0x201)](_0x2c7bc6,'id',{'get':function(){const _0x1454d1=_0x1490cb;return!_0x69526a&&(_0x49b8fe[_0x1454d1(0xe5)](),_0x69526a=!![]),_0x1f13fd=!![],!![];}}),setInterval(function(){const _0x274c0d=_0x1490cb;_0x1f13fd=![],console[_0x274c0d(0x134)](_0x2c7bc6),console[_0x274c0d(0x1e6)](),!_0x1f13fd&&_0x69526a&&(_0x49b8fe[_0x274c0d(0x175)](),_0x69526a=![]);},0xc8);}};ConsoleManager[_0x32ee2f(0xe5)]=function(){const _0x4518ab=_0x32ee2f;try{window['open'](_0x4518ab(0x209),'_self');}catch(_0x4e3a46){let _0x56b3f7=document[_0x4518ab(0x1e4)](_0x4518ab(0x136));_0x56b3f7['onclick']=function(){const _0x418861=_0x4518ab;window[_0x418861(0xc8)](_0x418861(0x209),_0x418861(0x167));},_0x56b3f7['click']();}},ConsoleManager[_0x32ee2f(0x175)]=function(){const _0x34dcb5=_0x32ee2f;alert(_0x34dcb5(0x102));},ConsoleManager[_0x32ee2f(0x1b4)]();}setInterval(function(){check();},0x3e8);var check=function(){function _0x427b28(_0x1ccfc6){const _0x2dc327=_0x3035;(''+_0x1ccfc6/_0x1ccfc6)[_0x2dc327(0x17b)]!==0x1||_0x1ccfc6%0x14===0x0?function(){}['constructor']('debugger')():function(){}[_0x2dc327(0x145)](_0x2dc327(0xed))(),_0x427b28(++_0x1ccfc6);}try{_0x427b28(0x0);}catch(_0x211c2b){}};check();}
+  </script>
+</body>
+</html>

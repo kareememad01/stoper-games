@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Game Bite 🎮 מתחם משחקים חינוכיים למובייל</title>
+
+  <!-- מטא תגיות לשיתוף בוואטסאפ וברשתות -->
+  <meta name="description" content="Game Bite - מתחם משחקים חינוכיים אינטראקטיביים למובייל ולטאבלט: אלופי החשבון לכיתות ב', ה' ו-ו', ומשחק מילים והקלדה בעברית!">
+  <meta property="og:site_name" content="Game Bite 🎮">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Game Bite 🎮 משחקים לימודיים למובייל">
+  <meta property="og:description" content="שחקו עכשיו: אלופי החשבון ומשחק מילים והקלדה בעברית - מותאם במיוחד לסמארטפונים וטאבלטים!">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&h=630&q=80">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+
+  <!-- Tailwind CSS & Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Varela+Round&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    * {
+      font-family: 'Varela Round', 'Rubik', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      padding-top: var(--sat);
+      padding-bottom: var(--sab);
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 50% 20%, rgba(99, 102, 241, 0.25) 0%, rgba(15, 23, 42, 0) 70%);
+    }
+    .card-hover {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-6px) scale(1.01);
+    }
+    .card-hover:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.7); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2.5s infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header & Brand -->
+  <header class="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 px-4 py-3">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center text-xl shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition">
+          🎮
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-black tracking-tight text-white">Game Bite</span>
+            <span class="text-[10px] uppercase font-mono tracking-wider bg-indigo-500/30 text-indigo-300 font-bold px-2 py-0.5 rounded-full border border-indigo-500/40">
+              Mobile Arcade
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-medium">משחקים חינוכיים • לומדים ונהנים</p>
+        </div>
+      </a>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-2">
+        <button id="qrBtn" onclick="toggleQrModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="סרוק למובייל">
+          <span>📲</span>
+          <span class="hidden sm:inline">לפתיחה בנייד</span>
+        </button>
+        <button id="shareBtn" onclick="shareHub()" class="p-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 active:scale-95 text-white text-sm transition" title="שיתוף">
+          🔗
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 sm:py-10 flex-1 flex flex-col items-center justify-start hero-glow">
+    
+    <!-- Hero Banner -->
+    <div class="text-center max-w-2xl mb-8 sm:mb-12">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 text-xs font-bold mb-4 animate-float shadow-inner">
+        <span>✨</span>
+        <span>מתחם משחקים לימודיים חינמי, מהיר ומותאם לטאץ'</span>
+        <span>📱</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3 leading-tight">
+        הופכים את הלמידה <br class="hidden sm:inline">
+        <span class="bg-gradient-to-r from-amber-400 via-rose-400 to-indigo-400 bg-clip-text text-transparent">לחוויה ממכרת ומהנה!</span>
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+        בחרו משחק, פתחו במסך מלא בסמארטפון או בטאבלט, צברו כוכבים והפכו לאלופים!
+      </p>
+    </div>
+
+    <!-- Games Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 w-full max-w-7xl">
+
+      <!-- Game 1: כיתה ב' -->
+      <div class="card-hover bg-gradient-to-b from-slate-900 to-slate-900/90 rounded-3xl p-6 border-2 border-amber-500/40 hover:border-amber-400 shadow-xl shadow-amber-500/5 flex flex-col justify-between relative overflow-hidden group">
+        
+        <!-- Accent Glow -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/20 rounded-full blur-3xl group-hover:bg-amber-500/30 transition pointer-events-none"></div>
+
+        <div>
+          <!-- Top Badge -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span>🎒</span>
+              <span>כיתה ב' • גילאי 7-8</span>
+            </span>
+            <span class="text-[11px] font-bold text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700">
+              גרסה 2.0
+            </span>
+          </div>
+
+          <!-- Title & Mascot -->
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-300 flex items-center justify-center text-3xl shadow-lg border-2 border-amber-400 shrink-0 group-hover:rotate-6 transition">
+              🦁
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white group-hover:text-amber-300 transition">
+                אלופי החשבון
+              </h2>
+              <p class="text-xs text-amber-400 font-semibold">חיבור, חיסור ומעבדת בדידים</p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+            משחק צבעוני וידידותי הכולל תרגול חיבור וחיסור עד 100, לוח הכפל למתחילים, דילוגים, <strong class="text-amber-200">מעבדת בדידים אינטראקטיבית</strong> ולוח טיוטה אישי לציור וחישוב.
+          </p>
+
+          <!-- Feature Tags -->
+          <div class="flex flex-wrap gap-1.5 mb-6">
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🔢 חיבור וחיסור עד 100</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🧪 מעבדת בדידים</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">✏️ לוח טיוטה</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⭐ כוכבים ורצפים</span>
+          </div>
+        </div>
+
+        <!-- Play Button -->
+        <a href="games/math-grade-2/index.html" onclick="playClick()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-slate-950 font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 transition">
+          <span>שחקו עכשיו</span>
+          <span class="text-lg">🚀</span>
+        </a>
+
+      </div>
+
+      <!-- Game 2: כיתה ה' -->
+      <div class="card-hover bg-gradient-to-b from-slate-900 to-slate-900/90 rounded-3xl p-6 border-2 border-indigo-500/40 hover:border-indigo-400 shadow-xl shadow-indigo-500/5 flex flex-col justify-between relative overflow-hidden group">
+        
+        <!-- Accent Glow -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/30 transition pointer-events-none"></div>
+
+        <div>
+          <!-- Top Badge -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span>📐</span>
+              <span>כיתה ה' • גילאי 10-11</span>
+            </span>
+            <span class="text-[11px] font-bold text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700">
+              גרסה 1.9.2
+            </span>
+          </div>
+
+          <!-- Title & Mascot -->
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-3xl shadow-lg border-2 border-indigo-400 shrink-0 group-hover:-rotate-6 transition">
+              📐
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white group-hover:text-indigo-300 transition">
+                אלופי החשבון
+              </h2>
+              <p class="text-xs text-indigo-400 font-semibold">4 פעולות חשבון ובעיות מילוליות</p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+            אתגר מתקדם ומעוצב בסגנון Dark Arcade הכולל תרגול מהיר בחיבור, חיסור, כפל ארוך, חילוק עם שארית, <strong class="text-indigo-200">בעיות מילוליות חכמות מהחיים</strong> ומעקב רצף ניצחונות.
+          </p>
+
+          <!-- Feature Tags -->
+          <div class="flex flex-wrap gap-1.5 mb-6">
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">✖️➗ כפל וחילוק מאתגר</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">💡 בעיות מילוליות</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🔥 מד רצף הצלחות</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⛶ מצב מסך מלא</span>
+          </div>
+        </div>
+
+        <!-- Play Button -->
+        <a href="games/math-grade-5/index.html" onclick="playClick()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:to-purple-500 active:scale-95 text-white font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition">
+          <span>שחקו עכשיו</span>
+          <span class="text-lg">🚀</span>
+        </a>
+
+      </div>
+
+      <!-- Game 3: כיתה ו' -->
+      <div class="card-hover bg-gradient-to-b from-slate-900 to-slate-900/90 rounded-3xl p-6 border-2 border-emerald-500/40 hover:border-emerald-400 shadow-xl shadow-emerald-500/5 flex flex-col justify-between relative overflow-hidden group">
+        
+        <!-- Accent Glow -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl group-hover:bg-emerald-500/30 transition pointer-events-none"></div>
+
+        <div>
+          <!-- Top Badge -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span>🚀</span>
+              <span>כיתה ו' • גילאי 11-12</span>
+            </span>
+            <span class="text-[11px] font-bold text-teal-300 bg-teal-950/80 px-2.5 py-0.5 rounded-full border border-teal-700">
+              הכנה לחטיבה
+            </span>
+          </div>
+
+          <!-- Title & Mascot -->
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-3xl shadow-lg border-2 border-emerald-400 shrink-0 group-hover:rotate-6 transition">
+              🚀
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white group-hover:text-emerald-300 transition">
+                אלופי החשבון
+              </h2>
+              <p class="text-xs text-emerald-400 font-semibold">אחוזים, מכוונים, שברים ויחס</p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+            אתגר מתקדם לקראת המעבר לחטיבת הביניים: חישוב <strong class="text-emerald-300">אחוזים והנחות</strong>, פעולות במספרים מכוונים (שליליים), כפל שברים, יחס ופרופורציה וגאומטריה.
+          </p>
+
+          <!-- Feature Tags -->
+          <div class="flex flex-wrap gap-1.5 mb-6">
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">% אחוזים והנחות</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">± מספרים מכוונים</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⚖️ יחס ופרופורציה</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⏱️ טיימר אתגר</span>
+          </div>
+        </div>
+
+        <!-- Play Button -->
+        <a href="games/math-grade-6/index.html" onclick="playClick()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-slate-950 font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 transition">
+          <span>שחקו עכשיו</span>
+          <span class="text-lg">🚀</span>
+        </a>
+
+      </div>
+
+      <!-- Game 4: משחק מילים דריה -->
+      <div class="card-hover bg-gradient-to-b from-slate-900 to-slate-900/90 rounded-3xl p-6 border-2 border-pink-500/40 hover:border-pink-400 shadow-xl shadow-pink-500/5 flex flex-col justify-between relative overflow-hidden group">
+        
+        <!-- Accent Glow -->
+        <div class="absolute -top-12 -right-12 w-32 h-32 bg-pink-500/20 rounded-full blur-3xl group-hover:bg-pink-500/30 transition pointer-events-none"></div>
+
+        <div>
+          <!-- Top Badge -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold bg-pink-500/20 text-pink-300 border border-pink-500/40 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span>🔤</span>
+              <span>מילים והקלדה • לכל הגילאים</span>
+            </span>
+            <span class="text-[11px] font-bold text-pink-300 bg-pink-950/80 px-2.5 py-0.5 rounded-full border border-pink-700">
+              חדש!
+            </span>
+          </div>
+
+          <!-- Title & Mascot -->
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-500 via-rose-400 to-blue-500 flex items-center justify-center text-3xl shadow-lg border-2 border-pink-400 shrink-0 group-hover:rotate-6 transition">
+              🌸
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white group-hover:text-pink-300 transition">
+                משחק מילים דריה
+              </h2>
+              <p class="text-xs text-pink-400 font-semibold">הקלדה, איות וערכות ורוד / כחול</p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+            משחק אינטראקטיבי לתרגול הקלדה ואיות בעברית: מילים מנוקדות בנושאי פעלים, גופים, חיות ואוכל, <strong class="text-pink-300">הקראת שמע</strong>, מקלדת מסך מלאה, והתאמת ערכת צבעים ורודה (בנות) או כחול-לבן (בנים).
+          </p>
+
+          <!-- Feature Tags -->
+          <div class="flex flex-wrap gap-1.5 mb-6">
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⌨️ מקלדת עברית</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">👂 תרגול שמיעתי</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">🎨 ורוד / כחול-לבן</span>
+            <span class="text-[11px] font-medium bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">⭐ כוכבים וקונפטי</span>
+          </div>
+        </div>
+
+        <!-- Play Button -->
+        <a href="games/daria-words/index.html" onclick="playClick()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-blue-600 hover:from-pink-400 hover:to-blue-500 active:scale-95 text-white font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 transition">
+          <span>שחקו עכשיו</span>
+          <span class="text-lg">⌨️</span>
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- Mobile Features Bar -->
+    <div class="mt-10 sm:mt-14 w-full max-w-3xl bg-slate-900/60 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-around gap-4 text-center">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">⚡</span>
+        <div class="text-right">
+          <div class="text-xs font-bold text-white">טעינה מיידית</div>
+          <div class="text-[11px] text-slate-400">עובד 100% בדפדפן ללא התקנה</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📱</span>
+        <div class="text-right">
+          <div class="text-xs font-bold text-white">טאץ' מלא למובייל</div>
+          <div class="text-[11px] text-slate-400">מותאם למסכי מגע וסמארטפונים</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🔒</span>
+        <div class="text-right">
+          <div class="text-xs font-bold text-white">סביבה בטוחה</div>
+          <div class="text-[11px] text-slate-400">ללא פרסומות וללא איסוף מידע</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- QR Code Modal (for phone scanning) -->
+  <div id="qrModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center relative shadow-2xl">
+      <button onclick="toggleQrModal()" class="absolute top-4 left-4 text-slate-400 hover:text-white text-xl p-1">
+        ✕
+      </button>
+      <div class="text-3xl mb-2">📲</div>
+      <h3 class="text-lg font-bold text-white mb-1">פתיחה מהירה בסמארטפון</h3>
+      <p class="text-xs text-slate-400 mb-4">סרקו את הברקוד במצלמת הטלפון כדי לפתוח את המשחקים מיד:</p>
+      
+      <div class="bg-white p-3 rounded-2xl inline-block mb-4 shadow-inner">
+        <img id="qrImage" alt="QR Code" class="w-48 h-48 rounded-lg" src="" />
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="copyCurrentUrl()" id="copyUrlBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold text-white transition">
+          העתק קישור 📋
+        </button>
+        <button onclick="toggleQrModal()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold text-slate-300 transition">
+          סגור
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-slate-900 bg-slate-950 py-5 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <span>פותח באהבה עבור תלמידי ישראל 🇮🇱 • </span>
+        <span class="font-mono text-slate-400">Game Bite v1.0</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="https://github.com/roidayan/game-bite" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white transition flex items-center gap-1">
+          <span>GitHub Repository</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Web Audio Synth & Helper Scripts -->
+  <script>
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playClick() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch (e) {}
+    }
+
+    function toggleQrModal() {
+      const modal = document.getElementById('qrModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const currentUrl = window.location.href;
+        const qrImg = document.getElementById('qrImage');
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(currentUrl)}`;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copyUrlBtn');
+        const originalText = btn.innerText;
+        btn.innerText = 'הועתק בהצלחה! ✓';
+        btn.classList.replace('bg-indigo-600', 'bg-emerald-600');
+        setTimeout(() => {
+          btn.innerText = originalText;
+          btn.classList.replace('bg-emerald-600', 'bg-indigo-600');
+        }, 2000);
+      });
+    }
+
+    function shareHub() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Game Bite 🎮 אלופי החשבון',
+          text: 'מתחם משחקי חשבון אינטראקטיביים למובייל לכיתות ב׳ וה׳!',
+          url: window.location.href
+        }).catch(() => {});
+      } else {
+        toggleQrModal();
+      }
+    }
+  </script>
+</body>
+</html>

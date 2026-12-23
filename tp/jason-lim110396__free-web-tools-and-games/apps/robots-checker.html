@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robots.txt Checker</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 p-6">
+  <div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold mb-4">🤖 Robots.txt Checker</h1>
+    <p class="text-sm text-slate-600 mb-6">
+      Enter a website URL (e.g. <code>https://example.com</code>) to check its <code>robots.txt</code>.
+    </p>
+
+    <div class="flex gap-2 mb-4">
+      <input
+        id="siteUrl"
+        type="url"
+        placeholder="https://example.com"
+        class="flex-1 border rounded p-2 text-sm"
+      />
+      <button
+        id="checkBtn"
+        class="px-4 py-2 bg-sky-600 text-white rounded hover:bg-sky-700"
+      >
+        Check
+      </button>
+    </div>
+
+    <div id="statusMsg" class="text-sm mb-4"></div>
+
+    <section id="result" class="hidden">
+      <h2 class="font-semibold mb-2">Robots.txt Content</h2>
+      <pre id="robotsContent" class="bg-slate-100 border rounded p-3 text-xs overflow-auto"></pre>
+
+      <h2 class="font-semibold mt-4 mb-2">Parsed Rules</h2>
+      <div id="rules" class="space-y-1 text-sm"></div>
+
+      <h2 class="font-semibold mt-4 mb-2">Summary</h2>
+      <div id="summary" class="text-sm font-medium"></div>
+    </section>
+  </div>
+
+  <script>
+    async function fetchRobots(url) {
+      const cleanUrl = url.replace(/\/+$/, "");
+      const robotsUrl = cleanUrl + "/robots.txt";
+
+      // Use proxy to bypass CORS
+      const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(robotsUrl);
+
+      const res = await fetch(proxy);
+      if (!res.ok) throw new Error(`Failed (${res.status})`);
+      return await res.text();
+    }
+
+    function parseRobots(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+      const rules = [];
+      for (const line of lines) {
+        const [key, value] = line.split(":").map(s => s.trim());
+        if (key && value) {
+          rules.push({ type: key.toLowerCase(), value });
+        }
+      }
+      return rules;
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", async () => {
+      const siteUrl = document.getElementById("siteUrl").value.trim();
+      const statusMsg = document.getElementById("statusMsg");
+      const result = document.getElementById("result");
+      const robotsContent = document.getElementById("robotsContent");
+      const rulesDiv = document.getElementById("rules");
+      const summary = document.getElementById("summary");
+
+      result.classList.add("hidden");
+      statusMsg.textContent = "Fetching robots.txt...";
+      statusMsg.className = "text-sm text-slate-500 mb-4";
+
+      try {
+        const text = await fetchRobots(siteUrl);
+        robotsContent.textContent = text;
+        result.classList.remove("hidden");
+
+        const rules = parseRobots(text);
+        rulesDiv.innerHTML = "";
+        if (rules.length === 0) {
+          rulesDiv.innerHTML = "<p class='text-slate-500'>No rules found.</p>";
+        } else {
+          rules.forEach(rule => {
+            let color = "text-slate-700";
+            if (rule.type === "disallow") color = "text-red-600";
+            if (rule.type === "allow") color = "text-green-600";
+            rulesDiv.innerHTML += `<div><span class="font-mono">${rule.type}</span>: <span class="${color}">${rule.value}</span></div>`;
+          });
+        }
+
+        // Summary
+        if (text.toLowerCase().includes("user-agent")) {
+          summary.innerHTML = `<span class="text-green-600">✅ Valid robots.txt found. No issues detected.</span>`;
+        } else if (text.trim().length === 0) {
+          summary.innerHTML = `<span class="text-yellow-600">⚠️ Empty robots.txt (all crawlers allowed by default).</span>`;
+        } else {
+          summary.innerHTML = `<span class="text-yellow-600">⚠️ robots.txt exists but may not follow standard format.</span>`;
+        }
+
+        statusMsg.textContent = "Check complete.";
+        statusMsg.className = "text-sm text-green-600 mb-4";
+      } catch (err) {
+        statusMsg.textContent = "❌ Error: " + err.message;
+        statusMsg.className = "text-sm text-red-600 mb-4";
+      }
+    });
+  </script>
+</body>
+</html>

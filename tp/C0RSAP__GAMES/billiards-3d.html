@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Бильярд 3D онлайн и офлайн — американский пул 8-ball с видом от кия и тремя ракурсами камеры. Игра против ИИ или вдвоём за одним ПК без регистрации.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://c0rsap.github.io/GAMES/billiards-3d.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://c0rsap.github.io/GAMES/billiards-3d.html">
+  <meta property="og:title" content="Бильярд 3D (Пул 8-ball) — АРКАДА">
+  <meta property="og:description" content="Американский пул 8-ball в 3D прямо в браузере: вид от кия, 3 ракурса, физика ударов, игра с роботом или вдвоём.">
+  <meta property="og:image" content="https://c0rsap.github.io/GAMES/assets/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://c0rsap.github.io/GAMES/assets/banner.jpg">
+  <title>Бильярд 3D (Пул 8-ball) — играть онлайн бесплатно | АРКАДА</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="icon.svg?v=8" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <script defer src="js/engine.js?v=8"></script>
+  <script defer src="js/catalog-art.js?v=8"></script>
+  <script defer src="js/billiards.js?v=8"></script>
+  <script defer src="js/billiards-3d.js?v=8"></script>
+  <script defer src="js/pool-page.js?v=8"></script>
+</head>
+<body class="playing">
+  <main id="play">
+    <header class="play-bar">
+      <button id="back" class="utility" type="button" aria-label="Назад (Escape)">← <span class="back-label">В каталог</span></button>
+      <span class="play-title">Бильярд 3D</span>
+      <div class="tools">
+        <button id="pool-camera" class="utility" type="button" aria-label="Сменить ракурс (V)" aria-keyshortcuts="V" hidden>Ракурс <kbd>V</kbd></button>
+        <button id="play-pause" class="utility icon-btn" type="button" aria-label="Пауза">⏸</button>
+        <button id="play-sound" class="utility icon-btn" type="button" aria-pressed="true" aria-label="Звук">🔊</button>
+        <button id="play-fullscreen" class="utility icon-btn" type="button" aria-label="На весь экран">⛶</button>
+      </div>
+    </header>
+    <div class="play-area"><canvas id="game" tabindex="-1" aria-label="Бильярдный стол"></canvas></div>
+    <div id="touch-deck" class="touch-deck" hidden></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text / Code Diff Checker</title>
+  <script src="tailwind.css"></script>
+  <style>
+    /* Small helpers for diff highlighting */
+    .added { background: rgba(16, 185, 129, 0.15); }
+    .removed { background: rgba(239, 68, 68, 0.12); text-decoration: line-through; }
+    .unchanged { background: transparent; }
+    .word-added { background: rgba(16, 185, 129, 0.25); padding: 0 2px; border-radius: 2px; }
+    .word-removed { background: rgba(239, 68, 68, 0.2); padding: 0 2px; border-radius: 2px; text-decoration: line-through; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 p-6">
+  <div class="max-w-6xl mx-auto">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">Text / Code Diff Checker</h1>
+      <p class="text-sm text-slate-600">Compare two texts or code snippets. Supports line-based and word-level diffs, side-by-side or inline highlighting.</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Original (A)</label>
+        <textarea id="left" rows="12" class="w-full p-3 rounded border resize-none font-mono text-sm" placeholder="Paste original text or code here..."></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Modified (B)</label>
+        <textarea id="right" rows="12" class="w-full p-3 rounded border resize-none font-mono text-sm" placeholder="Paste modified text or code here..."></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 mb-4">
+      <button id="compareBtn" class="px-4 py-2 bg-sky-600 text-white rounded hover:bg-sky-700">Compare</button>
+      <button id="swapBtn" class="px-3 py-2 bg-slate-200 rounded">Swap</button>
+      <button id="clearBtn" class="px-3 py-2 bg-rose-100 text-rose-700 rounded">Clear</button>
+
+      <label class="ml-4 flex items-center gap-2 text-sm"><input type="checkbox" id="ignoreWs"> Ignore whitespace</label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="ignoreCase"> Ignore case</label>
+
+      <label class="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="lines" checked> Line diff</label>
+      <label class="flex items-center gap-2 text-sm"><input type="radio" name="mode" value="words"> Word diff</label>
+
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="sideBySide" checked> Side-by-side</label>
+    </div>
+
+    <section id="resultSection" class="bg-white rounded border p-4 shadow-sm">
+      <h2 class="font-semibold mb-3">Result</h2>
+      <div id="result" class="text-sm"></div>
+    </section>
+
+    <footer class="mt-6 text-xs text-slate-500">Tip: For code, pick &quot;word diff&quot; for inline changes; for prose use &quot;line diff&quot; for added/removed lines.</footer>
+  </div>
+
+  <script>
+    // Basic LCS algorithm (for arrays)
+    function lcs(a, b) {
+      const n = a.length, m = b.length;
+      const dp = Array(n+1).fill(null).map(()=>Array(m+1).fill(0));
+      for (let i = n-1; i >= 0; --i) {
+        for (let j = m-1; j >= 0; --j) {
+          if (a[i] === b[j]) dp[i][j] = 1 + dp[i+1][j+1];
+          else dp[i][j] = Math.max(dp[i+1][j], dp[i][j+1]);
+        }
+      }
+      let i=0,j=0; const res = [];
+      while (i<n && j<m) {
+        if (a[i] === b[j]) { res.push({type:'=', val:a[i]}); i++; j++; }
+        else if (dp[i+1][j] >= dp[i][j+1]) { res.push({type:'-', val:a[i]}); i++; }
+        else { res.push({type:'+', val:b[j]}); j++; }
+      }
+      while (i<n) { res.push({type:'-', val:a[i++]}); }
+      while (j<m) { res.push({type:'+', val:b[j++]}); }
+      return res;
+    }
+
+    // Split into words but keep punctuation grouped (simple)
+    function splitWords(line) {
+      // keep whitespace as separators, but we'll return words only
+      return line.split(/(\s+)/).filter(s => s.length>0);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderLineDiff(aLines, bLines, sideBySide) {
+      const ops = lcs(aLines, bLines);
+      if (sideBySide) {
+        const leftHtml = [];
+        const rightHtml = [];
+        for (const op of ops) {
+          if (op.type === '=') {
+            leftHtml.push(`<div class=\"p-1 unchanged\">${escapeHtml(op.val)}</div>`);
+            rightHtml.push(`<div class=\"p-1 unchanged\">${escapeHtml(op.val)}</div>`);
+          } else if (op.type === '-') {
+            leftHtml.push(`<div class=\"p-1 removed\">${escapeHtml(op.val)}</div>`);
+            rightHtml.push(`<div class=\"p-1\">&nbsp;</div>`);
+          } else {
+            leftHtml.push(`<div class=\"p-1\">&nbsp;</div>`);
+            rightHtml.push(`<div class=\"p-1 added\">${escapeHtml(op.val)}</div>`);
+          }
+        }
+        return `<div class=\"grid md:grid-cols-2 gap-2\"><div><div class=\"text-xs text-slate-500 mb-2\">Original (A)</div><pre class=\"rounded border p-2 bg-slate-50 text-sm font-mono\">${leftHtml.join('')}</pre></div><div><div class=\"text-xs text-slate-500 mb-2\">Modified (B)</div><pre class=\"rounded border p-2 bg-slate-50 text-sm font-mono\">${rightHtml.join('')}</pre></div></div>`;
+      } else {
+        // inline
+        const parts = ops.map(op => {
+          if (op.type === '=') return `<div class=\"p-1 unchanged\">${escapeHtml(op.val)}</div>`;
+          if (op.type === '-') return `<div class=\"p-1 removed\">${escapeHtml(op.val)}</div>`;
+          return `<div class=\"p-1 added\">${escapeHtml(op.val)}</div>`;
+        });
+        return `<pre class=\"rounded border p-2 bg-slate-50 text-sm font-mono\">${parts.join('')}</pre>`;
+      }
+    }
+
+    function renderWordDiff(aText, bText, sideBySide) {
+      const aWords = splitWords(aText);
+      const bWords = splitWords(bText);
+      const ops = lcs(aWords, bWords);
+      // build inline HTML where changed words are wrapped
+      const leftParts = [], rightParts = [];
+      for (const op of ops) {
+        if (op.type === '=') {
+          leftParts.push(escapeHtml(op.val));
+          rightParts.push(escapeHtml(op.val));
+        } else if (op.type === '-') {
+          leftParts.push(`<span class=\"word-removed\">${escapeHtml(op.val)}</span>`);
+        } else {
+          rightParts.push(`<span class=\"word-added\">${escapeHtml(op.val)}</span>`);
+        }
+      }
+      if (sideBySide) {
+        return `<div class=\"grid md:grid-cols-2 gap-4\"><pre class=\"rounded border p-3 bg-slate-50 text-sm font-mono\">${leftParts.join('')}</pre><pre class=\"rounded border p-3 bg-slate-50 text-sm font-mono\">${rightParts.join('')}</pre></div>`;
+      }
+      // inline merged view: show left with removals and right additions appended
+      return `<div class=\"grid gap-2\"><pre class=\"rounded border p-3 bg-slate-50 text-sm font-mono\">${leftParts.join('')}</pre><pre class=\"rounded border p-3 bg-slate-50 text-sm font-mono\">${rightParts.join('')}</pre></div>`;
+    }
+
+    document.getElementById('compareBtn').addEventListener('click', ()=>{
+      const left = document.getElementById('left').value.replace(/\r\n/g,'\n');
+      const right = document.getElementById('right').value.replace(/\r\n/g,'\n');
+      const ignoreWs = document.getElementById('ignoreWs').checked;
+      const ignoreCase = document.getElementById('ignoreCase').checked;
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const sideBySide = document.getElementById('sideBySide').checked;
+
+      let a = left, b = right;
+      if (ignoreWs) { a = a.replace(/\s+/g,' '); b = b.replace(/\s+/g,' '); }
+      if (ignoreCase) { a = a.toLowerCase(); b = b.toLowerCase(); }
+
+      const resultDiv = document.getElementById('result');
+      if (mode === 'lines') {
+        const aLines = a.split('\n');
+        const bLines = b.split('\n');
+        resultDiv.innerHTML = renderLineDiff(aLines, bLines, sideBySide);
+      } else {
+        // word diff — for code it's helpful to diff the entire text as a sequence of tokens
+        resultDiv.innerHTML = renderWordDiff(a, b, sideBySide);
+      }
+    });
+
+    document.getElementById('swapBtn').addEventListener('click', ()=>{
+      const l = document.getElementById('left');
+      const r = document.getElementById('right');
+      const tmp = l.value; l.value = r.value; r.value = tmp;
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      document.getElementById('left').value = '';
+      document.getElementById('right').value = '';
+      document.getElementById('result').innerHTML = '';
+    });
+
+    // optional: compare on Ctrl+Enter in either textarea
+    ['left','right'].forEach(id=>{
+      document.getElementById(id).addEventListener('keydown', (e)=>{
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault(); document.getElementById('compareBtn').click();
+        }
+      });
+    });
+
+    // Preload sample text (small) on first load to show behavior
+    (function preload(){
+      const sampleA = `function greet(name) {\n  console.log('Hello, ' + name);\n}\n\n// end of file`;
+      const sampleB = `function greet(name, title) {\n  console.log(` + "`Hello, ${title} ${name}`" + `);\n}\n\n// added a comment`;
+      document.getElementById('left').value = sampleA;
+      document.getElementById('right').value = sampleB;
+    })();
+  </script>
+</body>
+</html>

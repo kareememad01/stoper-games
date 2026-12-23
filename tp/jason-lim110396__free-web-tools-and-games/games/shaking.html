@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shake & Pick a Card</title>
+  <script src="tailwind.css"></script>
+
+
+  <style>
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 1rem;
+      position: relative;
+    }
+    .card {
+      perspective: 1000px;
+      width: 100%;
+      height: 130px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      position: relative;
+      border-radius: 0.5rem;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 0.15);
+    }
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      user-select: none;
+    }
+    .card-front {
+      color: white;
+    }
+    .card-back {
+      background: white;
+      color: black;
+      transform: rotateY(180deg);
+      padding: 0.5rem;
+      text-align: center;
+      font-weight: normal;
+      font-size: 1rem;
+      overflow-wrap: break-word;
+    }
+
+    /* Shake animation */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, 3px); }
+      80% { transform: translate(2px, -3px); }
+    }
+    .shaking {
+      animation: shake 0.6s ease;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 p-6 min-h-screen">
+  <div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold text-center mb-6">🎴 Shake & Pick a Card</h1>
+
+    <div class="mb-4">
+      <label class="block font-medium mb-2">Number of Cards:</label>
+      <input
+        type="number"
+        id="cardCount"
+        min="1"
+        max="20"
+        value="5"
+        class="w-full p-2 border rounded"
+      />
+    </div>
+
+    <button
+      onclick="generateCards()"
+      class="bg-blue-600 text-white px-4 py-2 rounded mb-6 w-full"
+    >
+      Generate Cards
+    </button>
+
+    <div id="cardRemarkInputs" class="grid grid-cols-2 gap-4 mb-6"></div>
+
+    <button
+      id="shakeBtn"
+      onclick="shuffleCards()"
+      class="hidden bg-green-600 text-white px-4 py-2 rounded mb-6 w-full"
+    >
+      Shake & Shuffle
+    </button>
+
+    <div id="cardContainer" class="card-container"></div>
+  </div>
+
+  <script>
+    let remarks = [];
+    const colors = [
+      "#EF4444",
+      "#F59E0B",
+      "#10B981",
+      "#3B82F6",
+      "#8B5CF6",
+      "#EC4899",
+      "#14B8A6",
+      "#F97316",
+    ];
+
+    function generateCards() {
+      const count = parseInt(document.getElementById("cardCount").value);
+      const inputs = document.getElementById("cardRemarkInputs");
+      const container = document.getElementById("cardContainer");
+      inputs.innerHTML = "";
+      container.innerHTML = "";
+      remarks = [];
+
+      for (let i = 0; i < count; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `Remark for card ${i + 1}`;
+        input.className = "p-2 border rounded";
+        input.dataset.index = i;
+        input.addEventListener("input", (e) => {
+          remarks[e.target.dataset.index] = e.target.value;
+        });
+        inputs.appendChild(input);
+      }
+
+      // Show shuffle button
+      document.getElementById("shakeBtn").classList.remove("hidden");
+
+      // Create initial cards (front visible)
+      for (let i = 0; i < count; i++) {
+        const card = createCard(i, i);
+        container.appendChild(card);
+      }
+    }
+
+    function createCard(visualIndex, dataIndex) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.index = dataIndex;
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="card-front" style="background:${colors[visualIndex % colors.length]}">${dataIndex +
+        1}</div>
+          <div class="card-back">${remarks[dataIndex] || "No remark"}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        card.classList.toggle("flipped");
+      });
+      return card;
+    }
+
+    function shuffleCards() {
+      const container = document.getElementById("cardContainer");
+      const cards = Array.from(container.children);
+
+      // Add shake animation
+      container.classList.add("shaking");
+
+      setTimeout(() => {
+        container.classList.remove("shaking");
+
+        const order = [...Array(cards.length).keys()];
+        const shuffled = order.sort(() => Math.random() - 0.5);
+
+        const cardData = cards.map((card) => {
+          return {
+            index: card.dataset.index,
+            element: card,
+            flipped: card.classList.contains("flipped"),
+          };
+        });
+
+        // Clear container and re-append shuffled cards with preserved flip state
+        container.innerHTML = "";
+        shuffled.forEach((shuffledIndex, i) => {
+          const original = cardData[shuffledIndex];
+          const newCard = createCard(i, original.index);
+          if (original.flipped) newCard.classList.add("flipped");
+          container.appendChild(newCard);
+        });
+      }, 600);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spin Wheel with Percentages</title>
+  <script src="tailwind.css"></script>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+  <h1 class="text-3xl font-bold mb-4">🎯 Spin Wheel</h1>
+  <div class="flex flex-col md:flex-row gap-4 w-full max-w-4xl">
+    <div class="flex-1">
+      <div class="relative w-full flex justify-center">
+        <canvas id="wheelCanvas" width="400" height="400" class="w-full h-auto"></canvas>
+        <!-- Arrow Pointer -->
+      <div class="absolute bottom-[-30px] left-1/2 transform -translate-x-1/2">
+        <div class="w-0 h-0 
+                    border-l-[20px] border-r-[20px] border-b-[30px] 
+                    border-l-transparent border-r-transparent border-b-red-500"></div>
+      </div>
+      </div>
+      <div class="flex gap-2 mt-10 justify-center">
+        <button id="spinBtn" class="px-4 py-2 bg-green-500 rounded hover:bg-green-600">Spin</button>
+        <button id="toggleSettings" class="px-4 py-2 bg-yellow-500 rounded hover:bg-yellow-600">⚙ Settings</button>
+      </div>
+    </div>
+    <div id="settingsPanel" class="flex-1 bg-gray-800 p-4 rounded hidden">
+      <h2 class="text-xl mb-2">Sectors</h2>
+      <div id="sectorList" class="space-y-2"></div>
+      <button id="addSector" class="mt-2 px-3 py-1 bg-blue-500 rounded hover:bg-blue-600">+ Add Sector</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+let sectors = [
+  { label: 'Prize 1', percentage: 25, color: '#f87171' },
+  { label: 'Prize 2', percentage: 25, color: '#60a5fa' },
+  { label: 'Prize 3', percentage: 25, color: '#34d399' },
+  { label: 'Prize 4', percentage: 25, color: '#fbbf24' }
+];
+
+function drawWheel() {
+  const total = sectors.length;
+  const arc = 2 * Math.PI / total;
+  sectors.forEach((sector, i) => {
+    ctx.beginPath();
+    ctx.fillStyle = sector.color;
+    ctx.moveTo(200, 200);
+    ctx.arc(200, 200, 200, i * arc, (i + 1) * arc);
+    ctx.lineTo(200, 200);
+    ctx.fill();
+    // Label
+    ctx.save();
+    ctx.translate(200, 200);
+    ctx.rotate(i * arc + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "white";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(sector.label, 180, 10);
+    ctx.restore();
+  });
+}
+
+function spin() {
+  let totalPct = sectors.reduce((sum, s) => sum + (s.percentage || 0), 0);
+  if (totalPct <= 0) totalPct = 100;
+
+  let rand = Math.random() * totalPct;
+  let chosen;
+  for (let s of sectors) {
+    rand -= s.percentage;
+    if (rand <= 0) { chosen = s; break; }
+  }
+  if (!chosen) chosen = sectors[sectors.length - 1];
+
+  const index = sectors.indexOf(chosen);
+  const arc = 2 * Math.PI / sectors.length;
+
+  // Fix: bottom arrow points at result → we want chosen sector centered at PI/2 (bottom)
+  const targetAngle = Math.PI / 2 - (index * arc + arc / 2);
+
+  let spins = 5;
+  let finalAngle = 2 * Math.PI * spins + targetAngle;
+  let duration = 3000;
+  let start = null;
+
+  function animate(timestamp) {
+    if (!start) start = timestamp;
+    let progress = (timestamp - start) / duration;
+    if (progress > 1) progress = 1;
+    const easeOut = 1 - Math.pow(1 - progress, 3);
+    let current = finalAngle * easeOut;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(200, 200);
+    ctx.rotate(current);
+    ctx.translate(-200, -200);
+    drawWheel();
+    ctx.restore();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      setTimeout(() => {
+        alert(`Result: ${chosen.label}`);
+      }, 200);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+document.getElementById('spinBtn').addEventListener('click', spin);
+
+document.getElementById('toggleSettings').addEventListener('click', () => {
+  document.getElementById('settingsPanel').classList.toggle('hidden');
+});
+
+function renderSectorInputs() {
+  const list = document.getElementById('sectorList');
+  list.innerHTML = '';
+  sectors.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'flex gap-2 items-center';
+    div.innerHTML = `
+      <input type="text" value="${s.label}" class="flex-1 p-1 text-black rounded" onchange="sectors[${i}].label=this.value;drawWheel();" />
+      <input type="number" value="${s.percentage}" class="w-20 p-1 text-black rounded" onchange="sectors[${i}].percentage=parseFloat(this.value)||0;" />
+      <input type="color" value="${s.color}" onchange="sectors[${i}].color=this.value;drawWheel();" />
+    `;
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('addSector').addEventListener('click', () => {
+  sectors.push({ label: 'New', percentage: 0, color: '#a78bfa' });
+  renderSectorInputs();
+  drawWheel();
+});
+
+renderSectorInputs();
+drawWheel();
+</script>
+</body>
+</html>

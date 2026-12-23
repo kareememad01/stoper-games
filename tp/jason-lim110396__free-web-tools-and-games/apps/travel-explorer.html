@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Explorer — Hotel Search</title>
+  <script src="tailwind.css"></script>
+<style>
+  body { font-family: Arial, sans-serif; }
+  #results { margin-top: 1rem; }
+  .provider { padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 0.5rem; }
+  .links a { margin-right: 0.5rem; text-decoration: underline; color: blue; }
+</style>
+</head>
+<body class="bg-gray-50 p-4">
+
+<h1 class="text-2xl font-semibold mb-3">Travel Explorer — Hotels</h1>
+
+<div class="flex gap-2 mb-2">
+  <input id="keyword" type="text" placeholder="e.g. Kuala Lumpur, Bali, Paris" class="flex-1 p-2 border rounded" />
+  <button id="findBtn" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+  <button id="randomBtn" class="bg-green-600 text-white px-4 py-2 rounded">Random Destination</button>
+</div>
+
+<div id="status" class="text-sm text-gray-500 mt-2"></div>
+
+<h2 class="font-medium mt-4 mb-2">Results</h2>
+<div id="results"></div>
+
+<script>
+// List of hotel/travel booking platforms
+let platforms = [
+  { name: 'Booking.com', url: 'https://www.booking.com/searchresults.html?ss=' },
+  { name: 'Agoda', url: 'https://www.agoda.com/search?city=' },
+  { name: 'Expedia', url: 'https://www.expedia.com/Hotel-Search?destination=' },
+  { name: 'Hotels.com', url: 'https://www.hotels.com/search.do?q-destination=' },
+  { name: 'Airbnb', url: 'https://www.airbnb.com/s/' },
+  { name: 'Trip.com', url: 'https://www.trip.com/hotels/search?city=' },
+  { name: 'Trivago', url: 'https://www.trivago.com/search?query=' },
+  { name: 'Kayak', url: 'https://www.kayak.com/hotels/' }
+];
+
+// Random destinations
+let destinations = [
+  'Kuala Lumpur', 'Bali', 'Paris', 'Tokyo', 'New York', 'London', 'Dubai', 'Singapore', 'Bangkok', 'Rome', 'Sydney'
+];
+
+// Generate dummy search results
+function generateResults(keyword) {
+  const resultsContainer = document.getElementById('results');
+  resultsContainer.innerHTML = '';
+
+  const dummyCounts = {};
+  platforms.forEach(p => {
+    dummyCounts[p.name] = Math.floor(Math.random() * 100) + 20; // 20–119 hotels
+  });
+
+  platforms.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'provider';
+    div.innerHTML = `
+      <a href="${p.url}${encodeURIComponent(keyword)}" target="_blank">
+        ${p.name} (${dummyCounts[p.name]} hotels)
+      </a>
+    `;
+    resultsContainer.appendChild(div);
+  });
+
+  document.getElementById('status').innerText = `Showing dummy counts for hotels in "${keyword}"`;
+}
+
+document.getElementById('findBtn').addEventListener('click', () => {
+  const keyword = document.getElementById('keyword').value.trim() || 'Hotels';
+  generateResults(keyword);
+});
+
+document.getElementById('randomBtn').addEventListener('click', () => {
+  const randomDest = destinations[Math.floor(Math.random() * destinations.length)];
+  document.getElementById('keyword').value = randomDest;
+  generateResults(randomDest);
+});
+</script>
+
+</body>
+</html>

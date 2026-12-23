@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personality Color Test</title>
+  <script src="tailwind.css"></script>
+
+
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+  <div class="bg-white shadow-lg rounded-lg p-6 w-full max-w-xl">
+    <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">🎨 Personality Color Test</h1>
+
+    <form id="quizForm" class="space-y-6">
+      <!-- Question Template -->
+    </form>
+
+    <div id="result" class="mt-6 text-center text-xl font-semibold text-gray-700 hidden"></div>
+
+    <div class="mt-6 text-center">
+      <button
+        id="submitBtn"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded"
+      >
+        Submit
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What's your ideal weekend activity?",
+        options: [
+          { text: "Hiking or sports", color: "Red" },
+          { text: "Reading or deep thinking", color: "Blue" },
+          { text: "Party with friends", color: "Yellow" },
+          { text: "Organizing your space", color: "Green" }
+        ]
+      },
+      {
+        question: "How do you make decisions?",
+        options: [
+          { text: "Quick and instinctive", color: "Red" },
+          { text: "Thoughtful and analytical", color: "Blue" },
+          { text: "Based on feelings", color: "Yellow" },
+          { text: "After weighing all details", color: "Green" }
+        ]
+      },
+      {
+        question: "Which word describes you best?",
+        options: [
+          { text: "Confident", color: "Red" },
+          { text: "Compassionate", color: "Blue" },
+          { text: "Cheerful", color: "Yellow" },
+          { text: "Reliable", color: "Green" }
+        ]
+      },
+      {
+        question: "In a team, you are the one who:",
+        options: [
+          { text: "Takes charge", color: "Red" },
+          { text: "Cares for harmony", color: "Blue" },
+          { text: "Brings fun", color: "Yellow" },
+          { text: "Plans everything", color: "Green" }
+        ]
+      },
+      {
+        question: "What motivates you the most?",
+        options: [
+          { text: "Winning or success", color: "Red" },
+          { text: "Helping others", color: "Blue" },
+          { text: "Happiness & excitement", color: "Yellow" },
+          { text: "Stability and structure", color: "Green" }
+        ]
+      }
+    ];
+
+    const descriptions = {
+      Red: "🔥 You're energetic, driven, and love challenges.",
+      Blue: "💧 You're thoughtful, empathetic, and value deep connections.",
+      Yellow: "🌟 You're joyful, social, and bring light to any room.",
+      Green: "🌿 You're organized, calm, and dependable."
+    };
+
+    const quizForm = document.getElementById("quizForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultDiv = document.getElementById("result");
+
+    function buildQuiz() {
+      quizForm.innerHTML = questions
+        .map((q, idx) => {
+          return `
+            <div>
+              <h2 class="text-lg font-medium text-gray-800 mb-2">${idx + 1}. ${q.question}</h2>
+              <div class="space-y-2">
+                ${q.options
+                  .map(
+                    (opt, optIdx) => `
+                      <label class="block">
+                        <input type="radio" name="q${idx}" value="${opt.color}" class="mr-2" />
+                        ${opt.text}
+                      </label>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function calculateResult() {
+      const formData = new FormData(quizForm);
+      const scores = { Red: 0, Blue: 0, Yellow: 0, Green: 0 };
+
+      for (let [name, value] of formData.entries()) {
+        if (value in scores) {
+          scores[value]++;
+        }
+      }
+
+      const answeredAll = Object.keys(scores).reduce((acc, key) => acc + scores[key], 0) === questions.length;
+      if (!answeredAll) {
+        alert("Please answer all the questions.");
+        return;
+      }
+
+      const resultColor = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = `🎨 <span class="text-${resultColor.toLowerCase()}-600 font-bold">${resultColor}</span>: ${descriptions[resultColor]}`;
+    }
+
+    submitBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      calculateResult();
+    });
+
+    buildQuiz();
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# 部署文件（随发行产物分发）
+# 本文件由发行脚本复制到 release/<VERSION>/ 目录，镜像版本号自动替换为当前版本。
+#
+# 用法：
+#   cd release/<VERSION>
+#   docker compose up -d
+#
+# 镜像说明：
+#   - 本机已构建：make build-docker 生成 techfunways/brick-game:<VERSION>
+#   - 远程部署：需先将对应版本镜像推送到镜像仓库后再拉取
+#
+# 升级方式：
+#   切换到新版本发行目录后执行 docker compose up -d；
+#   游戏无服务端状态（最高分存于浏览器 localStorage），升级无需迁移数据。
+services:
+  brick-game:
+    image: techfunways/brick-game:latest
+    container_name: techfunway-brick-game
+    ports:
+      - "8908:8908"
+    restart: unless-stopped

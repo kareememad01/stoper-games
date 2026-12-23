@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Learning Fun</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Neue', cursive;
+            background-color: #f0f9ff;
+        }
+        .alphabet-btn {
+            transition: all 0.2s;
+        }
+        .alphabet-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-blue-500 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold">Kids Learning Fun</h1>
+            <div class="flex space-x-2">
+                <button id="theme-toggle" class="p-2 rounded-full bg-blue-600">
+                    🌙
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4">
+        <!-- Tabs Navigation -->
+        <div class="flex overflow-x-auto mb-6 bg-white rounded-lg shadow">
+            <button class="tab-btn active px-6 py-3 font-medium text-blue-600 border-b-2 border-blue-600" data-tab="math">
+                Math Quiz
+            </button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-500" data-tab="science">
+                Science Facts
+            </button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-500" data-tab="english">
+                English Words
+            </button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-500" data-tab="alphabet">
+                Alphabet Sounds
+            </button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <!-- Math Quiz Tab -->
+            <div id="math" class="tab-content active">
+                <h2 class="text-2xl font-bold mb-4 text-blue-600">Math Quiz Time!</h2>
+                <div id="math-question" class="text-xl mb-6 p-4 bg-blue-50 rounded-lg">
+                    Loading question...
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="answer-btn p-4 bg-green-100 rounded-lg hover:bg-green-200 transition">
+                        A) 
+                    </button>
+                    <button class="answer-btn p-4 bg-red-100 rounded-lg hover:bg-red-200 transition">
+                        B) 
+                    </button>
+                    <button class="answer-btn p-4 bg-yellow-100 rounded-lg hover:bg-yellow-200 transition">
+                        C) 
+                    </button>
+                    <button class="answer-btn p-4 bg-purple-100 rounded-lg hover:bg-purple-200 transition">
+                        D) 
+                    </button>
+                </div>
+                <div id="math-feedback" class="mt-4 p-3 rounded-lg hidden"></div>
+                <button id="next-math-btn" class="mt-4 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition hidden">
+                    Next Question
+                </button>
+            </div>
+
+            <!-- Science Facts Tab -->
+            <div id="science" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-green-600">Cool Science Facts!</h2>
+                <div id="science-fact" class="text-lg mb-6 p-4 bg-green-50 rounded-lg">
+                    Loading science fact...
+                </div>
+                <button id="next-science-btn" class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
+                    Show Another Fact
+                </button>
+                <div class="mt-4">
+                    <img id="science-image" src="" alt="Science illustration" class="w-full max-w-md mx-auto rounded-lg hidden">
+                </div>
+            </div>
+
+            <!-- English Words Tab -->
+            <div id="english" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-purple-600">English Word Practice</h2>
+                <div class="mb-6">
+                    <label for="word-category" class="block mb-2">Choose a category:</label>
+                    <select id="word-category" class="p-2 border rounded-lg w-full">
+                        <option value="animals">Animals</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="colors">Colors</option>
+                        <option value="shapes">Shapes</option>
+                    </select>
+                </div>
+                <div id="word-display" class="p-6 bg-purple-50 rounded-lg text-center mb-4">
+                    <div id="word-image" class="w-32 h-32 mx-auto mb-4 bg-white rounded-lg shadow flex items-center justify-center">
+                        <span class="text-4xl">🦁</span>
+                    </div>
+                    <h3 id="word-text" class="text-3xl font-bold">Lion</h3>
+                    <button id="hear-word-btn" class="mt-4 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition">
+                        🔊 Hear Word
+                    </button>
+                </div>
+                <button id="next-word-btn" class="px-6 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition">
+                    Next Word
+                </button>
+            </div>
+
+            <!-- Alphabet Sounds Tab -->
+            <div id="alphabet" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-4 text-red-600">Alphabet Sounds</h2>
+                <p class="mb-6">Click on any letter to hear its sound!</p>
+                <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-13 gap-3">
+                    <!-- Letters A-Z will be inserted here by JavaScript -->
+                </div>
+                <div class="mt-6 p-4 bg-red-50 rounded-lg">
+                    <h3 class="font-bold mb-2">Practice Words:</h3>
+                    <div id="alphabet-words" class="flex flex-wrap gap-2">
+                        <!-- Example words will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-blue-500 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p>© 2023 Kids Learning Fun | Made with ❤️ for children</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        // Math Quiz Elements
+        const mathQuestion = document.getElementById('math-question');
+        const answerBtns = document.querySelectorAll('.answer-btn');
+        const mathFeedback = document.getElementById('math-feedback');
+        const nextMathBtn = document.getElementById('next-math-btn');
+        
+        // Science Facts Elements
+        const scienceFact = document.getElementById('science-fact');
+        const scienceImage = document.getElementById('science-image');
+        const nextScienceBtn = document.getElementById('next-science-btn');
+        
+        // English Words Elements
+        const wordCategory = document.getElementById('word-category');
+        const wordImage = document.getElementById('word-image');
+        const wordText = document.getElementById('word-text');
+        const hearWordBtn = document.getElementById('hear-word-btn');
+        const nextWordBtn = document.getElementById('next-word-btn');
+        
+        // Alphabet Elements
+        const alphabetContainer = document.querySelector('#alphabet > div.grid');
+        const alphabetWordsContainer = document.getElementById('alphabet-words');
+
+        // Data
+        const mathQuestions = [
+            {
+                question: "What is 2 + 3?",
+                answers: ["4", "5", "6", "7"],
+                correct: 1
+            },
+            {
+                question: "How many sides does a triangle have?",
+                answers: ["2", "3", "4", "5"],
+                correct: 1
+            },
+            {
+                question: "What is 10 - 4?",
+                answers: ["5", "6", "7", "8"],
+                correct: 1
+            },
+            {
+                question: "Which number comes after 9?",
+                answers: ["8", "9", "10", "11"],
+                correct: 2
+            },
+            {
+                question: "If you have 2 apples and get 2 more, how many do you have?",
+                answers: ["2", "3", "4", "5"],
+                correct: 2
+            }
+        ];
+
+        const scienceFacts = [
+            {
+                fact: "The Sun is actually a star! It's the closest star to Earth.",
+                image: "https://cdn.pixabay.com/photo/2016/11/29/08/17/astronomy-1869107_640.jpg"
+            },
+            {
+                fact: "Butterflies taste with their feet! They have taste sensors there.",
+                image: "https://cdn.pixabay.com/photo/2017/08/12/10/13/butterfly-2633795_640.jpg"
+            },
+            {
+                fact: "A group of lions is called a pride.",
+                image: "https://cdn.pixabay.com/photo/2017/10/25/16/54/lion-2888519_640.jpg"
+            },
+            {
+                fact: "The human body has 206 bones! Babies have more - about 300 at birth.",
+                image: "https://cdn.pixabay.com/photo/2017/07/02/19/24/dumbbells-2465478_640.jpg"
+            },
+            {
+                fact: "Rainbows are caused by sunlight shining through raindrops.",
+                image: "https://cdn.pixabay.com/photo/2017/06/21/07/33/rainbow-2427710_640.jpg"
+            }
+        ];
+
+        const englishWords = {
+            animals: [
+                { word: "Lion", emoji: "🦁" },
+                { word: "Elephant", emoji: "🐘" },
+                { word: "Giraffe", emoji: "🦒" },
+                { word: "Monkey", emoji: "🐒" },
+                { word: "Tiger", emoji: "🐅" }
+            ],
+            fruits: [
+                { word: "Apple", emoji: "🍎" },
+                { word: "Banana", emoji: "🍌" },
+                { word: "Orange", emoji: "🍊" },
+                { word: "Grapes", emoji: "🍇" },
+                { word: "Strawberry", emoji: "🍓" }
+            ],
+            colors: [
+                { word: "Red", emoji: "🔴" },
+                { word: "Blue", emoji: "🔵" },
+                { word: "Green", emoji: "🟢" },
+                { word: "Yellow", emoji: "🟡" },
+                { word: "Purple", emoji: "🟣" }
+            ],
+            shapes: [
+                { word: "Circle", emoji: "⭕" },
+                { word: "Square", emoji: "⬛" },
+                { word: "Triangle", emoji: "🔺" },
+                { word: "Star", emoji: "⭐" },
+                { word: "Heart", emoji: "❤️" }
+            ]
+        };
+
+        const alphabetWords = [
+            "Apple", "Ball", "Cat", "Dog", "Elephant", "Fish", "Giraffe",
+            "House", "Ice", "Jump", "Kite", "Lion", "Monkey", "Nest",
+            "Orange", "Pig", "Queen", "Rabbit", "Sun", "Tree", "Umbrella",
+            "Van", "Water", "Xylophone", "Yellow", "Zebra"
+        ];
+
+        // Current State
+        let currentMathQuestion = 0;
+        let currentScienceFact = 0;
+        let currentEnglishWord = { category: 'animals', index: 0 };
+        let darkMode = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up tabs
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    
+                    // Update active tab button
+                    tabBtns.forEach(b => b.classList.remove('active', 'text-blue-600', 'border-blue-600'));
+                    tabBtns.forEach(b => b.classList.add('text-gray-500'));
+                    btn.classList.add('active', 'text-blue-600', 'border-blue-600');
+                    btn.classList.remove('text-gray-500');
+                    
+                    // Update active tab content
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(tabId).classList.remove('hidden');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+
+            // Set up theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // Initialize math quiz
+            loadMathQuestion();
+
+            // Initialize science facts
+            loadScienceFact();
+
+            // Initialize english words
+            loadEnglishWord();
+
+            // Initialize alphabet
+            initializeAlphabet();
+
+            // Set up alphabet words
+            displayAlphabetWords();
+        });
+
+        // Math Quiz Functions
+        function loadMathQuestion() {
+            const question = mathQuestions[currentMathQuestion];
+            mathQuestion.textContent = question.question;
+            
+            answerBtns.forEach((btn, index) => {
+                btn.textContent = `${String.fromCharCode(65 + index)}) ${question.answers[index]}`;
+                btn.onclick = () => checkAnswer(index);
+                btn.disabled = false;
+                btn.classList.remove('bg-green-300', 'bg-red-300', 'cursor-not-allowed');
+            });
+            
+            mathFeedback.classList.add('hidden');
+            nextMathBtn.classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex) {
+            const correctIndex = mathQuestions[currentMathQuestion].correct;
+            
+            answerBtns.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === correctIndex) {
+                    btn.classList.add('bg-green-300');
+                } else if (index === selectedIndex && index !== correctIndex) {
+                    btn.classList.add('bg-red-300');
+                }
+                btn.classList.add('cursor-not-allowed');
+            });
+            
+            if (selectedIndex === correctIndex) {
+                mathFeedback.textContent = "Correct! Great job! 🎉";
+                mathFeedback.className = "mt-4 p-3 rounded-lg bg-green-100 text-green-800";
+            } else {
+                mathFeedback.textContent = `Oops! The correct answer is ${String.fromCharCode(65 + correctIndex)}. Try the next one!`;
+                mathFeedback.className = "mt-4 p-3 rounded-lg bg-red-100 text-red-800";
+            }
+            
+            mathFeedback.classList.remove('hidden');
+            nextMathBtn.classList.remove('hidden');
+        }
+
+        nextMathBtn.addEventListener('click', () => {
+            currentMathQuestion = (currentMathQuestion + 1) % mathQuestions.length;
+            loadMathQuestion();
+        });
+
+        // Science Facts Functions
+        function loadScienceFact() {
+            const fact = scienceFacts[currentScienceFact];
+            scienceFact.textContent = fact.fact;
+            scienceImage.src = fact.image;
+            scienceImage.alt = "Science illustration";
+            scienceImage.classList.remove('hidden');
+        }
+
+        nextScienceBtn.addEventListener('click', () => {
+            currentScienceFact = (currentScienceFact + 1) % scienceFacts.length;
+            loadScienceFact();
+        });
+
+        // English Words Functions
+        function loadEnglishWord() {
+            const category = wordCategory.value;
+            const words = englishWords[category];
+            const word = words[currentEnglishWord.index];
+            
+            wordImage.innerHTML = `<span class="text-6xl">${word.emoji}</span>`;
+            wordText.textContent = word.word;
+        }
+
+        wordCategory.addEventListener('change', () => {
+            currentEnglishWord.category = wordCategory.value;
+            currentEnglishWord.index = 0;
+            loadEnglishWord();
+        });
+
+        hearWordBtn.addEventListener('click', () => {
+            speakWord(wordText.textContent);
+        });
+
+        nextWordBtn.addEventListener('click', () => {
+            const words = englishWords[currentEnglishWord.category];
+            currentEnglishWord.index = (currentEnglishWord.index + 1) % words.length;
+            loadEnglishWord();
+        });
+
+        // Alphabet Functions
+        function initializeAlphabet() {
+            // Create A-Z buttons
+            for (let i = 0; i < 26; i++) {
+                const letter = String.fromCharCode(65 + i);
+                const btn = document.createElement('button');
+                btn.className = 'alphabet-btn p-4 bg-blue-100 rounded-lg text-2xl font-bold hover:bg-blue-200';
+                btn.textContent = letter;
+                btn.onclick = () => playLetterSound(letter);
+                alphabetContainer.appendChild(btn);
+            }
+        }
+
+        function displayAlphabetWords() {
+            alphabetWords.forEach(word => {
+                const btn = document.createElement('button');
+                btn.className = 'px-3 py-1 bg-red-100 rounded-lg hover:bg-red-200';
+                btn.textContent = word;
+                btn.onclick = () => speakWord(word);
+                alphabetWordsContainer.appendChild(btn);
+            });
+        }
+
+        function playLetterSound(letter) {
+            const utterance = new SpeechSynthesisUtterance(letter);
+            utterance.rate = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Speech Functions
+        function speakWord(word) {
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.rate = 0.7; // Slower speed for kids
+            utterance.pitch = 1.2; // Higher pitch for kid-friendly voice
+            speechSynthesis.speak(utterance);
+        }
+
+        // Theme Toggle Function
+        function toggleTheme() {
+            darkMode = !darkMode;
+            if (darkMode) {
+                document.body.classList.add('bg-gray-900', 'text-white');
+                document.body.classList.remove('bg-gray-50', 'text-gray-900');
+                themeToggle.innerHTML = '☀️';
+                themeToggle.classList.remove('bg-blue-600');
+                themeToggle.classList.add('bg-gray-700');
+            } else {
+                document.body.classList.remove('bg-gray-900', 'text-white');
+                document.body.classList.add('bg-gray-50', 'text-gray-900');
+                themeToggle.innerHTML = '🌙';
+                themeToggle.classList.add('bg-blue-600');
+                themeToggle.classList.remove('bg-gray-700');
+            }
+        }
+    </script>
+</body>
+</html>
