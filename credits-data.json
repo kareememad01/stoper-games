@@ -420,6 +420,13 @@
   "cat": "كلمات"
  },
  {
+  "title": "A WebGL/HTML5 Pong Remake",
+  "author": "@machineinteractive",
+  "license": "MIT",
+  "source": "https://github.com/machineinteractive/webgl-pong",
+  "cat": "أركيد"
+ },
+ {
   "title": "Pure Javascript Asteroids",
   "author": "@dmcinnes",
   "license": "MIT",
